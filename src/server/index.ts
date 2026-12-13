@@ -141,6 +141,14 @@ async function serveStatic(res: ServerResponse, pathname: string): Promise<void>
   }
 }
 
+/** وقت محلي بأرقام غربية، لنافذة الطرفية. */
+function stamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 async function main(): Promise<void> {
   const config = await loadConfig();
   const store = await openStore(config.dataDir);
@@ -179,7 +187,7 @@ async function main(): Promise<void> {
   });
 
   server.listen(config.port, '127.0.0.1', () => {
-    const current = meta['importedAt'] ? new Date(meta['importedAt']).toLocaleString('ar-EG') : 'الآن';
+    const current = meta['importedAt'] ? stamp(meta['importedAt']) : 'الآن';
     const address = `http://127.0.0.1:${config.port}`;
     console.log('');
     console.log(`  لوحة Gexo Academy تعمل الآن على http://127.0.0.1:${config.port}`);

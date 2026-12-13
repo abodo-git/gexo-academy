@@ -72,14 +72,23 @@ export function toast(message: string, kind: 'ok' | 'error' = 'ok'): void {
   }, kind === 'error' ? 6000 : 3200);
 }
 
+/**
+ * التاريخ بأرقام غربية دائمًا (قاعدة 12 في 01-الصوت-والنبرة.md)، وبالسنة كاملة.
+ * كُتب يدويًا بدل toLocaleString لأن المتصفح يعطي أرقامًا عربية-هندية في ar-EG،
+ * وتلك القاعدة تمنعها.
+ */
+const AR_MONTHS = [
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+  'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+];
+
 export function timeLabel(iso: string | null): string {
   if (!iso) return 'لم يُحفظ بعد';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('ar-EG', {
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const hours24 = date.getHours();
+  const suffix = hours24 < 12 ? 'ص' : 'م';
+  const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${date.getDate()} ${AR_MONTHS[date.getMonth()]} ${date.getFullYear()}، ${hours12}:${minutes} ${suffix}`;
 }

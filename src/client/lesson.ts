@@ -323,7 +323,7 @@ export async function renderLesson(host: HTMLElement, id: string): Promise<() =>
       el(
         'ul',
         { class: 'gate-list' },
-        ...SHARED_GATES.map((gate) => el('li', null, gate, el('span', { class: 'gate-note' }, 'قبل أي إنتاج'))),
+        ...SHARED_GATES.map((gate) => el('li', null, gate, el('span', { class: 'gate-note' }, 'كل المخرجات'))),
         ...OUTPUT_KINDS.map((kind) =>
           el('li', null, OUTPUT_GATE[kind], el('span', { class: 'gate-note' }, OUTPUT_LABEL[kind])),
         ),

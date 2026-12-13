@@ -40,6 +40,7 @@ const plansLine =
       ? `الأسعار تجريبية: لا ${'data/export/plans.json'} بعد، تُقرأ ${plans.path}`
       : 'لا أسعار: الصفحة تقول ذلك ولا تعرض رقمًا';
 
+console.log(`built: ${pages.length} pages -> public/`);
 console.log(
   `public/: ${pages.length} صفحات (${(total / 1024).toFixed(1)} ك.ب) · ` +
     `${TOTAL_LESSONS} درسًا · ${TOTAL_CHAPTERS} فصلًا · ${TOTAL_TRACKS} مسارات · مكتوب ${WRITTEN_LESSONS}`,

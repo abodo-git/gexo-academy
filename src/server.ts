@@ -3,7 +3,8 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, sep } from 'node:path';
 
 const root = join(__dirname, '..', 'public');
-const port = Number(process.env['PORT'] ?? 4173);
+// 4174: اللوحة تأخذ 4173 على جهازه، فلا يتصادم الموقعان.
+const port = Number(process.env['PORT'] ?? 4174);
 
 const types: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -60,6 +61,16 @@ const server = createServer((req, res) => {
   });
 });
 
+server.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EADDRINUSE') {
+    console.error(`port ${port} is busy. Stop the other program, or run: PORT=4175 npm start`);
+    console.error('(the panel uses 4173, so the site defaults to 4174)');
+    process.exit(1);
+  }
+  throw error;
+});
+
 server.listen(port, '127.0.0.1', () => {
-  console.log(`الموقع على http://127.0.0.1:${port}/ — أوقفه بـ Ctrl+C`);
+  // سطر إنجليزي: نافذة أوامر ويندوز قد لا تعرض العربي، والرابط يجب أن يُقرأ.
+  console.log(`site: http://127.0.0.1:${port}/  (Ctrl+C to stop)`);
 });

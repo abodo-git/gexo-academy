@@ -6,7 +6,7 @@
 ```
 npm install
 npm run build
-npm start        # http://127.0.0.1:4173/
+npm start        # http://127.0.0.1:4174/  (اللوحة على 4173، فلا يتصادمان)
 ```
 
 `npm run check` يشغّل البوّابات الأربع: typecheck، والخريطة، والأرقام، والباقات.

@@ -410,7 +410,7 @@ export async function renderSettings(
     exportedAt
       ? el('a', { class: 'download', href: '/api/plans/export', download: 'plans.json' }, 'نزّل plans.json')
       : el('span', { class: 'hint' }, 'اضبط الأسعار واحفظها، فيُكتب الملف وتُفتح هنا وصلة تنزيله.'),
-    el('p', { class: 'hint mono' }, 'data/export/plans.json'),
+    el('p', { class: 'hint mono' }, 'site/data/export/plans.json'),
   );
 
   /* ------------------------------ التخطيط ------------------------------ */

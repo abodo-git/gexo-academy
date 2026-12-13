@@ -1,20 +1,7 @@
 {
   "name": "gexo-academy-panel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "لوحة إدارة وتحكم وأتمتة ونشر أكاديمية Gexo - الشريحة الأولى: لوحة الدروس ومحرر الدرس",
   "type": "module",
-  "engines": {
-    "node": ">=18"
-  },
-  "scripts": {
-    "build": "tsc -p tsconfig.server.json && tsc -p tsconfig.client.json",
-    "start": "node dist/server/index.js",
-    "serve": "npm run build && npm start",
-    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true});require('node:fs').rmSync('public/js',{recursive:true,force:true})\""
-  },
-  "devDependencies": {
-    "@types/node": "^22.10.2",
-    "typescript": "^5.6.3"
-  }
+  "description": "لوحة إنتاج Gexo Academy. تُثبَّت وتُبنى وتُشغَّل من جذر المستودع: npm install، ثم npm run build، ثم npm start. لا أوامر خاصة بهذا المجلد."
 }

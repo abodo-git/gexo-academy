@@ -1,11 +1,19 @@
 /**
- * خادم اللوحة: HTTP عارٍ على Node، بلا اعتماديات.
- * يقدّم الواجهة من public/، ويقدّم JSON من /api/.
+ * خادم المشروع الوحيد: عملية واحدة على منفذ واحد.
+ *
+ *   /            الموقع للزوار  (site/public، يُبنى مسبقًا)
+ *   /admin/      لوحة الإنتاج   (panel/public)
+ *   /api/…       واجهة اللوحة   (JSON)
+ *
+ * اللوحة كانت خادمًا ثانيًا على منفذ آخر. لم تبقَ: مستودع واحد، وخادم واحد،
+ * وعنوان واحد. مسارات اللوحة ثابتة تحت /admin/، وواجهتها تحت /api/ كما كانت،
+ * فنداءات fetch('/api/…') في واجهة اللوحة تعمل بلا تعديل.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { openStore, StoreError, type Store, type SeedBody } from './store.js';
@@ -15,8 +23,13 @@ import type { ImportOptions, LessonPatch, OutputPatch } from '../shared/types.js
 import type { PlansState } from '../shared/plans.js';
 import { buildExport, diffPlans, validatePlans } from './plans.js';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(here, '..', '..');
+const here = path.dirname(fileURLToPath(import.meta.url)); // panel/dist/server
+const PANEL_ROOT = path.resolve(here, '..', '..'); // panel/
+const REPO_ROOT = path.resolve(PANEL_ROOT, '..'); // جذر المستودع
+const PANEL_PUBLIC = path.join(PANEL_ROOT, 'public');
+const SITE_ROOT = path.join(REPO_ROOT, 'site');
+const SITE_PUBLIC = path.join(SITE_ROOT, 'public');
+const PANEL_PREFIX = '/admin';
 
 interface Config {
   port: number;
@@ -31,8 +44,9 @@ interface ResolvedConfig extends Config {
   seedBodySource: string;
 }
 
+/** كل المسارات في config.json نسبية إلى جذر المستودع، لا إلى مجلد اللوحة. */
 async function loadConfig(): Promise<ResolvedConfig> {
-  const file = path.join(ROOT, 'config.json');
+  const file = path.join(REPO_ROOT, 'config.json');
   let raw: Partial<
     Config & {
       exportPath: string;
@@ -48,15 +62,15 @@ async function loadConfig(): Promise<ResolvedConfig> {
       console.warn('config.json could not be read; using the defaults.');
     }
   }
-  const mapPath = raw.mapPath ?? path.join('data', 'خريطة-الدروس.csv');
-  const dataDir = raw.dataDir ?? path.join('data', 'store');
-  const exportPath = raw.exportPath ?? path.join('data', 'export', 'plans.json');
+  const at = (value: string): string => (path.isAbsolute(value) ? value : path.join(REPO_ROOT, value));
   return {
-    exportPath: path.isAbsolute(exportPath) ? exportPath : path.join(ROOT, exportPath),
+    // الخريطة أصل واحد في المستودع: لا نسخة ثانية داخل اللوحة.
+    mapPath: at(raw.mapPath ?? path.join('الوحدات', 'خريطة-الدروس.csv')),
+    dataDir: at(raw.dataDir ?? path.join('panel', 'data', 'store')),
+    // ملف الأسعار الذي تصدّره اللوحة هو نفسه الذي يقرأه بناء الموقع: مسار واحد.
+    exportPath: at(raw.exportPath ?? path.join('site', 'data', 'export', 'plans.json')),
     port: Number(process.env['PORT'] ?? raw.port ?? 4173),
-    mapPath: path.isAbsolute(mapPath) ? mapPath : path.join(ROOT, mapPath),
-    dataDir: path.isAbsolute(dataDir) ? dataDir : path.join(ROOT, dataDir),
-    seedBodyPath: path.join(ROOT, raw.seedBodyPath ?? path.join('data', 'الدرس-01.md')),
+    seedBodyPath: at(raw.seedBodyPath ?? path.join('الدروس', 'الدرس-01.md')),
     seedBodyLesson: raw.seedBodyLesson ?? '1',
     seedBodySource: raw.seedBodySource ?? 'الدروس/الدرس-01.md',
   };
@@ -92,6 +106,8 @@ const MIME: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
 };
@@ -172,26 +188,133 @@ function asString(value: unknown, field: string): string | undefined {
   return value;
 }
 
-async function serveStatic(res: ServerResponse, pathname: string): Promise<void> {
-  const publicDir = path.join(ROOT, 'public');
-  const relative = pathname === '/' ? 'index.html' : decodeURIComponent(pathname).replace(/^\/+/, '');
-  const target = path.resolve(publicDir, relative);
-  if (!target.startsWith(publicDir)) {
-    res.writeHead(403).end('ممنوع');
-    return;
+/**
+ * يحوّل مسارًا من الطلب إلى ملف داخل مجلد مسموح، أو null.
+ * الرفض هنا مقصود: أي محاولة خروج بـ .. أو بمسار مطلق لا تصل إلى ملف.
+ */
+async function resolveFile(base: string, relative: string): Promise<string | null> {
+  let target: string;
+  try {
+    target = path.resolve(base, decodeURIComponent(relative));
+  } catch {
+    return null;
   }
+  if (target !== base && !target.startsWith(base + path.sep)) return null;
   try {
     const info = await stat(target);
-    if (!info.isFile()) throw new Error('not a file');
-    const body = await readFile(target);
-    res.writeHead(200, {
-      'content-type': MIME[path.extname(target).toLowerCase()] ?? 'application/octet-stream',
-      'content-length': body.length,
-      'cache-control': 'no-store',
-    });
-    res.end(body);
+    if (info.isFile()) return target;
+    if (info.isDirectory()) {
+      const index = path.join(target, 'index.html');
+      if ((await stat(index)).isFile()) return index;
+    }
   } catch {
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('غير موجود');
+    if (path.extname(target) === '') {
+      const withHtml = `${target}.html`;
+      try {
+        if ((await stat(withHtml)).isFile()) return withHtml;
+      } catch {
+        return null;
+      }
+    }
+  }
+  return null;
+}
+
+async function sendFile(res: ServerResponse, file: string): Promise<void> {
+  const body = await readFile(file);
+  res.writeHead(200, {
+    'content-type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'content-length': body.length,
+    'cache-control': 'no-store',
+  });
+  res.end(body);
+}
+
+/** الموقع للزوار: / هو index.html، و /map يعمل مثل /map.html. */
+async function serveSite(res: ServerResponse, pathname: string): Promise<void> {
+  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const file = await resolveFile(SITE_PUBLIC, relative);
+  if (!file) {
+    res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(
+      '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>لا صفحة</title>' +
+        '<p>لا صفحة بهذا العنوان. <a href="/">الرئيسية</a> · <a href="/admin/">لوحة التحكم</a></p>',
+    );
+    return;
+  }
+  await sendFile(res, file);
+}
+
+/**
+ * اللوحة تحت /admin/. أي شيء آخر تحت هذا البادئة يُخدم من panel/public،
+ * و /admin وحده يُحوَّل إلى /admin/ حتى تعمل المسارات النسبية في index.html.
+ */
+async function servePanel(res: ServerResponse, pathname: string, search: string): Promise<void> {
+  if (pathname === PANEL_PREFIX) {
+    res.writeHead(301, { location: `${PANEL_PREFIX}/${search}` });
+    res.end();
+    return;
+  }
+  let relative = pathname.slice(PANEL_PREFIX.length + 1);
+  if (relative === '' || relative.endsWith('/')) relative += 'index.html';
+  const file = await resolveFile(PANEL_PUBLIC, relative);
+  if (!file) {
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('لا صفحة بهذا العنوان في اللوحة.');
+    return;
+  }
+  await sendFile(res, file);
+}
+
+/**
+ * صفحة الاشتراك وحدها تُرسم عند الطلب من ملف الأسعار الحالي،
+ * فسعر يُحفظ في اللوحة يظهر في الصفحة فورًا بلا إعادة بناء.
+ * وحدات البناء مُجمَّعة (site/build) وتُحمَّل بـ require: الموقع CommonJS واللوحة ESM.
+ */
+interface SitePlansSource {
+  readonly state: string;
+  readonly file: unknown;
+  readonly path: string | null;
+}
+
+interface SitePlansModule {
+  loadPlans(root: string): SitePlansSource;
+}
+
+interface SiteSubscribeModule {
+  renderSubscribe(source: SitePlansSource): string;
+}
+
+interface SiteModules {
+  readonly plans: SitePlansModule;
+  readonly subscribe: SiteSubscribeModule;
+}
+
+const requireHere = createRequire(import.meta.url);
+let siteModules: SiteModules | null | undefined;
+
+function loadSiteModules(): SiteModules | null {
+  if (siteModules !== undefined) return siteModules;
+  try {
+    siteModules = {
+      plans: requireHere(path.join(SITE_ROOT, 'build', 'data', 'plans.js')) as SitePlansModule,
+      subscribe: requireHere(path.join(SITE_ROOT, 'build', 'pages', 'subscribe.js')) as SiteSubscribeModule,
+    };
+  } catch {
+    siteModules = null;
+  }
+  return siteModules;
+}
+
+function renderSubscribePage(): string | null {
+  const modules = loadSiteModules();
+  if (!modules) return null;
+  try {
+    return modules.subscribe.renderSubscribe(modules.plans.loadPlans(SITE_ROOT));
+  } catch {
+    // الملف لا يطابق العقد: تُخدم الصفحة المبنية بدلًا من صفحة نصفها فارغ.
+    console.error('subscribe.html: the prices file did not validate; serving the built page.');
+    return null;
   }
 }
 
@@ -215,7 +338,7 @@ async function main(): Promise<void> {
   if (!meta['mapSha']) {
     const report = await runImport(store, config);
     console.log(
-      `First import: ${report.lessons} lessons in ${report.units} chapters; statuses: ${report.statuses.join(', ')}`,
+      `First import: ${report.lessons} lessons in ${report.units} chapters, ${report.statuses.length} statuses.`,
     );
   }
 
@@ -237,7 +360,7 @@ async function main(): Promise<void> {
   server.on('error', (error: NodeJS.ErrnoException) => {
     if (error.code === 'EADDRINUSE') {
       console.error(
-        `Port ${config.port} is busy. Close the other panel window, or change "port" in config.json.`,
+        `Port ${config.port} is busy. Close the other Gexo Academy window, or set PORT to another port.`,
       );
       process.exit(1);
     }
@@ -248,12 +371,15 @@ async function main(): Promise<void> {
     const current = meta['importedAt'] ? stamp(meta['importedAt']) : 'just now';
     const address = `http://127.0.0.1:${config.port}`;
     console.log('');
-    console.log(`  Gexo Academy panel is running at ${address}`);
+    console.log('  Gexo Academy is running.');
+    console.log(`  Site for visitors : ${address}/`);
+    console.log(`  Panel             : ${address}/admin/`);
+    console.log(`  Prices            : ${address}/admin/#/settings`);
     console.log(`  Storage: ${store.kind === 'sqlite' ? 'SQLite' : 'JSON'} | Map: ${config.mapPath}`);
     console.log(`  Last import: ${current}`);
-    console.log('  Close this window to stop the panel.');
+    console.log('  Close this window to stop the server.');
     console.log('');
-    if (process.env['GEXO_NO_OPEN'] !== '1') openBrowser(address);
+    if (process.env['GEXO_NO_OPEN'] !== '1') openBrowser(`${address}/`);
   });
 }
 
@@ -290,7 +416,7 @@ async function handle(
     sendJson(res, 200, {
       store: store.kind === 'sqlite' ? 'SQLite' : 'JSON',
       mapPath: meta['mapPath'] ?? config.mapPath,
-      version: '0.1.0',
+      version: '0.2.0',
     });
     return;
   }
@@ -312,7 +438,7 @@ async function handle(
     const body = (await readJsonBody(req)) as Record<string, unknown>;
     const rawTake = body['takeMapStatus'];
     if (rawTake !== undefined && !Array.isArray(rawTake)) {
-      throw new StoreError('takeMapStatus يجب أن يكون قائمة معرّفات دروس.');
+      throw new StoreError('takeMapStatus يجب أن تكون قائمة معرّفات دروس.');
     }
     const takeMapStatus = Array.isArray(rawTake)
       ? rawTake.filter((item): item is string => typeof item === 'string')
@@ -352,6 +478,8 @@ async function handle(
     await mkdir(path.dirname(config.exportPath), { recursive: true });
     await writeFile(config.exportPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
     await store.markExported(payload.generatedAt);
+    // ملف الأسعار هو نفسه الذي يقرأه الموقع، فالصفحة تعرضه من الطلب التالي.
+    console.log(`Prices exported to ${config.exportPath}`);
     sendJson(res, 200, {
       state: await store.plans(),
       export: payload,
@@ -426,10 +554,27 @@ async function handle(
     throw new StoreError('مسار غير معروف.', 404);
   }
 
-  await serveStatic(res, pathname);
+  if (pathname === PANEL_PREFIX || pathname.startsWith(`${PANEL_PREFIX}/`)) {
+    await servePanel(res, pathname, url.search);
+    return;
+  }
+
+  if (method === 'GET' && (pathname === '/subscribe.html' || pathname === '/subscribe')) {
+    const html = renderSubscribePage();
+    if (html !== null) {
+      res.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+      });
+      res.end(html);
+      return;
+    }
+  }
+
+  await serveSite(res, pathname);
 }
 
 main().catch((error: unknown) => {
-  console.error('The panel did not start:', error instanceof Error ? error.message : error);
+  console.error('Gexo Academy did not start:', error instanceof Error ? error.message : error);
   process.exit(1);
 });

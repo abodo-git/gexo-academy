@@ -1,5 +1,5 @@
-// ملف مولّد. لا تحرّره بيدك: عدّل data/lesson-map.csv ثم شغّل npm run gen:map.
-// الأصل: abodo-git/gexo-academy @ e3a4ce0 — الوحدات/خريطة-الدروس.csv
+// Generated file. Do not edit by hand: edit الوحدات/خريطة-الدروس.csv in the repository root,
+// then run npm run build. Source: this repository.
 /* eslint-disable */
 
 export interface Lesson {
@@ -25,8 +25,7 @@ export interface Track {
 }
 
 export const SOURCE = {
-  "repo": "abodo-git/gexo-academy",
-  "commit": "e3a4ce0",
+  "repo": "this repository",
   "csv": "الوحدات/خريطة-الدروس.csv",
   "md": "الوحدات/خريطة-الدروس.md"
 } as const;

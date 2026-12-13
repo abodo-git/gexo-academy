@@ -1,17 +1,6 @@
 {
   "name": "gexo-academy-site",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "موقع Gexo Academy: الصفحة الرئيسية، خريطة الدورات، المميزات، الاشتراك",
-  "scripts": {
-    "gen:map": "node scripts/gen-map.mjs",
-    "build": "npm run gen:map && tsc -p tsconfig.json && tsc -p tsconfig.client.json && node build/build.js",
-    "start": "node build/server.js",
-    "check": "tsc -p tsconfig.json --noEmit && node scripts/check-map.mjs && node scripts/check-numerals.mjs && node scripts/check-plans.mjs",
-    "verify": "npm run build && npm run check && node scripts/check-plans.mjs --built"
-  },
-  "devDependencies": {
-    "@types/node": "^22.10.0",
-    "typescript": "^5.7.0"
-  }
+  "description": "موقع Gexo Academy للزوار. يُبنى إلى site/public ويقدّمه الخادم الواحد في جذر المستودع على /. لا خادم خاص بهذا المجلد."
 }

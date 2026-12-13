@@ -1,5 +1,6 @@
-// يبني src/data/map.generated.ts من نسخة الخريطة الموجودة في data/.
-// الخريطة أصلها في abodo-git/gexo-academy. لا تُحرَّر هنا: انسخها ثم أعد التوليد.
+// Builds src/data/map.generated.ts from the lesson map in the repository root.
+// الوحدات/خريطة-الدروس.csv and .md are the only copy: there is no second copy to drift.
+// Console output is English on purpose: the Windows console mangles Arabic.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,10 +8,9 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 
-// أصل الخريطة، ليتتبّع القارئ من أين جاءت الأرقام.
+// Where the numbers come from, so a reader can follow them back.
 const SOURCE = {
-  repo: 'abodo-git/gexo-academy',
-  commit: 'e3a4ce0',
+  repo: 'this repository',
   csv: 'الوحدات/خريطة-الدروس.csv',
   md: 'الوحدات/خريطة-الدروس.md',
 };
@@ -53,15 +53,16 @@ function parseChallenges(md) {
   return out;
 }
 
-const csvText = readFileSync(join(root, 'data', 'lesson-map.csv'), 'utf8').replace(/^\uFEFF/, '');
-const mdText = readFileSync(join(root, 'data', 'lesson-map.md'), 'utf8').replace(/^\uFEFF/, '');
+const guideDir = join(root, '..', 'الوحدات');
+const csvText = readFileSync(join(guideDir, 'خريطة-الدروس.csv'), 'utf8').replace(/^\uFEFF/, '');
+const mdText = readFileSync(join(guideDir, 'خريطة-الدروس.md'), 'utf8').replace(/^\uFEFF/, '');
 const challenges = parseChallenges(mdText);
 
 const rows = parseCsv(csvText);
 const header = rows.shift();
 const want = ['الرقم', 'المسار', 'الفصل', 'عنوان الدرس', 'ما تخرج به', 'الحالة'];
 if (!header || header.join('|') !== want.join('|')) {
-  throw new Error('أعمدة الخريطة تغيّرت: ' + JSON.stringify(header));
+  throw new Error('The map columns changed: ' + JSON.stringify(header));
 }
 
 const tracks = [];
@@ -75,8 +76,8 @@ for (const r of rows) {
   const title = (r[3] ?? '').trim();
   const outcome = (r[4] ?? '').trim();
   const status = (r[5] ?? '').trim();
-  if (!Number.isInteger(n) || n <= previousN) throw new Error('ترقيم الدروس غير متصل عند: ' + JSON.stringify(r));
-  if (!title || !outcome) throw new Error('درس بلا عنوان أو إثبات: ' + n);
+  if (!Number.isInteger(n) || n <= previousN) throw new Error('Lesson numbering is not continuous at: ' + JSON.stringify(r));
+  if (!title || !outcome) throw new Error('Lesson with no title or no outcome: ' + n);
   previousN = n;
 
   let track = trackByName.get(trackName);
@@ -128,8 +129,8 @@ const data = {
   })),
 };
 
-const banner = `// ملف مولّد. لا تحرّره بيدك: عدّل data/lesson-map.csv ثم شغّل npm run gen:map.
-// الأصل: ${SOURCE.repo} @ ${SOURCE.commit} — ${SOURCE.csv}
+const banner = `// Generated file. Do not edit by hand: edit ${SOURCE.csv} in the repository root,
+// then run npm run build. Source: ${SOURCE.repo}.
 /* eslint-disable */
 `;
 
@@ -167,6 +168,6 @@ export const TRACKS: readonly Track[] = ${JSON.stringify(data.TRACKS, null, 2)};
 
 writeFileSync(join(root, 'src', 'data', 'map.generated.ts'), body, 'utf8');
 console.log(
-  `map.generated.ts: ${data.TOTAL_LESSONS} درسًا، ${data.TOTAL_CHAPTERS} فصلًا، ${data.TOTAL_TRACKS} مسارات، ` +
-    `مكتوب ${data.WRITTEN_LESSONS}، حالات: ${statuses.join(' / ')}، تحديات: ${[...challenges.keys()].length}`,
+  `map.generated.ts: ${data.TOTAL_LESSONS} lessons, ${data.TOTAL_CHAPTERS} chapters, ${data.TOTAL_TRACKS} tracks, ` +
+    `${data.WRITTEN_LESSONS} written, ${statuses.length} statuses, ${[...challenges.keys()].length} chapter challenges`,
 );

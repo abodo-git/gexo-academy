@@ -1,0 +1,9 @@
+{
+  "port": 4173,
+  "mapPath": "الوحدات/خريطة-الدروس.csv",
+  "dataDir": "panel/data/store",
+  "exportPath": "site/data/export/plans.json",
+  "seedBodyPath": "الدروس/الدرس-01.md",
+  "seedBodyLesson": "1",
+  "seedBodySource": "الدروس/الدرس-01.md"
+}

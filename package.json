@@ -1,0 +1,24 @@
+{
+  "name": "gexo-academy",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Gexo Academy: the visitor site and the production panel in one repository, served by one process on one port",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "npm run build:panel && npm run build:site",
+    "build:panel": "tsc -p panel/tsconfig.server.json && tsc -p panel/tsconfig.client.json",
+    "build:site": "node site/scripts/gen-map.mjs && tsc -p site/tsconfig.json && tsc -p site/tsconfig.client.json && node site/build/build.js",
+    "start": "node panel/dist/server/index.js",
+    "serve": "npm run build && npm start",
+    "check": "npm run check:types && node site/scripts/check-map.mjs && node site/scripts/check-numerals.mjs && node site/scripts/check-plans.mjs && node scripts/check-server.mjs",
+    "check:types": "tsc -p panel/tsconfig.server.json --noEmit && tsc -p panel/tsconfig.client.json --noEmit && tsc -p site/tsconfig.json --noEmit",
+    "check:built": "node site/scripts/check-plans.mjs --built",
+    "verify": "npm run build && npm run check && npm run check:built"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.0"
+  }
+}

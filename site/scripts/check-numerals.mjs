@@ -1,5 +1,6 @@
-// بوّابة الأرقام: غربية دائمًا. 1 و2 و3، لا محارف U+0660..U+0669 ولا U+06F0..U+06F9.
-// تفحص ما نكتبه نحن، لا نسخة الخريطة المنسوخة.
+// Gate: western digits everywhere. 1, 2, 3 - never U+0660..U+0669 or U+06F0..U+06F9.
+// It checks what we write, not the map.
+// Console output is English on purpose: the Windows console mangles Arabic.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +36,7 @@ for (const f of files) {
 }
 
 if (hits.length > 0) {
-  console.error('✗ بوّابة الأرقام: رقم هندي شرقي، والمتوقّع غربي (123)\n' + hits.map((h) => '  - ' + h).join('\n'));
+  console.error('FAIL numerals gate: eastern Arabic digit found, expected western (123)\n' + hits.map((h) => '  - ' + h).join('\n'));
   process.exit(1);
 }
-console.log(`✓ الأرقام غربية في ${files.length} ملفًا`);
+console.log(`OK numerals: western digits in ${files.length} files`);

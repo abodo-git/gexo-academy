@@ -206,10 +206,14 @@ export async function renderBoard(host: HTMLElement): Promise<void> {
         reimportButton.setAttribute('disabled', 'true');
         try {
           const report = await api<ImportReport>('/api/import', { method: 'POST' });
-          const changed = report.statusChanges.length;
+          const changed = report.statusChanges;
+          const names = changed.slice(0, 5).map((item) => `الدرس ${item.id} إلى «${item.to}»`);
           toast(
             `استُوردت الخريطة: ${report.lessons} درسًا في ${report.units} فصلًا` +
-              (changed > 0 ? ` · ${changed} حالة تغيّرت من الخريطة` : ' · لا حالة تغيّرت'),
+              (changed.length > 0
+                ? ` · أعادت الخريطة حالة ${changed.length} درسًا: ${names.join('، ')}` +
+                  (changed.length > 5 ? '، وغيرها' : '')
+                : ' · لا حالة تغيّرت'),
           );
           await renderBoard(host);
         } catch (error) {

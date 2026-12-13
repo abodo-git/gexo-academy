@@ -83,7 +83,9 @@ if (built) {
     }
     // The "no prices" state is drawn from the same built module and checked as text.
     const { renderSubscribe } = require_(subscribeJs);
-    const noPrices = renderSubscribe({ state: 'none', file: null, path: null });
+    // الصفحة ترسم بتصميمها الفعّال: البوّابة تمرّر نفس التصميم الذي يمرّره البناء.
+    const { resolveActive } = require_(join(root, 'build', 'design', 'active.js'));
+    const noPrices = renderSubscribe({ state: 'none', file: null, path: null }, resolveActive(root));
     if (noPricesMatch && !noPrices.includes(noPricesMatch[1])) errors.push('the "no prices" state does not say so');
     if (/\d{2,}\s*(?:ج\.م|EGP|\$)/.test(noPrices)) errors.push('the "no prices" state shows a number');
   }

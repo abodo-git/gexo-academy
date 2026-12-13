@@ -12,7 +12,7 @@
     "build:site": "node site/scripts/gen-map.mjs && tsc -p site/tsconfig.json && tsc -p site/tsconfig.client.json && node site/build/build.js",
     "start": "node panel/dist/server/index.js",
     "serve": "npm run build && npm start",
-    "check": "npm run check:types && node site/scripts/check-map.mjs && node site/scripts/check-numerals.mjs && node site/scripts/check-plans.mjs && node scripts/check-server.mjs",
+    "check": "npm run check:types && node site/scripts/check-map.mjs && node site/scripts/check-numerals.mjs && node site/scripts/check-plans.mjs && node site/scripts/check-lessons.mjs && node scripts/check-server.mjs",
     "check:types": "tsc -p panel/tsconfig.server.json --noEmit && tsc -p panel/tsconfig.client.json --noEmit && tsc -p site/tsconfig.json --noEmit",
     "check:built": "node site/scripts/check-plans.mjs --built",
     "verify": "npm run build && npm run check && npm run check:built"

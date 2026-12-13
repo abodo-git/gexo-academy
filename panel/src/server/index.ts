@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { openStore, StoreError, type Store, type SeedBody } from './store.js';
 import { readMap, sha256 } from './importer.js';
 import { isOutputKind } from '../shared/labels.js';
-import type { ImportOptions, LessonPatch, OutputPatch } from '../shared/types.js';
+import type { ImportOptions, LessonDetail, LessonPatch, OutputPatch } from '../shared/types.js';
 import type { PlansState } from '../shared/plans.js';
 import { buildExport, diffPlans, validatePlans } from './plans.js';
 
@@ -35,6 +35,7 @@ interface Config {
   port: number;
   mapPath: string;
   dataDir: string;
+  lessonsDir: string;
 }
 
 interface ResolvedConfig extends Config {
@@ -70,6 +71,8 @@ async function loadConfig(): Promise<ResolvedConfig> {
     // ملف الأسعار الذي تصدّره اللوحة هو نفسه الذي يقرأه بناء الموقع: مسار واحد.
     exportPath: at(raw.exportPath ?? path.join('site', 'data', 'export', 'plans.json')),
     port: Number(process.env['PORT'] ?? raw.port ?? 4173),
+    // نصوص الدروس أصل واحد في المستودع: اللوحة تكتب فيه، والموقع يبني منه.
+    lessonsDir: at(raw.lessonsDir ?? path.join('الدروس')),
     seedBodyPath: at(raw.seedBodyPath ?? path.join('الدروس', 'الدرس-01.md')),
     seedBodyLesson: raw.seedBodyLesson ?? '1',
     seedBodySource: raw.seedBodySource ?? 'الدروس/الدرس-01.md',
@@ -87,6 +90,31 @@ async function readSeedBodies(config: ResolvedConfig): Promise<Map<string, SeedB
 async function runImport(store: Store, config: ResolvedConfig, options: ImportOptions = {}) {
   const seed = await readMap(config.mapPath);
   return store.importMap(seed, await readSeedBodies(config), options);
+}
+
+/**
+ * ملف نص الدرس. الأصل الوحيد: الدروس/الدرس-NN.md.
+ * ما في مخزن اللوحة نسخة للفهرس فقط، وكل قراءة للنص تأتي من الملف.
+ */
+function lessonFile(config: ResolvedConfig, number: number): string {
+  return path.join(config.lessonsDir, `الدرس-${String(number).padStart(2, '0')}.md`);
+}
+
+async function withBodyFromFile(detail: LessonDetail, config: ResolvedConfig): Promise<LessonDetail> {
+  const file = lessonFile(config, detail.lesson.number);
+  try {
+    const text = await readFile(file, 'utf8');
+    return {
+      ...detail,
+      lesson: {
+        ...detail.lesson,
+        body: text,
+        bodySource: path.relative(REPO_ROOT, file).split(path.sep).join('/'),
+      },
+    };
+  } catch {
+    return detail;
+  }
 }
 
 async function mapChangedOnDisk(config: ResolvedConfig, storedSha: string): Promise<boolean> {
@@ -512,8 +540,9 @@ async function handle(
   if (lessonMatch) {
     const id = decodeURIComponent(lessonMatch[1] ?? '');
     if (method === 'GET') {
-      const detail = await store.lesson(id);
-      if (!detail) throw new StoreError(`لا يوجد درس برقم ${id}.`, 404);
+      const found = await store.lesson(id);
+      if (!found) throw new StoreError(`لا يوجد درس برقم ${id}.`, 404);
+      const detail = await withBodyFromFile(found, config);
       detail.meta.mapChangedOnDisk = await mapChangedOnDisk(config, detail.meta.mapSha);
       sendJson(res, 200, detail);
       return;
@@ -525,8 +554,16 @@ async function handle(
       const text = asString(body['body'], 'body');
       if (status !== undefined) patch.status = status;
       if (text !== undefined) patch.body = text;
-      const detail = await store.saveLesson(id, patch);
-      sendJson(res, 200, detail);
+      if (text !== undefined) {
+        // الحفظ يذهب إلى ملف الدرس في المستودع، لا إلى صفّ في المخزن.
+        const current = await store.lesson(id);
+        if (!current) throw new StoreError(`لا يوجد درس برقم ${id}.`, 404);
+        const file = lessonFile(config, current.lesson.number);
+        await mkdir(path.dirname(file), { recursive: true });
+        await writeFile(file, text, 'utf8');
+      }
+      const saved = await store.saveLesson(id, patch);
+      sendJson(res, 200, await withBodyFromFile(saved, config));
       return;
     }
     throw new StoreError('طريقة غير مدعومة.', 405);

@@ -1,5 +1,6 @@
 // تصفية الخريطة: بحث بالكلمة، وتصفية بالمسار، مع عدّ النتائج.
 // بلا جافاسكربت تبقى الخريطة كاملة وتُفتح الفصول بالنقر: الصفحة تعمل وحدها.
+import { readLesson } from './progress.js';
 
 interface Forms {
   readonly one: string;
@@ -78,7 +79,55 @@ for (const chip of chips) {
     selected = chip.dataset['track'] ?? 'all';
     for (const other of chips) other.setAttribute('aria-pressed', String(other === chip));
     apply();
+
+/**
+ * تقدّم الدروس المكتوبة: يُقرأ من هذا المتصفح وحده.
+ * الخريطة تُبنى على الخادم، فلا تعرف من أنجز ماذا؛ هذه السطور تضع الحالة في مكانها.
+ */
+function paintProgress(): void {
+  for (const row of Array.from(document.querySelectorAll<HTMLElement>('[data-page]'))) {
+    const n = Number(row.dataset['n'] ?? '');
+    const line = row.querySelector<HTMLElement>('[data-progress]');
+    if (!line || !Number.isFinite(n)) continue;
+    const progress = readLesson(n);
+    if (!progress) continue;
+    if (progress.done) {
+      line.textContent = 'أنجزت';
+      line.classList.add('is-done');
+      line.hidden = false;
+    } else if (progress.written > 0) {
+      line.textContent = `${progress.written} من ${progress.total} إجابات`;
+      line.hidden = false;
+    }
+  }
+}
+
+paintProgress();
   });
 }
 
 apply();
+
+/**
+ * تقدّم الدروس المكتوبة: يُقرأ من هذا المتصفح وحده.
+ * الخريطة تُبنى على الخادم، فلا تعرف من أنجز ماذا؛ هذه السطور تضع الحالة في مكانها.
+ */
+function paintProgress(): void {
+  for (const row of Array.from(document.querySelectorAll<HTMLElement>('[data-page]'))) {
+    const n = Number(row.dataset['n'] ?? '');
+    const line = row.querySelector<HTMLElement>('[data-progress]');
+    if (!line || !Number.isFinite(n)) continue;
+    const progress = readLesson(n);
+    if (!progress) continue;
+    if (progress.done) {
+      line.textContent = 'أنجزت';
+      line.classList.add('is-done');
+      line.hidden = false;
+    } else if (progress.written > 0) {
+      line.textContent = `${progress.written} من ${progress.total} إجابات`;
+      line.hidden = false;
+    }
+  }
+}
+
+paintProgress();

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" width="480" height="600" role="img" aria-labelledby="t">
+<title id="t">ورقة الإجابات الست</title>
+<rect width="480" height="600" fill="#fbfaf8"/>
+<rect x="16" y="16" width="448" height="568" rx="18" fill="#ffffff" stroke="#e4e0d6" stroke-width="2"/>
+<text x="440" y="76" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="26" font-weight="700" fill="#0b6b5a">إجاباتي</text>
+<line x1="40" y1="96" x2="440" y2="96" stroke="#e4e0d6" stroke-width="2"/>
+
+<rect x="412" y="132" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="152" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">1</text>
+<text x="396" y="152" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">مبيعاتي نزلت من 40 إلى 28 طلبًا</text>
+<text x="396" y="180" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">في الشهر.</text>
+
+<rect x="412" y="208" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="228" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">2</text>
+<text x="396" y="228" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">طلبت الملف قبل الخميس،</text>
+<text x="396" y="256" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">في ثلاثة أسطر.</text>
+
+<rect x="412" y="284" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="304" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">3</text>
+<text x="396" y="304" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">النوم للبالغ من 7 إلى 9 ساعات.</text>
+<text x="396" y="332" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">المصدر: nhs.uk</text>
+
+<rect x="412" y="360" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="380" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">4</text>
+<text x="396" y="380" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">لا أعرف كيف</text>
+
+<rect x="412" y="408" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="428" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">5</text>
+<text x="396" y="428" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">مراجعة الطلبات، كل أحد 9:00،</text>
+<text x="396" y="456" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">مع تذكير.</text>
+
+<rect x="412" y="484" width="28" height="28" rx="8" fill="#e9f2ee"/>
+<text x="426" y="504" text-anchor="middle" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="700" fill="#0b6b5a">6</text>
+<text x="396" y="504" text-anchor="end" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="21" fill="#15181c">احتيال، لأنها مستعجلة.</text>
+
+<rect x="40" y="532" width="400" height="40" rx="10" fill="#e9f2ee"/>
+<text x="240" y="558" text-anchor="middle" font-family="Noto Sans Arabic, Segoe UI, Tahoma, sans-serif" font-size="18" fill="#0b6b5a">لا تعرف؟ اكتب: لا أعرف كيف</text>
+</svg>

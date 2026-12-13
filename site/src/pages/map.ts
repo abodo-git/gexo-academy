@@ -5,12 +5,21 @@ import { TRACKS } from '../data/map.generated';
 import { COURSE } from '../data/site';
 import { availabilityLine } from '../data/availability';
 
-function lessonRow(n: number, title: string, outcome: string): string {
-  return `<li class="lesson" data-lesson data-search="${esc(`${title} ${outcome}`)}">
+/**
+ * صفّ الدرس. الدرس المكتوب وحده له صفحة ورابط، وما لم يُكتب بعد يبقى نصًّا:
+ * رابط إلى صفحة غير موجودة أسوأ من لا رابط.
+ */
+function lessonRow(n: number, title: string, outcome: string, hasPage: boolean): string {
+  const href = hasPage ? `/lesson/${n}/` : null;
+  const heading = href
+    ? `<a href="${href}">${esc(title)}</a>`
+    : esc(title);
+  return `<li class="lesson" data-lesson data-n="${n}"${href ? ` data-page="${href}"` : ''} data-search="${esc(`${title} ${outcome}`)}">
           <span class="num" aria-hidden="true">${num(n)}</span>
           <div class="lesson-body">
-            <p class="lesson-title"><span class="sr-only">الدرس ${num(n)}: </span>${esc(title)}</p>
+            <p class="lesson-title"><span class="sr-only">الدرس ${num(n)}: </span>${heading}</p>
             <p class="lesson-out">${esc(outcome)}</p>
+            ${href ? '<p class="lesson-progress" data-progress hidden></p>' : ''}
           </div>
         </li>`;
 }
@@ -19,7 +28,7 @@ function challenge(text: string): string {
   return `<p class="challenge"><span class="challenge-label">تحدّي الفصل</span> ${esc(text)}</p>`;
 }
 
-function trackSection(trackIndex: number): string {
+function trackSection(trackIndex: number, pages: ReadonlySet<number>): string {
   const track = TRACKS[trackIndex];
   if (!track) return '';
   const chapters = track.chapters;
@@ -31,7 +40,7 @@ function trackSection(trackIndex: number): string {
     if (!only) return '';
     inner = `<div class="chapter chapter-flat" data-chapter>
         <ol class="lessons">
-          ${only.lessons.map((l) => lessonRow(l.n, l.title, l.outcome)).join('\n          ')}
+          ${only.lessons.map((l) => lessonRow(l.n, l.title, l.outcome, pages.has(l.n))).join('\n          ')}
         </ol>
         ${only.challenge ? challenge(only.challenge) : ''}
       </div>`;
@@ -47,7 +56,7 @@ function trackSection(trackIndex: number): string {
           <span class="ch-count">${esc(arCount(chapter.lessons.length, LESSON_FORMS))}</span>
         </summary>
         <ol class="lessons">
-          ${chapter.lessons.map((l) => lessonRow(l.n, l.title, l.outcome)).join('\n          ')}
+          ${chapter.lessons.map((l) => lessonRow(l.n, l.title, l.outcome, pages.has(l.n))).join('\n          ')}
         </ol>
         ${chapter.challenge ? challenge(chapter.challenge) : ''}
       </details>`;
@@ -64,7 +73,7 @@ function trackSection(trackIndex: number): string {
   </section>`;
 }
 
-export function renderMapPage(): string {
+export function renderMapPage(pages: ReadonlySet<number>): string {
   const availability = availabilityLine();
   const chips = TRACKS.map(
     (t) => `<button type="button" class="chip" data-track="${esc(t.key)}" aria-pressed="false">${esc(t.name)}</button>`,
@@ -88,7 +97,7 @@ export function renderMapPage(): string {
   </div>
 
   <div class="map">
-    ${TRACKS.map((_, i) => trackSection(i)).join('\n    ')}
+    ${TRACKS.map((_, i) => trackSection(i, pages)).join('\n    ')}
   </div>
 
   <p class="empty" id="empty" hidden>لا درس بهذه الكلمة. جرّب كلمة أقصر.</p>

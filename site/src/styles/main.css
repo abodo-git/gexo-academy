@@ -1024,3 +1024,548 @@ main {
     transition: none !important;
   }
 }
+
+/* ---------- صفحة الدرس ---------- */
+
+.crumbs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  margin-block-end: 10px;
+}
+
+.crumbs span[aria-hidden] {
+  color: var(--line-strong);
+}
+
+.lesson-head .kicker {
+  margin-block-end: 4px;
+}
+
+.lesson-meta {
+  margin: 14px 0 0;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lesson-meta > div {
+  display: grid;
+  gap: 2px;
+}
+
+.lesson-meta dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lesson-meta dd {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.7;
+}
+
+.progress {
+  margin-block-start: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.progress p {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-k {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.pp-saved {
+  flex: 1 1 100%;
+  font-size: 12.5px;
+  color: #6d747c;
+}
+
+.lesson-sec {
+  margin-block-start: 30px;
+}
+
+.lesson-sec h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(19px, 4.4vw, 22px);
+}
+
+.sec-n {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-sec > p {
+  color: var(--ink-2);
+}
+
+/* الخطوات */
+
+.lesson-steps,
+.tasks {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.step {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  min-height: 52px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.step-box {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin-block-start: 3px;
+  accent-color: var(--accent);
+}
+
+.step:has(.step-box:checked) {
+  background: var(--accent-soft);
+  border-color: #cfe3da;
+}
+
+.step:has(.step-box:checked) .step-text {
+  color: #24504a;
+}
+
+/* المهام */
+
+.task {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.task-text {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.task-n {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin-block-start: 3px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.task-answer {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  resize: vertical;
+}
+
+.task-answer::placeholder {
+  color: #8a9099;
+}
+
+.task-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 10px;
+}
+
+.btn-noknow {
+  min-height: 40px;
+  padding-inline: 14px;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-noknow:hover {
+  background: var(--accent-soft);
+}
+
+.task-state {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* معيار النجاح */
+
+.criterion {
+  margin-block-start: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.crit-lead {
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.crit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.crit-row {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--line);
+}
+
+.crit-row:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.crit {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  font-size: 15.5px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.crit input {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  margin-block-start: 3px;
+  accent-color: var(--accent);
+}
+
+.crit-hint {
+  margin: 6px 0 0;
+  padding-inline-start: 33px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.btn-copy {
+  margin: 10px 0 0;
+  padding-inline-start: 33px;
+  padding-inline-end: 33px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.copy-state {
+  display: block;
+  margin-block-start: 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.copy-fallback {
+  width: 100%;
+  min-height: 120px;
+  margin-block-start: 10px;
+  padding: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--bg);
+}
+
+.crit-input-label {
+  display: block;
+  margin: 10px 0 4px;
+  padding-inline-start: 33px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.crit-input {
+  width: 100%;
+  min-height: 46px;
+  padding-inline: 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}
+
+.crit-result {
+  margin: 14px 0 0;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.crit-result.is-done {
+  color: var(--accent);
+}
+
+/* الوسائط */
+
+.media {
+  margin: 18px 0;
+}
+
+.media-built img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 420px;
+  margin-inline: auto;
+  border-radius: var(--radius-lg);
+}
+
+.media-built figcaption {
+  max-width: 420px;
+  margin: 8px auto 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.media-slot {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+}
+
+.slot-kind {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.slot-what {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.75;
+}
+
+.slot-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* ختام الدرس */
+
+.lesson-close {
+  margin-block-start: 28px;
+}
+
+.lesson-question {
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 15.5px;
+}
+
+.lesson-note {
+  margin-block-start: 12px;
+  padding: 12px 14px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn-ink);
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.lesson-foot {
+  margin-block-start: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.next-off {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* تقدّم الدرس في الخريطة */
+
+.lesson-title a {
+  color: var(--ink);
+  text-decoration-color: var(--accent);
+}
+
+.lesson-progress {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-progress.is-done {
+  color: var(--accent);
+}
+
+/* صفحة الوسائط الداخلية */
+
+.brief {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 22px;
+}
+
+.brief-count {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.brief-item {
+  margin-block-start: 20px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.brief-item h3 {
+  font-size: 16px;
+}
+
+.brief-item h3 code {
+  font-size: 13.5px;
+  color: var(--accent);
+}
+
+.brief-facts {
+  margin: 10px 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.brief-facts > div {
+  display: grid;
+  gap: 2px;
+}
+
+.brief-facts dt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.brief-facts dd {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.7;
+}
+
+.brief-item h4 {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.prompt {
+  margin: 0;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.prompt strong {
+  color: var(--accent);
+}
+
+.prompt code {
+  font-family: ui-monospace, "Segoe UI Mono", Menlo, monospace;
+  font-size: 12.5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 5px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (min-width: 560px) {
+  .lesson-meta {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .task-answer {
+    min-height: 88px;
+  }
+}

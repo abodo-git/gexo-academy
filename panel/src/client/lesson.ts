@@ -282,7 +282,7 @@ export async function renderLesson(host: HTMLElement, id: string): Promise<() =>
       ? el(
           'p',
           { class: 'hint' },
-          `النص مستورد من ${lesson.bodySource} في مجلد الدليل. التعديلات تُحفظ في قاعدة اللوحة ولا تمسّ ملف الدليل.`,
+          `النص في ${lesson.bodySource} داخل المستودع. زرّ الحفظ يكتب في هذا الملف، والموقع يُبنى منه. لا نسخة ثانية للنص.`,
         )
       : null,
     textarea,

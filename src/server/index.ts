@@ -35,7 +35,7 @@ async function loadConfig(): Promise<ResolvedConfig> {
     try {
       raw = JSON.parse(await readFile(file, 'utf8'));
     } catch {
-      console.warn('config.json غير مقروء، سأستعمل القيم الافتراضية.');
+      console.warn('config.json could not be read; using the defaults.');
     }
   }
   const mapPath = raw.mapPath ?? path.join('data', 'خريطة-الدروس.csv');
@@ -141,7 +141,11 @@ async function serveStatic(res: ServerResponse, pathname: string): Promise<void>
   }
 }
 
-/** وقت محلي بأرقام غربية، لنافذة الطرفية. */
+/**
+ * وقت محلي بأرقام غربية، لنافذة الطرفية.
+ * رسائل الطرفية إنجليزية عمدًا: نافذة ويندوز تشوّه العربية،
+ * والرسائل العربية مكانها واجهة اللوحة و README.
+ */
 function stamp(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -157,7 +161,7 @@ async function main(): Promise<void> {
   if (!meta['mapSha']) {
     const report = await runImport(store, config);
     console.log(
-      `استوردت الخريطة أول مرة: ${report.lessons} درسًا في ${report.units} فصلًا، وحالاتها: ${report.statuses.join('، ')}`,
+      `First import: ${report.lessons} lessons in ${report.units} chapters; statuses: ${report.statuses.join(', ')}`,
     );
   }
 
@@ -179,7 +183,7 @@ async function main(): Promise<void> {
   server.on('error', (error: NodeJS.ErrnoException) => {
     if (error.code === 'EADDRINUSE') {
       console.error(
-        `المنفذ ${config.port} مشغول. أغلق النسخة الأخرى من اللوحة، أو غيّر المنفذ في config.json.`,
+        `Port ${config.port} is busy. Close the other panel window, or change "port" in config.json.`,
       );
       process.exit(1);
     }
@@ -187,13 +191,13 @@ async function main(): Promise<void> {
   });
 
   server.listen(config.port, '127.0.0.1', () => {
-    const current = meta['importedAt'] ? stamp(meta['importedAt']) : 'الآن';
+    const current = meta['importedAt'] ? stamp(meta['importedAt']) : 'just now';
     const address = `http://127.0.0.1:${config.port}`;
     console.log('');
-    console.log(`  لوحة Gexo Academy تعمل الآن على http://127.0.0.1:${config.port}`);
-    console.log(`  التخزين: ${store.kind === 'sqlite' ? 'SQLite' : 'JSON'} · الخريطة: ${config.mapPath}`);
-    console.log(`  آخر استيراد: ${current}`);
-    console.log('  أغلق هذه النافذة لإيقاف اللوحة.');
+    console.log(`  Gexo Academy panel is running at ${address}`);
+    console.log(`  Storage: ${store.kind === 'sqlite' ? 'SQLite' : 'JSON'} | Map: ${config.mapPath}`);
+    console.log(`  Last import: ${current}`);
+    console.log('  Close this window to stop the panel.');
     console.log('');
     if (process.env['GEXO_NO_OPEN'] !== '1') openBrowser(address);
   });
@@ -314,6 +318,6 @@ async function handle(
 }
 
 main().catch((error: unknown) => {
-  console.error('لم تبدأ اللوحة:', error instanceof Error ? error.message : error);
+  console.error('The panel did not start:', error instanceof Error ? error.message : error);
   process.exit(1);
 });

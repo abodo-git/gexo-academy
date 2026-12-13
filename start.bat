@@ -1,11 +1,17 @@
 @echo off
-chcp 65001 >nul
+rem Gexo Academy panel - Windows launcher.
+rem English only, on purpose: Arabic inside a .bat file is mangled by the
+rem console codepage, so a message meant to help turns into noise. The Arabic
+rem explanation lives in README.md, and the panel's interface stays Arabic.
 setlocal
 cd /d "%~dp0"
 
+rem The map file name is Arabic, so keep the console on UTF-8 for its path.
+chcp 65001 >nul
+
 echo.
-echo   لوحة إنتاج Gexo Academy
-echo   ----------------------
+echo   Gexo Academy panel
+echo   ------------------
 echo.
 
 where node >nul 2>nul
@@ -15,50 +21,50 @@ for /f "delims=" %%v in ('node -p "process.versions.node.split('.')[0]"') do set
 if %NODEMAJOR% LSS 18 goto oldnode
 
 if not exist "node_modules\typescript" (
-  echo   أثبّت الحِزم أول مرة، وقد يأخذ دقيقة...
+  echo   Installing dependencies, first run only. This can take a minute...
   call npm install --no-audit --no-fund
   if errorlevel 1 goto installfailed
 )
 
-echo   أبني الواجهة والخادم من TypeScript...
+echo   Building the panel from TypeScript...
 call npm run build
 if errorlevel 1 goto buildfailed
 
-echo   أشغّل اللوحة، وسيفتح المتصفح وحده.
-echo   لإيقافها: أغلق هذه النافذة أو اضغط Ctrl+C.
+echo   Starting. Your browser opens by itself.
+echo   To stop: close this window, or press Ctrl+C.
 echo.
 node dist\server\index.js
 goto end
 
 :nonode
-echo   لم أجد Node.js على هذا الجهاز.
-echo   اللوحة تحتاج Node.js مرة واحدة فقط، وبعدها لا تحتاج إنترنت.
+echo   Node.js was not found on this machine.
+echo   The panel needs Node.js once; after that it needs no internet.
 echo.
-echo   نزّله من: https://nodejs.org  (نسخة LTS لويندوز)
-echo   ثم افتح هذا الملف مرة أخرى.
+echo   Download the LTS version for Windows from: https://nodejs.org
+echo   Then run this file again.
 echo.
 pause
 exit /b 1
 
 :oldnode
-echo   نسخة Node.js عندك أقدم من 18، واللوحة تحتاج 18 أو أحدث.
-echo   نزّل النسخة الحالية من: https://nodejs.org
+echo   Your Node.js is older than version 18. The panel needs 18 or newer.
+echo   Download the current version from: https://nodejs.org
 echo.
 pause
 exit /b 1
 
 :installfailed
 echo.
-echo   فشل تثبيت الحِزم. تأكد من اتصال الإنترنت، ثم جرّب:
+echo   Could not install dependencies. Check the internet connection, then run:
 echo       npm install
-echo   في هذه النافذة نفسها.
+echo   in this window, and start this file again.
 echo.
 pause
 exit /b 1
 
 :buildfailed
 echo.
-echo   فشل بناء TypeScript. الرسالة أعلاه تقول السطر.
+echo   The TypeScript build failed. The message above names the line.
 echo.
 pause
 exit /b 1

@@ -4,7 +4,7 @@
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { spawn } from 'node:child_process';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,8 @@ import { openStore, StoreError, type Store, type SeedBody } from './store.js';
 import { readMap, sha256 } from './importer.js';
 import { isOutputKind } from '../shared/labels.js';
 import type { ImportOptions, LessonPatch, OutputPatch } from '../shared/types.js';
+import type { PlansState } from '../shared/plans.js';
+import { buildExport, diffPlans, validatePlans } from './plans.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..', '..');
@@ -23,6 +25,7 @@ interface Config {
 }
 
 interface ResolvedConfig extends Config {
+  exportPath: string;
   seedBodyPath: string;
   seedBodyLesson: string;
   seedBodySource: string;
@@ -30,7 +33,14 @@ interface ResolvedConfig extends Config {
 
 async function loadConfig(): Promise<ResolvedConfig> {
   const file = path.join(ROOT, 'config.json');
-  let raw: Partial<Config & { seedBodyPath: string; seedBodyLesson: string; seedBodySource: string }> = {};
+  let raw: Partial<
+    Config & {
+      exportPath: string;
+      seedBodyPath: string;
+      seedBodyLesson: string;
+      seedBodySource: string;
+    }
+  > = {};
   if (existsSync(file)) {
     try {
       raw = JSON.parse(await readFile(file, 'utf8'));
@@ -40,7 +50,9 @@ async function loadConfig(): Promise<ResolvedConfig> {
   }
   const mapPath = raw.mapPath ?? path.join('data', 'خريطة-الدروس.csv');
   const dataDir = raw.dataDir ?? path.join('data', 'store');
+  const exportPath = raw.exportPath ?? path.join('data', 'export', 'plans.json');
   return {
+    exportPath: path.isAbsolute(exportPath) ? exportPath : path.join(ROOT, exportPath),
     port: Number(process.env['PORT'] ?? raw.port ?? 4173),
     mapPath: path.isAbsolute(mapPath) ? mapPath : path.join(ROOT, mapPath),
     dataDir: path.isAbsolute(dataDir) ? dataDir : path.join(ROOT, dataDir),
@@ -110,6 +122,48 @@ async function readJsonBody(req: IncomingMessage, limitBytes = 4 * 1024 * 1024):
   } catch {
     throw new StoreError('الجسم ليس JSON صالحًا.');
   }
+}
+
+/** يقرأ حالة الخطط من جسم الطلب، ويترك التحقق لدالة التحقق. */
+function parsePlansState(body: unknown): PlansState {
+  const raw = (body ?? {}) as Record<string, unknown>;
+  const plansRaw = raw['plans'];
+  if (!Array.isArray(plansRaw)) {
+    throw new StoreError('«الخطط»: الحقل مطلوب ولا يكون فارغًا.');
+  }
+  const plans = plansRaw.map((item, index) => {
+    const entry = (item ?? {}) as Record<string, unknown>;
+    const id =
+      typeof entry['id'] === 'string' && entry['id'].trim() !== ''
+        ? entry['id'].trim()
+        : `plan-${index + 1}`;
+    const includesRaw = entry['includes'];
+    const includes = Array.isArray(includesRaw)
+      ? includesRaw.map((line) => String(line).trim()).filter((line) => line !== '')
+      : [];
+    return {
+      id,
+      name: typeof entry['name'] === 'string' ? entry['name'] : '',
+      amountMinor: Number(entry['amountMinor']),
+      currency:
+        typeof entry['currency'] === 'string' && entry['currency'] !== '' ? entry['currency'] : 'EGP',
+      billingPeriod: String(entry['billingPeriod'] ?? '') as PlansState['plans'][number]['billingPeriod'],
+      periodMonths: Number(entry['periodMonths']),
+      includes,
+      position: Number.isFinite(Number(entry['position'])) ? Number(entry['position']) : index,
+      updatedAt: null,
+    };
+  });
+  const trialRaw = (raw['trial'] ?? {}) as Record<string, unknown>;
+  return {
+    plans,
+    trial: {
+      scope: (typeof trialRaw['scope'] === 'string' ? trialRaw['scope'] : 'first_unit') as 'first_unit',
+      units: Number(trialRaw['units'] ?? 1),
+    },
+    updatedAt: null,
+    exportedAt: null,
+  };
 }
 
 function asString(value: unknown, field: string): string | undefined {
@@ -265,6 +319,64 @@ async function handle(
       : [];
     const report = await runImport(store, config, { takeMapStatus });
     sendJson(res, 200, report);
+    return;
+  }
+
+  if (pathname === '/api/plans' && method === 'GET') {
+    sendJson(res, 200, await store.plans());
+    return;
+  }
+
+  if (pathname === '/api/plans/preview' && method === 'POST') {
+    const state = parsePlansState(await readJsonBody(req));
+    const current = await store.plans();
+    const issues = validatePlans(state);
+    sendJson(res, 200, {
+      ok: issues.length === 0,
+      issues,
+      changes: diffPlans(current, state),
+      exportAt: new Date().toISOString(),
+    });
+    return;
+  }
+
+  if (pathname === '/api/plans' && method === 'POST') {
+    const state = parsePlansState(await readJsonBody(req));
+    const issues = validatePlans(state);
+    if (issues.length > 0) {
+      sendJson(res, 400, { error: issues[0]?.message ?? 'لم تُحفظ الخطط.', issues });
+      return;
+    }
+    const saved = await store.savePlans(state);
+    const payload = buildExport(saved, new Date());
+    await mkdir(path.dirname(config.exportPath), { recursive: true });
+    await writeFile(config.exportPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+    await store.markExported(payload.generatedAt);
+    sendJson(res, 200, {
+      state: await store.plans(),
+      export: payload,
+      exportPath: config.exportPath,
+    });
+    return;
+  }
+
+  if (pathname === '/api/plans/export' && method === 'GET') {
+    const state = await store.plans();
+    if (!state.exportedAt) {
+      throw new StoreError('لم يُصدَّر ملف الأسعار بعد. اضبط الأسعار واحفظها أولًا.', 409);
+    }
+    let payload: string;
+    try {
+      payload = await readFile(config.exportPath, 'utf8');
+    } catch {
+      payload = `${JSON.stringify(buildExport(state, new Date(state.exportedAt)), null, 2)}\n`;
+    }
+    res.writeHead(200, {
+      'content-type': 'application/json; charset=utf-8',
+      'content-disposition': 'attachment; filename="plans.json"',
+      'cache-control': 'no-store',
+    });
+    res.end(payload);
     return;
   }
 

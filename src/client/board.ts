@@ -228,6 +228,7 @@ export async function renderBoard(
       'div',
       { class: 'topbar-actions' },
       el('code', { class: 'map-path', title: meta.mapPath }, 'خريطة الدروس.csv'),
+      el('a', { class: 'nav-link', href: '#/settings' }, 'الإعدادات'),
       reimportButton,
     ),
   );

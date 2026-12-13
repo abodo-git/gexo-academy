@@ -21,6 +21,8 @@ import type {
   UnitWithLessons,
 } from '../shared/types.js';
 import { OUTPUT_GATE, OUTPUT_KINDS } from '../shared/labels.js';
+import { CURRENCY, type PlansState } from '../shared/plans.js';
+import { defaultPlans } from './plans.js';
 import {
   buildPreview,
   mergeStatuses,
@@ -61,6 +63,11 @@ export interface Store {
   lesson(id: string): Promise<LessonDetail | null>;
   saveLesson(id: string, patch: LessonPatch): Promise<LessonDetail>;
   saveOutput(lessonId: string, kind: OutputKind, patch: OutputPatch): Promise<LessonDetail>;
+  /** الخطط وقاعدة التجربة. اللوحة مصدر هذه الأرقام. */
+  plans(): Promise<PlansState>;
+  savePlans(state: PlansState): Promise<PlansState>;
+  /** يُسجّل وقت كتابة ملف التصدير، ليُعرف على الموقع أنه قديم. */
+  markExported(iso: string): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -133,6 +140,21 @@ class SqliteStore implements Store {
         body_source TEXT,
         updated_at TEXT
       );
+      CREATE TABLE IF NOT EXISTS plans (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        currency TEXT NOT NULL,
+        billing_period TEXT NOT NULL,
+        period_months INTEGER NOT NULL,
+        includes TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        updated_at TEXT
+      );
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY,
+        value TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS outputs (
         lesson_id TEXT NOT NULL,
         kind TEXT NOT NULL,
@@ -144,6 +166,111 @@ class SqliteStore implements Store {
         PRIMARY KEY (lesson_id, kind)
       );
     `);
+    const seeded = this.db.prepare('SELECT COUNT(*) AS c FROM plans').get();
+    if (Number(seeded?.['c'] ?? 0) === 0) {
+      const defaults = defaultPlans();
+      const st = this.db.prepare(`
+        INSERT INTO plans (id, name, amount_minor, currency, billing_period, period_months, includes, position, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)
+      `);
+      for (const plan of defaults.plans) {
+        st.run(
+          plan.id,
+          plan.name,
+          plan.amountMinor,
+          plan.currency,
+          plan.billingPeriod,
+          plan.periodMonths,
+          JSON.stringify(plan.includes),
+          plan.position,
+        );
+      }
+      this.db
+        .prepare("INSERT INTO app_settings (key, value) VALUES ('trial_units', '1') ON CONFLICT(key) DO NOTHING")
+        .run();
+    }
+  }
+
+  private settingValue(key: string): string | null {
+    const row = this.db.prepare('SELECT value FROM app_settings WHERE key = ?').get(key);
+    return row ? String(row['value']) : null;
+  }
+
+  private writeSetting(key: string, value: string): void {
+    this.db
+      .prepare('INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run(key, value);
+  }
+
+  async plans(): Promise<PlansState> {
+    const rows = this.db
+      .prepare(
+        `SELECT id, name, amount_minor, currency, billing_period, period_months, includes, position, updated_at
+         FROM plans ORDER BY position`,
+      )
+      .all();
+    const plans = rows.map((row) => {
+      let includes: string[] = [];
+      try {
+        const parsed = JSON.parse(String(row['includes']));
+        includes = Array.isArray(parsed) ? parsed.map((item) => String(item)) : [];
+      } catch {
+        includes = [];
+      }
+      return {
+        id: String(row['id']),
+        name: String(row['name']),
+        amountMinor: Number(row['amount_minor']),
+        currency: String(row['currency']),
+        billingPeriod: String(row['billing_period']) as PlansState['plans'][number]['billingPeriod'],
+        periodMonths: Number(row['period_months']),
+        includes,
+        position: Number(row['position']),
+        updatedAt: (row['updated_at'] as string | null) ?? null,
+      };
+    });
+    return {
+      plans,
+      trial: { scope: 'first_unit', units: Number(this.settingValue('trial_units') ?? 1) },
+      updatedAt: this.settingValue('plans_updated_at'),
+      exportedAt: this.settingValue('plans_exported_at'),
+    };
+  }
+
+  async savePlans(state: PlansState): Promise<PlansState> {
+    const now = nowIso();
+    this.db.exec('BEGIN');
+    try {
+      this.db.exec('DELETE FROM plans');
+      const st = this.db.prepare(`
+        INSERT INTO plans (id, name, amount_minor, currency, billing_period, period_months, includes, position, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      state.plans.forEach((plan, index) => {
+        st.run(
+          plan.id,
+          plan.name,
+          plan.amountMinor,
+          plan.currency || CURRENCY,
+          plan.billingPeriod,
+          plan.periodMonths,
+          JSON.stringify(plan.includes),
+          Number.isFinite(plan.position) ? plan.position : index,
+          now,
+        );
+      });
+      this.writeSetting('trial_units', String(state.trial.units));
+      this.writeSetting('plans_updated_at', now);
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+    return this.plans();
+  }
+
+  async markExported(iso: string): Promise<void> {
+    this.writeSetting('plans_exported_at', iso);
   }
 
   async readMeta(): Promise<Record<string, string>> {
@@ -553,12 +680,13 @@ interface JsonState {
   units: Array<{ id: string; code: string; title: string; track: string; position: number }>;
   lessons: JsonLesson[];
   outputs: OutputRow[];
+  plans?: PlansState;
 }
 
 class JsonStore implements Store {
   readonly kind = 'json' as const;
   private readonly file: string;
-  private state: JsonState = { meta: {}, statuses: [], units: [], lessons: [], outputs: [] };
+  private state: JsonState = { meta: {}, statuses: [], units: [], lessons: [], outputs: [], plans: undefined };
   private queue: Promise<void> = Promise.resolve();
 
   constructor(file: string) {
@@ -575,10 +703,36 @@ class JsonStore implements Store {
         units: parsed.units ?? [],
         lessons: parsed.lessons ?? [],
         outputs: parsed.outputs ?? [],
+        plans: parsed.plans,
       };
     } catch {
-      this.state = { meta: {}, statuses: [], units: [], lessons: [], outputs: [] };
+      this.state = { meta: {}, statuses: [], units: [], lessons: [], outputs: [], plans: undefined };
     }
+    if (!this.state.plans) {
+      this.state.plans = defaultPlans();
+      await this.persist();
+    }
+  }
+
+  async plans(): Promise<PlansState> {
+    return JSON.parse(JSON.stringify(this.state.plans ?? defaultPlans())) as PlansState;
+  }
+
+  async savePlans(state: PlansState): Promise<PlansState> {
+    this.state.plans = {
+      plans: state.plans.map((plan) => ({ ...plan, includes: [...plan.includes] })),
+      trial: { ...state.trial },
+      updatedAt: nowIso(),
+      exportedAt: this.state.plans?.exportedAt ?? null,
+    };
+    await this.persist();
+    return this.plans();
+  }
+
+  async markExported(iso: string): Promise<void> {
+    if (!this.state.plans) this.state.plans = defaultPlans();
+    this.state.plans.exportedAt = iso;
+    await this.persist();
   }
 
   private persist(): Promise<void> {

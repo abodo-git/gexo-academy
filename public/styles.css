@@ -976,3 +976,198 @@ input:focus {
   display: flex;
   gap: 8px;
 }
+
+/* ------------------------------- الإعدادات ------------------------------- */
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 14px;
+}
+
+.nav-link:hover {
+  border-color: #cfc8ba;
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  margin-top: 22px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+  .plan-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.plan-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.plan-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 18px 16px;
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.plan-id {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  background: #efece5;
+  border-radius: 6px;
+  padding: 1px 7px;
+  direction: ltr;
+}
+
+.plan-name-input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.plan-name-input:hover,
+.plan-name-input:focus {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.plan-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.plan-row .filter {
+  max-width: 220px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field.wide {
+  margin-top: 12px;
+}
+
+.field-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.price-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.price-input {
+  width: 120px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-family: inherit;
+  font-size: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+
+.price-input[disabled] {
+  background: #f4f1ea;
+  color: var(--muted);
+}
+
+.currency {
+  color: var(--faint);
+  font-size: 13px;
+}
+
+.price-hint {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.includes-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.75;
+  resize: vertical;
+  background: #fffefb;
+  color: var(--ink);
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 18px;
+}
+
+.export-card .export-line {
+  margin: 8px 0;
+  font-size: 13.5px;
+}
+
+.download {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: 13.5px;
+}
+
+.hint.mono {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  direction: ltr;
+}
+
+.issue-box {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fdeceb;
+  border: 1px solid #f3cfcb;
+  color: #7a2b1e;
+  font-size: 13px;
+}
+
+.issue-list {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

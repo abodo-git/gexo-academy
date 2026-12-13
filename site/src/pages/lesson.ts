@@ -6,6 +6,8 @@
  * الوسائط من الدروس/الدرس-NN.assets.md، في مواضعها المعلنة.
  */
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { num } from '../site/ar';
 import type { LessonDoc } from '../data/lesson';
@@ -23,6 +25,7 @@ export interface LessonPageInput {
   readonly media: readonly MediaItem[];
   readonly questions: LessonQuestions | null;
   readonly next: LessonNext | null;
+  readonly design: ActiveDesign;
 }
 
 /**
@@ -105,7 +108,7 @@ function placed(media: readonly MediaItem[], where: MediaItem['placement']['wher
 }
 
 export function renderLesson(input: LessonPageInput): string {
-  const { lesson, media, questions, next } = input;
+  const { lesson, media, questions, next, design } = input;
   const at = (n: number) => lesson.sections.find((section) => section.n === n);
   const meta = new Map(lesson.meta.map((entry) => [entry.label, entry.value]));
 
@@ -246,6 +249,7 @@ export function renderLesson(input: LessonPageInput): string {
     description: meta.get('ما تخرج به') ?? lesson.title,
     active: 'map',
     root: '/',
+    design,
     body,
   });
 }

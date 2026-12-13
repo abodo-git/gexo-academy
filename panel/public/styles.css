@@ -1171,3 +1171,243 @@ input:focus {
   flex-direction: column;
   gap: 4px;
 }
+
+/* ---------- شاشة التصميم ---------- */
+
+.design-cards {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.design-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fbfaf7;
+  padding: 6px 10px;
+}
+
+.design-card.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.design-pick {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  text-align: start;
+  background: none;
+  border: 0;
+  padding: 6px 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.design-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.design-note {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.design-flags {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.flag.ok {
+  color: var(--accent);
+  border-color: #cfe3d8;
+  background: #f2faf5;
+}
+
+.link.danger {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.token-groups {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.token-group {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+}
+
+.token-group h2 {
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.token-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.token-label {
+  display: grid;
+  gap: 2px;
+}
+
+.token-name {
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.token-key {
+  font-size: 11.5px;
+  color: var(--faint);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+.token-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.token-input.mono {
+  direction: ltr;
+  text-align: start;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-size: 12.5px;
+}
+
+.color-wrap {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.color-picker {
+  width: 42px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.contrast-table {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.contrast-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 70px 80px 60px;
+  gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #f7faf7;
+  border: 1px solid #e2ece4;
+}
+
+.contrast-row.is-bad {
+  background: #fdf1ee;
+  border-color: #f0d3cc;
+}
+
+.contrast-ratio {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  direction: ltr;
+  text-align: start;
+}
+
+.contrast-min {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.contrast-flag {
+  color: var(--muted);
+  text-align: end;
+}
+
+.contrast-row.is-bad .contrast-flag {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.settings-layout.design-layout {
+  grid-template-columns: minmax(0, 1fr) 430px;
+}
+
+@media (max-width: 1080px) {
+  .settings-layout.design-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .design-side {
+    position: static;
+  }
+}
+
+.design-side {
+  position: sticky;
+  top: 18px;
+  align-self: start;
+}
+
+.design-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip.is-on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.design-frame {
+  width: 390px;
+  height: 720px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  margin-inline: auto;
+}
+
+.design-frame.is-phone {
+  box-shadow: var(--shadow);
+}
+
+.issue-title {
+  font-weight: 700;
+  margin: 0 0 6px;
+}

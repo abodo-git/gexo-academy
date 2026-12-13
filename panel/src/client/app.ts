@@ -3,6 +3,7 @@ import { el, toast } from './dom.js';
 import { renderBoard } from './board.js';
 import { renderLesson } from './lesson.js';
 import { renderSettings } from './settings.js';
+import { renderDesign } from './design.js';
 
 const appHost = document.getElementById('app');
 if (!appHost) throw new Error('عنصر #app غير موجود');
@@ -20,6 +21,8 @@ async function route(): Promise<void> {
   try {
     if (lessonMatch) {
       cleanup = await renderLesson(host, decodeURIComponent(lessonMatch[1] ?? ''));
+    } else if (hash === '#/design') {
+      await renderDesign(host);
     } else if (hash === '#/settings') {
       await renderSettings(host);
     } else if (hash === '#/settings/review') {

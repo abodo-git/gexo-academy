@@ -1,4 +1,6 @@
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { arCount, LESSON_FORMS, CHAPTER_FORMS, TRACK_FORMS, num } from '../site/ar';
 import { TRACKS } from '../data/map.generated';
@@ -73,7 +75,7 @@ function trackSection(trackIndex: number, pages: ReadonlySet<number>): string {
   </section>`;
 }
 
-export function renderMapPage(pages: ReadonlySet<number>): string {
+export function renderMapPage(pages: ReadonlySet<number>, design: ActiveDesign): string {
   const availability = availabilityLine();
   const chips = TRACKS.map(
     (t) => `<button type="button" class="chip" data-track="${esc(t.key)}" aria-pressed="false">${esc(t.name)}</button>`,
@@ -110,6 +112,7 @@ export function renderMapPage(pages: ReadonlySet<number>): string {
     title: 'خريطة الدورات — Gexo Academy',
     description: `الخريطة كاملة: ${COURSE.lessons} درسًا في ${COURSE.tracks} مسارات و${COURSE.chapters} فصلًا، مع إثبات كل درس وتحدّي كل فصل.`,
     active: 'map',
+    design,
     body,
   });
 }

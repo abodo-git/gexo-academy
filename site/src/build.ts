@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { renderHome } from './pages/home';
 import { renderMapPage } from './pages/map';
@@ -11,6 +11,7 @@ import { lessonFiles, loadLesson, type LessonDoc } from './data/lesson';
 import { loadBrief, type MediaBrief } from './data/media';
 import { hasQuestions, loadQuestions, type LessonQuestions } from './data/qa';
 import { TOTAL_LESSONS, TOTAL_CHAPTERS, TOTAL_TRACKS, WRITTEN_LESSONS, TRACKS } from './data/map.generated';
+import { designCss, resolveActive } from './design/active';
 
 const root = join(__dirname, '..');
 const outDir = join(root, 'public');
@@ -19,6 +20,8 @@ const lessonsDir = join(repoRoot, 'الدروس');
 const mediaDir = join(root, 'src', 'media');
 
 const plans = loadPlans(root);
+/** التصميم الفعّال: من ملفّ اللوحة إن وُجد، وإلا التصميم المشحون. مصدر واحد. */
+const design = resolveActive(root);
 
 interface BuiltLesson {
   readonly doc: LessonDoc;
@@ -68,10 +71,10 @@ rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const pages: readonly (readonly [string, string])[] = [
-  ['index.html', renderHome()],
-  ['map.html', renderMapPage(lessonPages)],
-  ['features.html', renderFeatures()],
-  ['subscribe.html', renderSubscribe(plans)],
+  ['index.html', renderHome(design)],
+  ['map.html', renderMapPage(lessonPages, design)],
+  ['features.html', renderFeatures(design)],
+  ['subscribe.html', renderSubscribe(plans, design)],
 ];
 
 for (const [name, html] of pages) writeFileSync(join(outDir, name), html, 'utf8');
@@ -88,6 +91,7 @@ for (const entry of lessons) {
       lesson: entry.doc,
       media: entry.brief.items,
       questions: entry.questions,
+      design,
       next: nextTitle === null ? null : { n: nextNumber, title: nextTitle, hasPage: lessonPages.has(nextNumber) },
     }),
     'utf8',
@@ -99,7 +103,7 @@ const mediaEntries: MediaPageEntry[] = lessons.map((entry) => ({
   title: entry.doc.title,
   brief: entry.brief,
 }));
-writeFileSync(join(outDir, 'media.html'), renderMediaPage(mediaEntries), 'utf8');
+writeFileSync(join(outDir, 'media.html'), renderMediaPage(mediaEntries, design), 'utf8');
 
 for (const entry of lessons) {
   for (const item of entry.brief.items) {
@@ -111,7 +115,21 @@ for (const entry of lessons) {
   }
 }
 
-copyFileSync(join(root, 'src', 'styles', 'main.css'), join(outDir, 'styles.css'));
+// الرموز ملفّ واحد يُولَّد من العقد، والبنية ورقة أخرى: التصميم يبدّل القيم وحدها.
+writeFileSync(join(outDir, 'design.css'), designCss(design.tokens), 'utf8');
+writeFileSync(
+  join(outDir, 'styles.css'),
+  `${readFileSync(join(root, 'src', 'styles', 'fonts.css'), 'utf8')}\n${readFileSync(join(root, 'src', 'styles', 'main.css'), 'utf8')}`,
+  'utf8',
+);
+
+// الخطوط المحمّلة تُنسخ مع الموقع: لا طلب إلى خادم خطوط غيره.
+const fontsDir = join(root, 'src', 'fonts');
+mkdirSync(join(outDir, 'fonts'), { recursive: true });
+for (const name of readdirSync(fontsDir)) {
+  if (!name.endsWith('.woff2')) continue;
+  copyFileSync(join(fontsDir, name), join(outDir, 'fonts', name));
+}
 
 const clientFiles = ['map.js', 'lesson.js', 'progress.js'];
 for (const name of clientFiles) {
@@ -146,6 +164,11 @@ console.log(
 );
 console.log(`media: ${mediaTotal} declared for those lessons, ${mediaBuilt} built -> site/public/media/, review page site/public/media.html`);
 console.log(plansLine);
+console.log(
+  design.source === 'panel'
+    ? `design: "${design.name}" (${design.id}) from ${design.path}`
+    : `design: shipped default "${design.name}" (${design.id}) - the panel has not saved one yet`,
+);
 
 // يقرأ الملف نفسه ليؤكد أن ما كُتب على القرص هو ما بُني، لا نسخة في الذاكرة.
 const first = lessons[0];

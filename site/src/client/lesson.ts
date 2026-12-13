@@ -126,6 +126,8 @@ function start(root: HTMLElement): void {
     const payload = lines.join('\n');
     void copy(payload).then((ok) => {
       if (!copyState) return;
+      copyState.classList.toggle('is-ok', ok);
+      copyState.classList.toggle('is-error', !ok);
       copyState.textContent = ok
         ? 'نُسخت. الصقها في رسالة إلى من يعطيك البداية.'
         : 'لم يُنسخ. حدّد النص من الصندوق وانسخه بيدك.';

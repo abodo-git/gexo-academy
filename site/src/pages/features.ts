@@ -1,9 +1,11 @@
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { arCount, LESSON_FORMS, CHAPTER_FORMS, num } from '../site/ar';
 import { COURSE } from '../data/site';
 
-export function renderFeatures(): string {
+export function renderFeatures(design: ActiveDesign): string {
   const body = `<div class="wrap">
   <header class="page-head">
     <h1>ماذا تجد في كل درس</h1>
@@ -100,6 +102,7 @@ export function renderFeatures(): string {
     title: 'المميزات — Gexo Academy',
     description: 'أربعة مخرجات لكل درس، إثبات يُرى، معيار نجاح، وقراءة على الهاتف دون فيديو. وقواعد الكتابة التي تحكم كل سطر.',
     active: 'features',
+    design,
     body,
   });
 }

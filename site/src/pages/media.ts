@@ -6,6 +6,8 @@
  * فلا توجد قائمة وسائط ثانية تنحرف عن الأولى.
  */
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { num } from '../site/ar';
 import type { MediaBrief } from '../data/media';
@@ -32,7 +34,7 @@ function item(item: MediaBrief['items'][number]): string {
       </article>`;
 }
 
-export function renderMediaPage(entries: readonly MediaPageEntry[]): string {
+export function renderMediaPage(entries: readonly MediaPageEntry[], design: ActiveDesign): string {
   const house = entries[0]?.brief.house ?? [];
   const total = entries.reduce((sum, entry) => sum + entry.brief.items.length, 0);
   const produced = entries.reduce(
@@ -72,6 +74,7 @@ export function renderMediaPage(entries: readonly MediaPageEntry[]): string {
     title: 'وسائط الدروس — صفحة داخلية',
     description: 'كل صورة وفيديو يحتاجه كل درس، مع برومبت إنتاجه.',
     active: null,
+    design,
     body,
   });
 }

@@ -1,4 +1,6 @@
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { arCount, LESSON_FORMS, CHAPTER_FORMS, TRACK_FORMS, num } from '../site/ar';
 import { COURSE, FIRST_UNIT } from '../data/site';
@@ -109,7 +111,7 @@ function checkoutBlock(file: PlansFile | null): string {
     <p class="note" id="seam-note">مزوّد الدفع لم يُختر بعد. لا نموذج بطاقة هنا، ولا شيء يُخصم. حين يُختار، يُوصَل في هذا الموضع وحده.</p>`;
 }
 
-export function renderSubscribe(source: PlansSource): string {
+export function renderSubscribe(source: PlansSource, design: ActiveDesign): string {
   const availability = availabilityLine();
 
   const body = `<div class="wrap">
@@ -151,6 +153,7 @@ export function renderSubscribe(source: PlansSource): string {
     title: 'الاشتراك — Gexo Academy',
     description: `الوحدة الأولى مجانية كاملة. بعدها اشتراك شهري أو سنوي أرخص من 12 شهرًا. ${COURSE.lessons} درسًا في ${COURSE.tracks} مسارات.`,
     active: 'subscribe',
+    design,
     body,
   });
 }

@@ -22,6 +22,7 @@ import { isOutputKind } from '../shared/labels.js';
 import type { ImportOptions, LessonDetail, LessonPatch, OutputPatch } from '../shared/types.js';
 import type { PlansState } from '../shared/plans.js';
 import { buildExport, diffPlans, validatePlans } from './plans.js';
+import * as design from './design.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)); // panel/dist/server
 const PANEL_ROOT = path.resolve(here, '..', '..'); // panel/
@@ -40,6 +41,7 @@ interface Config {
 
 interface ResolvedConfig extends Config {
   exportPath: string;
+  designPath: string;
   seedBodyPath: string;
   seedBodyLesson: string;
   seedBodySource: string;
@@ -51,6 +53,7 @@ async function loadConfig(): Promise<ResolvedConfig> {
   let raw: Partial<
     Config & {
       exportPath: string;
+      designPath: string;
       seedBodyPath: string;
       seedBodyLesson: string;
       seedBodySource: string;
@@ -70,6 +73,8 @@ async function loadConfig(): Promise<ResolvedConfig> {
     dataDir: at(raw.dataDir ?? path.join('panel', 'data', 'store')),
     // ملف الأسعار الذي تصدّره اللوحة هو نفسه الذي يقرأه بناء الموقع: مسار واحد.
     exportPath: at(raw.exportPath ?? path.join('site', 'data', 'export', 'plans.json')),
+    // ملفّ التصميم: المسار نفسه نمط ملفّ الأسعار. اللوحة تكتب، والموقع يقرأ.
+    designPath: at(raw.designPath ?? path.join('site', 'data', 'export', 'design.json')),
     port: Number(process.env['PORT'] ?? raw.port ?? 4173),
     // نصوص الدروس أصل واحد في المستودع: اللوحة تكتب فيه، والموقع يبني منه.
     lessonsDir: at(raw.lessonsDir ?? path.join('الدروس')),
@@ -259,7 +264,7 @@ async function sendFile(res: ServerResponse, file: string): Promise<void> {
 }
 
 /** الموقع للزوار: / هو index.html، و /map يعمل مثل /map.html. */
-async function serveSite(res: ServerResponse, pathname: string): Promise<void> {
+async function serveSite(res: ServerResponse, pathname: string, designId: string | null): Promise<void> {
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const file = await resolveFile(SITE_PUBLIC, relative);
   if (!file) {
@@ -268,6 +273,18 @@ async function serveSite(res: ServerResponse, pathname: string): Promise<void> {
       '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>لا صفحة</title>' +
         '<p>لا صفحة بهذا العنوان. <a href="/">الرئيسية</a> · <a href="/admin/">لوحة التحكم</a></p>',
     );
+    return;
+  }
+  // معاينة تصميم قبل حفظه: الصفحة نفسها، وتغيير واحد في رابط الرموز.
+  if (designId && file.endsWith('.html')) {
+    const html = await readFile(file, 'utf8');
+    const body = html.replace('href="/design.css"', `href="/design.css?design=${encodeURIComponent(designId)}"`)
+      .replace('href="design.css"', `href="design.css?design=${encodeURIComponent(designId)}"`);
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+    });
+    res.end(body);
     return;
   }
   await sendFile(res, file);
@@ -334,7 +351,7 @@ function loadSiteModules(): SiteModules | null {
   return siteModules;
 }
 
-function renderSubscribePage(): string | null {
+function renderSubscribePage(config: ResolvedConfig): string | null {
   const modules = loadSiteModules();
   if (!modules) return null;
   try {
@@ -476,6 +493,68 @@ async function handle(
     return;
   }
 
+  if (pathname === '/design.css' && method === 'GET') {
+    // الرموز تُخدم عند الطلب من ملفّ اللوحة: حفظ تصميم يظهر من التحميل التالي، بلا إعادة بناء.
+    let css: string;
+    try {
+      css = design.css(SITE_ROOT, config.designPath, url.searchParams.get('design'));
+    } catch {
+      css = '';
+    }
+    res.writeHead(200, {
+      'content-type': 'text/css; charset=utf-8',
+      'cache-control': 'no-store',
+    });
+    res.end(css);
+    return;
+  }
+
+  if (pathname === '/api/design' && method === 'GET') {
+    sendJson(res, 200, design.state(SITE_ROOT, config.designPath));
+    return;
+  }
+
+  if (pathname === '/api/design/check' && method === 'POST') {
+    const body = (await readJsonBody(req)) as Record<string, unknown>;
+    const tokens = (body['tokens'] ?? {}) as Record<string, unknown>;
+    sendJson(res, 200, design.check(SITE_ROOT, tokens));
+    return;
+  }
+
+  if (pathname === '/api/design/preview' && method === 'POST') {
+    const body = (await readJsonBody(req)) as Record<string, unknown>;
+    const tokens = (body['tokens'] ?? {}) as Record<string, unknown>;
+    sendJson(res, 200, design.preview(SITE_ROOT, tokens));
+    return;
+  }
+
+  if (pathname === '/api/design' && method === 'POST') {
+    const body = (await readJsonBody(req)) as Record<string, unknown>;
+    const active = typeof body['active'] === 'string' ? body['active'] : '';
+    const rawDesigns = Array.isArray(body['designs']) ? body['designs'] : [];
+    const designs = rawDesigns.map((entry) => {
+      const row = (entry ?? {}) as Record<string, unknown>;
+      return {
+        id: typeof row['id'] === 'string' ? row['id'] : '',
+        name: typeof row['name'] === 'string' ? row['name'] : '',
+        note: typeof row['note'] === 'string' ? row['note'] : '',
+        tokens: (row['tokens'] ?? {}) as Record<string, unknown>,
+      };
+    });
+    const result = design.save(SITE_ROOT, config.designPath, { active, designs });
+    if (!result.check.ok) {
+      sendJson(res, 400, {
+        error: result.check.issues[0]?.message ?? 'لم يُحفظ التصميم.',
+        ...result.check,
+        state: result.state,
+      });
+      return;
+    }
+    console.log(`Design exported to ${config.designPath} (active: ${active})`);
+    sendJson(res, 200, { state: result.state, check: result.check, path: config.designPath });
+    return;
+  }
+
   if (pathname === '/api/plans' && method === 'GET') {
     sendJson(res, 200, await store.plans());
     return;
@@ -597,7 +676,7 @@ async function handle(
   }
 
   if (method === 'GET' && (pathname === '/subscribe.html' || pathname === '/subscribe')) {
-    const html = renderSubscribePage();
+    const html = renderSubscribePage(config);
     if (html !== null) {
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
@@ -608,7 +687,7 @@ async function handle(
     }
   }
 
-  await serveSite(res, pathname);
+  await serveSite(res, pathname, url.searchParams.get('design'));
 }
 
 main().catch((error: unknown) => {

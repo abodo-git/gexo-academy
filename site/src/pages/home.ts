@@ -1,4 +1,6 @@
 import { page } from '../site/layout';
+import type { ActiveDesign } from '../design/active';
+
 import { esc } from '../site/html';
 import { arCount, LESSON_FORMS, CHAPTER_FORMS, TRACK_FORMS, num } from '../site/ar';
 import { TRACKS } from '../data/map.generated';
@@ -19,7 +21,7 @@ function trackCards(): string {
   }).join('\n      ');
 }
 
-export function renderHome(): string {
+export function renderHome(design: ActiveDesign): string {
   const availability = availabilityLine();
   const body = `<div class="wrap">
   <section class="hero">
@@ -103,6 +105,7 @@ export function renderHome(): string {
     title: `${'Gexo Academy'} — كل درس ينتهي بشيء تفعله`,
     description: `${COURSE.lessons} درسًا في ${COURSE.tracks} مسارات و${COURSE.chapters} فصلًا. كل درس صفحة وصورة وفيديو ومقطع قصير، وينتهي بإثبات تُريه.`,
     active: 'home',
+    design,
     body,
   });
 }

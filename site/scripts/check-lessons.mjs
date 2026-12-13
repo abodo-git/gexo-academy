@@ -109,6 +109,19 @@ for (const name of files) {
     }
   }
 
+  // الأسئلة: كل سؤال في الملف ظاهر في الصفحة، وبعددها
+  const qaFile = join(lessonsDir, `الدرس-${String(n).padStart(2, '0')}.qa.md`);
+  if (existsSync(qaFile)) {
+    const qa = readFileSync(qaFile, 'utf8');
+    const questions = Array.from(qa.matchAll(/^-\s+السؤال:\s*(.+)$/gm)).map((m) => m[1].trim());
+    const rendered = Array.from(html.matchAll(/data-qa-item="/g)).length;
+    if (questions.length !== rendered) note(`الدرس ${n}: ${questions.length} سؤالًا في الملف و${rendered} في الصفحة.`);
+    for (const question of questions) {
+      if (!html.includes(escapeHtml(question))) note(`الدرس ${n}: سؤال ليس في الصفحة: «${question.slice(0, 40)}».`);
+    }
+    if (!html.includes('class="qa-right"')) note(`الدرس ${n}: لا جواب ظاهر لمن يقرأ بلا جافاسكربت.`);
+  }
+
   // أرقام هندية ونص مؤقت
   if (EASTERN.test(html)) note(`الدرس ${n}: أرقام هندية في الصفحة.`);
   for (const junk of ['لوريم', 'lorem', 'هنا نص', 'TODO', 'TBD']) {

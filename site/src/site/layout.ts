@@ -28,7 +28,7 @@ export function page(options: PageOptions): string {
   const { title, description, active, body } = options;
   const root = options.root ?? '';
   return `<!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

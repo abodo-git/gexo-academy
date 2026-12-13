@@ -9,6 +9,7 @@ import { renderMediaPage, type MediaPageEntry } from './pages/media';
 import { loadPlans } from './data/plans';
 import { lessonFiles, loadLesson, type LessonDoc } from './data/lesson';
 import { loadBrief, type MediaBrief } from './data/media';
+import { hasQuestions, loadQuestions, type LessonQuestions } from './data/qa';
 import { TOTAL_LESSONS, TOTAL_CHAPTERS, TOTAL_TRACKS, WRITTEN_LESSONS, TRACKS } from './data/map.generated';
 
 const root = join(__dirname, '..');
@@ -22,6 +23,7 @@ const plans = loadPlans(root);
 interface BuiltLesson {
   readonly doc: LessonDoc;
   readonly brief: MediaBrief;
+  readonly questions: LessonQuestions | null;
 }
 
 /**
@@ -40,7 +42,12 @@ function readLessons(): BuiltLesson[] {
     if (!existsSync(briefFile)) {
       throw new Error(`${name}: لا ملف وسائط بجواره (${briefFile}). اكتب فيه ما يحتاجه الدرس أو أن لا شيء.`);
     }
-    built.push({ doc, brief: loadBrief(briefFile, n, mediaDir) });
+    const qaFile = join(lessonsDir, `الدرس-${String(n).padStart(2, '0')}.qa.md`);
+    built.push({
+      doc,
+      brief: loadBrief(briefFile, n, mediaDir),
+      questions: hasQuestions(qaFile) ? loadQuestions(qaFile) : null,
+    });
   }
   return built;
 }
@@ -80,6 +87,7 @@ for (const entry of lessons) {
     renderLesson({
       lesson: entry.doc,
       media: entry.brief.items,
+      questions: entry.questions,
       next: nextTitle === null ? null : { n: nextNumber, title: nextTitle, hasPage: lessonPages.has(nextNumber) },
     }),
     'utf8',

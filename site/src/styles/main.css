@@ -1569,3 +1569,162 @@ main {
     min-height: 88px;
   }
 }
+
+/* ---------- الأسئلة: شكلها وملمسها مختلف عن بقية الصفحة ---------- */
+
+.no-js .qa-check,
+.no-js .qa-next,
+.no-js .qa-start {
+  display: none;
+}
+
+.qa {
+  margin-block-start: 34px;
+  padding: 18px 16px 16px;
+  background: #12312c;
+  border-radius: var(--radius-lg);
+  color: #eef4f1;
+}
+
+.qa-title {
+  margin: 0 0 4px;
+  font-size: clamp(19px, 4.4vw, 22px);
+  color: #ffffff;
+}
+
+.qa-lead {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #b7cdc6;
+}
+
+.qa-start,
+.qa-check,
+.qa-next {
+  min-height: 48px;
+  padding-inline: 20px;
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.qa-start,
+.qa-check {
+  background: #ffffff;
+  color: #12312c;
+}
+
+.qa-next {
+  background: transparent;
+  border-color: #6f9b8f;
+  color: #eef4f1;
+}
+
+.qa-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.qa-item {
+  padding: 16px;
+  background: #0d2621;
+  border: 1px solid #2b4d45;
+  border-radius: 14px;
+}
+
+.qa-item.is-right {
+  border-color: #3f9e83;
+}
+
+.qa-item.is-wrong {
+  border-color: #d9a441;
+}
+
+.qa-n {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #7fc0ab;
+}
+
+.qa-q {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: #ffffff;
+}
+
+.qa-options {
+  display: grid;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.qa-opt {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: #12312c;
+  border: 1px solid #2b4d45;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+.qa-opt input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin-block-start: 2px;
+  accent-color: #7fc0ab;
+}
+
+.qa-opt:has(input:checked) {
+  border-color: #7fc0ab;
+  background: #173d36;
+}
+
+.qa-feedback {
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid #2b4d45;
+}
+
+.qa-verdict {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.qa-item.is-right .qa-verdict {
+  color: #8fd8bd;
+}
+
+.qa-item.is-wrong .qa-verdict {
+  color: #f0c169;
+}
+
+.qa-right {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #b7cdc6;
+}
+
+.qa-why {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: #d6e5e0;
+}

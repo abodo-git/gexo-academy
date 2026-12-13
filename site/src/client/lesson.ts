@@ -6,6 +6,11 @@
  */
 import { countWritten, emptyProgress, readLesson, storageWorks, writeLesson, type LessonProgress } from './progress.js';
 
+document.documentElement.classList.replace('no-js', 'js');
+
+const qaGroups = Array.from(document.querySelectorAll<HTMLElement>('[data-qa-group]'));
+if (qaGroups.length > 0) initQa(qaGroups);
+
 const page = document.querySelector<HTMLElement>('[data-lesson-page]');
 if (page) start(page);
 
@@ -116,6 +121,8 @@ function start(root: HTMLElement): void {
       const answer = (state.answers[index] ?? '').trim();
       lines.push(`${index}) ${text}`, `   ${answer === '' ? 'لم أكتب بعد' : answer}`, '');
     }
+    // الوجهة تعيش في النص المنسوخ، لا في الصفحة: القارئ يراها حين يلصق الرسالة.
+    lines.push('—', 'إلى من يعطيك البداية: اقرأ الإجابات الست واقترح عليّ مسارًا وفصلًا أبدأ منهما.');
     const payload = lines.join('\n');
     void copy(payload).then((ok) => {
       if (!copyState) return;
@@ -166,5 +173,69 @@ async function copy(text: string): Promise<boolean> {
     return ok;
   } catch {
     return false;
+  }
+}
+
+/**
+ * الأسئلة: سؤال واحد ظاهر، والجواب بعد المحاولة، والتالي بعد التحقق.
+ * بلا جافاسكربت تبقى كلها ظاهرة بجوابها في ترتيب القراءة، وهذه السطور لا تعمل.
+ */
+function initQa(groups: HTMLElement[]): void {
+  for (const group of groups) {
+    const items = Array.from(group.querySelectorAll<HTMLElement>('[data-qa-item]'));
+    if (items.length === 0) continue;
+    const start = group.querySelector<HTMLButtonElement>('[data-qa-start]');
+    const firstOpen = group.dataset['qaGroup'] === 'steps' ? 0 : -1;
+
+    items.forEach((item, index) => {
+      item.hidden = index !== firstOpen;
+      const feedback = item.querySelector<HTMLElement>('[data-qa-feedback]');
+      const next = item.querySelector<HTMLButtonElement>('[data-qa-next]');
+      if (feedback) feedback.hidden = true;
+      if (next) next.hidden = true;
+    });
+    if (start && firstOpen >= 0) start.hidden = true;
+
+    items.forEach((item, index) => {
+      const check = item.querySelector<HTMLButtonElement>('[data-qa-check]');
+      const next = item.querySelector<HTMLButtonElement>('[data-qa-next]');
+      const feedback = item.querySelector<HTMLElement>('[data-qa-feedback]');
+      const verdict = item.querySelector<HTMLElement>('[data-qa-verdict]');
+      const correct = Number(item.dataset['correct'] ?? '0');
+
+      check?.addEventListener('click', () => {
+        const picked = item.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+        if (!picked) {
+          if (verdict) verdict.textContent = 'اختر إجابة أولًا.';
+          return;
+        }
+        const right = Number(picked.value) === correct;
+        item.classList.toggle('is-right', right);
+        item.classList.toggle('is-wrong', !right);
+        if (verdict) verdict.textContent = right ? 'صحيح.' : 'راجع الجواب.';
+        if (feedback) feedback.hidden = false;
+        check.disabled = true;
+        for (const radio of Array.from(item.querySelectorAll<HTMLInputElement>('input[type="radio"]'))) {
+          radio.disabled = true;
+        }
+        if (next) next.hidden = index >= items.length - 1;
+      });
+
+      next?.addEventListener('click', () => {
+        const following = items[index + 1];
+        if (!following) return;
+        item.hidden = true;
+        following.hidden = false;
+        following.scrollIntoView({ block: 'center' });
+      });
+    });
+
+    start?.addEventListener('click', () => {
+      start.hidden = true;
+      const first = items[0];
+      if (!first) return;
+      first.hidden = false;
+      first.scrollIntoView({ block: 'center' });
+    });
   }
 }

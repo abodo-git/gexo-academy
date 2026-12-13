@@ -10,6 +10,7 @@ import { esc } from '../site/html';
 import { num } from '../site/ar';
 import type { LessonDoc } from '../data/lesson';
 import type { MediaItem } from '../data/media';
+import type { LessonQuestions, Question } from '../data/qa';
 
 export interface LessonNext {
   readonly n: number;
@@ -20,7 +21,55 @@ export interface LessonNext {
 export interface LessonPageInput {
   readonly lesson: LessonDoc;
   readonly media: readonly MediaItem[];
+  readonly questions: LessonQuestions | null;
   readonly next: LessonNext | null;
+}
+
+/**
+ * سؤال واحد. بلا جافاسكربت يظهر السؤال وخياراته والجواب والتقييم في ترتيب القراءة،
+ * ومعها لا يظهر الجواب إلا بعد المحاولة: الفصل بينهما في `.js` و`.no-js` في الورقة.
+ */
+function questionItem(q: Question, group: 'steps' | 'review', index: number, total: number): string {
+  const id = `${group}-${q.n}`;
+  const label = group === 'steps' ? `الخطوة ${index} من ${total}` : `السؤال ${index} من ${total}`;
+  const right = q.options[q.correct - 1] ?? '';
+  return `<li class="qa-item" data-qa-item="${id}" data-group="${group}" data-correct="${q.correct}">
+          <p class="qa-n">${esc(label)}</p>
+          <p class="qa-q">${inline(q.text)}</p>
+          <div class="qa-options" role="radiogroup" aria-label="${esc(label)}">
+            ${q.options
+              .map(
+                (option, i) =>
+                  `<label class="qa-opt"><input type="radio" name="qa-${id}" value="${i + 1}"><span>${inline(option)}</span></label>`,
+              )
+              .join(' ')}
+          </div>
+          <button type="button" class="qa-check" data-qa-check="${id}">تحقّق</button>
+          <div class="qa-feedback" data-qa-feedback="${id}">
+            <p class="qa-verdict" data-qa-verdict="${id}"></p>
+            <p class="qa-right">الصحيح: ${inline(right)}</p>
+            <p class="qa-why">${inline(q.feedback)}</p>
+          </div>
+          <button type="button" class="qa-next" data-qa-next="${id}">التالي</button>
+        </li>`;
+}
+
+function questionGroup(
+  group: 'steps' | 'review',
+  title: string,
+  lead: string,
+  items: readonly Question[],
+  startLabel: string,
+): string {
+  if (items.length === 0) return '';
+  return `<section class="qa" data-qa-group="${group}" id="qa-${group}">
+      <h2 class="qa-title">${esc(title)}</h2>
+      <p class="qa-lead">${esc(lead)}</p>
+      <button type="button" class="qa-start" data-qa-start="${group}">${esc(startLabel)}</button>
+      <ol class="qa-list">
+        ${items.map((q, i) => questionItem(q, group, i + 1, items.length)).join(' ')}
+      </ol>
+    </section>`;
 }
 
 /** يحوّل **كذا** إلى قويّ و`كذا` إلى شيفرة، ويهرب كل ما سواه. */
@@ -56,7 +105,7 @@ function placed(media: readonly MediaItem[], where: MediaItem['placement']['wher
 }
 
 export function renderLesson(input: LessonPageInput): string {
-  const { lesson, media, next } = input;
+  const { lesson, media, questions, next } = input;
   const at = (n: number) => lesson.sections.find((section) => section.n === n);
   const meta = new Map(lesson.meta.map((entry) => [entry.label, entry.value]));
 
@@ -64,7 +113,6 @@ export function renderLesson(input: LessonPageInput): string {
   const tasks = at(4)?.items ?? [];
   const success = at(5);
   const mistake = at(6)?.paras ?? [];
-  const approval = lesson.notes.find((note) => note.label === 'اعتماد');
 
   const stepsHtml = `<ol class="lesson-steps">
         ${steps
@@ -154,14 +202,36 @@ export function renderLesson(input: LessonPageInput): string {
     ${sectionHtml(1, paras(at(1)?.paras ?? []))}
     ${sectionHtml(2, stepsHtml)}
     ${sectionHtml(3, paras(at(3)?.paras ?? []))}
+    ${
+      questions
+        ? questionGroup(
+            'steps',
+            'المثال خطوة خطوة',
+            'اقرأ مثال منى، وأجب بعد كل خطوة. الجواب يظهر بعد المحاولة.',
+            questions.steps,
+            'ابدأ',
+          )
+        : ''
+    }
     ${sectionHtml(4, `${placed(media, 'inside', 4)}${tasksHtml}`)}
     ${sectionHtml(5, criterion)}
     ${sectionHtml(6, paras(mistake))}
   </div>
 
+  ${
+    questions
+      ? questionGroup(
+          'review',
+          'أسئلة المراجعة',
+          'أسئلة على ما يقوله الدرس. كل جواب مذكور في نصه.',
+          questions.review,
+          'ابدأ المراجعة',
+        )
+      : ''
+  }
+
   <div class="lesson-close">
     ${lesson.question ? `<p class="lesson-question"><strong>سؤال الثواني الثلاث:</strong> ${esc(lesson.question)}</p>` : ''}
-    ${approval ? `<p class="lesson-note"><strong>${esc(approval.label)}:</strong> ${esc(approval.text)}</p>` : ''}
   </div>
 
   <nav class="lesson-foot" aria-label="بعد الدرس">

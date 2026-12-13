@@ -82,7 +82,7 @@ export function renderFeatures(): string {
   <section class="block" aria-labelledby="no-h">
     <h2 id="no-h">ما لا تجده هنا</h2>
     <ul class="bullets">
-      <li>لا درجة، ولا شهادة حضور.</li>
+      <li>لا درجة، ولا اختيار من متعدد.</li>
       <li>لا نظرية قبل الفعل، ولا عنوان تنقّل بلا مهارة.</li>
       <li>لا نصّ منقول، ولا مثال معاد صياغته من مصدر آخر.</li>
       <li>لا شيء يوحي بأن جهة خارجية تعتمد الأكاديمية.</li>

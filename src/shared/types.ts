@@ -107,9 +107,44 @@ export interface ImportReport {
   lessons: number;
   units: number;
   statuses: string[];
-  /** الدروس التي غيّرت الخريطة حالتها عمّا كان محفوظًا. */
+  /** الدروس التي أُخذت حالتها من الخريطة في هذا الاستيراد. */
   statusChanges: Array<{ id: string; title: string; from: string; to: string }>;
+  /** دروس اختلفت حالتها وبقيت على حالة اللوحة. */
+  keptLocal: number;
   added: number;
+  /** حالات جديدة جاءت من الخريطة وأُضيفت إلى المفردات. */
+  newStatuses: string[];
+}
+
+/**
+ * معاينة الاستيراد قبل تنفيذه.
+ * الخريطة أصل لما تكون عليه الدروس (عنوان، إثبات، مسار، فصل)،
+ * واللوحة بعد أول استيراد أصل لما وصلت إليه الحالة.
+ */
+export interface ImportPreview {
+  mapPath: string;
+  mapSha: string;
+  mapUnchanged: boolean;
+  mapLessons: number;
+  mapUnits: number;
+  added: Array<{ id: string; number: number; title: string; status: string }>;
+  removed: Array<{ id: string; number: number; title: string; status: string }>;
+  metadataChanges: Array<{ id: string; number: number; title: string; fields: string[] }>;
+  statusConflicts: Array<{
+    id: string;
+    number: number;
+    title: string;
+    local: string;
+    map: string;
+  }>;
+  newStatuses: string[];
+  statuses: string[];
+  hasChanges: boolean;
+}
+
+export interface ImportOptions {
+  /** معرّفات الدروس التي يختار المستخدم أخذ حالتها من الخريطة. */
+  takeMapStatus?: string[];
 }
 
 export interface ApiError {

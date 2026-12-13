@@ -10,6 +10,8 @@ import path from 'node:path';
 import type {
   Board,
   BoardMeta,
+  ImportOptions,
+  ImportPreview,
   ImportReport,
   LessonDetail,
   LessonPatch,
@@ -19,7 +21,13 @@ import type {
   UnitWithLessons,
 } from '../shared/types.js';
 import { OUTPUT_GATE, OUTPUT_KINDS } from '../shared/labels.js';
-import type { MapSeed } from './importer.js';
+import {
+  buildPreview,
+  mergeStatuses,
+  type MapSeed,
+  type StoredLesson,
+  type StoredState,
+} from './importer.js';
 
 export interface SeedBody {
   text: string;
@@ -38,7 +46,17 @@ export interface Store {
   readonly kind: 'sqlite' | 'json';
   init(): Promise<void>;
   readMeta(): Promise<Record<string, string>>;
-  importMap(seed: MapSeed, seedBodies: Map<string, SeedBody>): Promise<ImportReport>;
+  /** يقارن الخريطة بالمحفوظ ولا يغيّر شيئًا. */
+  preview(seed: MapSeed): Promise<ImportPreview>;
+  /**
+   * ينفّذ الاستيراد. الخريطة تحكم ما تكون عليه الدروس (عنوان، إثبات، مسار، فصل)،
+   * والحالة تبقى كما في اللوحة إلا للدروس التي اختار المستخدم أخذ حالتها من الخريطة.
+   */
+  importMap(
+    seed: MapSeed,
+    seedBodies: Map<string, SeedBody>,
+    options?: ImportOptions,
+  ): Promise<ImportReport>;
   board(): Promise<Board>;
   lesson(id: string): Promise<LessonDetail | null>;
   saveLesson(id: string, patch: LessonPatch): Promise<LessonDetail>;
@@ -161,23 +179,57 @@ class SqliteStore implements Store {
     return status;
   }
 
-  async importMap(seed: MapSeed, seedBodies: Map<string, SeedBody>): Promise<ImportReport> {
-    const before = new Map<string, { title: string; status: string }>();
-    for (const row of this.db.prepare('SELECT id, title, status FROM lessons').all()) {
-      before.set(String(row['id']), {
+  private async storedState(): Promise<StoredState> {
+    const raw = await this.readMeta();
+    const lessons: StoredLesson[] = this.db
+      .prepare('SELECT id, number, title, outcome, track, unit_id, status FROM lessons')
+      .all()
+      .map((row) => ({
+        id: String(row['id']),
+        number: Number(row['number']),
         title: String(row['title']),
+        outcome: String(row['outcome']),
+        track: String(row['track']),
+        unitId: String(row['unit_id']),
         status: String(row['status']),
-      });
+      }));
+    const inUse = new Set<string>(this.statusList());
+    for (const row of this.db.prepare('SELECT DISTINCT status FROM outputs').all()) {
+      inUse.add(String(row['status']));
     }
+    for (const lesson of lessons) inUse.add(lesson.status);
+    return {
+      lessons,
+      statuses: [...inUse],
+      mapPath: raw['mapPath'] ?? '',
+      mapSha: raw['mapSha'] ?? '',
+    };
+  }
+
+  async preview(seed: MapSeed): Promise<ImportPreview> {
+    return buildPreview(seed, await this.storedState());
+  }
+
+  async importMap(
+    seed: MapSeed,
+    seedBodies: Map<string, SeedBody>,
+    options: ImportOptions = {},
+  ): Promise<ImportReport> {
+    const take = new Set(options.takeMapStatus ?? []);
+    const stored = await this.storedState();
+    const byId = new Map(stored.lessons.map((lesson) => [lesson.id, lesson]));
+    const statuses = mergeStatuses(seed.statuses, stored.statuses);
+    const newStatuses = seed.statuses.filter((status) => !stored.statuses.includes(status));
 
     const statusChanges: ImportReport['statusChanges'] = [];
+    let keptLocal = 0;
     let added = 0;
 
     this.db.exec('BEGIN');
     try {
       this.db.exec('DELETE FROM statuses');
       const stStatus = this.db.prepare('INSERT INTO statuses (value, position) VALUES (?, ?)');
-      seed.statuses.forEach((value, index) => stStatus.run(value, index));
+      statuses.forEach((value, index) => stStatus.run(value, index));
 
       const stUnit = this.db.prepare(`
         INSERT INTO units (id, code, title, track, position) VALUES (?, ?, ?, ?, ?)
@@ -189,13 +241,15 @@ class SqliteStore implements Store {
         stUnit.run(unit.id, unit.code, unit.title, unit.track, unit.position);
       }
 
+      // الحالة ليست في قائمة التحديث: تبقى حالة اللوحة ما لم يُطلب خلاف ذلك.
       const stLesson = this.db.prepare(`
         INSERT INTO lessons (id, number, unit_id, track, title, outcome, status, body, body_source, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
           number = excluded.number, unit_id = excluded.unit_id, track = excluded.track,
-          title = excluded.title, outcome = excluded.outcome, status = excluded.status
+          title = excluded.title, outcome = excluded.outcome
       `);
+      const stTakeStatus = this.db.prepare('UPDATE lessons SET status = ? WHERE id = ?');
       const stOutput = this.db.prepare(`
         INSERT INTO outputs (lesson_id, kind, status, gate, notes, link, updated_at)
         VALUES (?, ?, ?, ?, '', '', NULL)
@@ -204,27 +258,47 @@ class SqliteStore implements Store {
 
       for (const lesson of seed.lessons) {
         const body = seedBodies.get(lesson.id);
-        const existing = before.get(lesson.id);
-        stLesson.run(
-          lesson.id,
-          lesson.number,
-          lesson.unitId,
-          lesson.track,
-          lesson.title,
-          lesson.outcome,
-          lesson.status,
-          body ? body.text : '',
-          body ? body.source : null,
-          body ? nowIso() : null,
-        );
-        if (!existing) added += 1;
-        if (existing && existing.status !== lesson.status) {
-          statusChanges.push({
-            id: lesson.id,
-            title: lesson.title,
-            from: existing.status,
-            to: lesson.status,
-          });
+        const existing = byId.get(lesson.id);
+        if (!existing) {
+          stLesson.run(
+            lesson.id,
+            lesson.number,
+            lesson.unitId,
+            lesson.track,
+            lesson.title,
+            lesson.outcome,
+            lesson.status,
+            body ? body.text : '',
+            body ? body.source : null,
+            body ? nowIso() : null,
+          );
+          added += 1;
+        } else {
+          stLesson.run(
+            lesson.id,
+            lesson.number,
+            lesson.unitId,
+            lesson.track,
+            lesson.title,
+            lesson.outcome,
+            existing.status,
+            '',
+            null,
+            null,
+          );
+          if (existing.status !== lesson.status) {
+            if (take.has(lesson.id)) {
+              stTakeStatus.run(lesson.status, lesson.id);
+              statusChanges.push({
+                id: lesson.id,
+                title: lesson.title,
+                from: existing.status,
+                to: lesson.status,
+              });
+            } else {
+              keptLocal += 1;
+            }
+          }
         }
         for (const kind of OUTPUT_KINDS) {
           stOutput.run(lesson.id, kind, seed.baselineStatus, OUTPUT_GATE[kind]);
@@ -250,9 +324,11 @@ class SqliteStore implements Store {
       importedAt: nowIso(),
       lessons: seed.lessons.length,
       units: seed.units.length,
-      statuses: seed.statuses,
+      statuses,
       statusChanges,
+      keptLocal,
       added,
+      newStatuses,
     };
   }
 
@@ -528,26 +604,64 @@ class JsonStore implements Store {
     return status;
   }
 
-  async importMap(seed: MapSeed, seedBodies: Map<string, SeedBody>): Promise<ImportReport> {
-    const previous = new Map(this.state.lessons.map((l) => [l.id, l]));
+  private storedState(): StoredState {
+    const inUse = new Set<string>(this.state.statuses);
+    for (const output of this.state.outputs) inUse.add(output.status);
+    for (const lesson of this.state.lessons) inUse.add(lesson.status);
+    return {
+      lessons: this.state.lessons.map((lesson) => ({
+        id: lesson.id,
+        number: lesson.number,
+        title: lesson.title,
+        outcome: lesson.outcome,
+        track: lesson.track,
+        unitId: lesson.unitId,
+        status: lesson.status,
+      })),
+      statuses: [...inUse],
+      mapPath: this.state.meta['mapPath'] ?? '',
+      mapSha: this.state.meta['mapSha'] ?? '',
+    };
+  }
+
+  async preview(seed: MapSeed): Promise<ImportPreview> {
+    return buildPreview(seed, this.storedState());
+  }
+
+  async importMap(
+    seed: MapSeed,
+    seedBodies: Map<string, SeedBody>,
+    options: ImportOptions = {},
+  ): Promise<ImportReport> {
+    const take = new Set(options.takeMapStatus ?? []);
+    const stored = this.storedState();
+    const previous = new Map(this.state.lessons.map((lesson) => [lesson.id, lesson]));
     const statusChanges: ImportReport['statusChanges'] = [];
+    const newStatuses = seed.statuses.filter((status) => !stored.statuses.includes(status));
+    let keptLocal = 0;
     let added = 0;
 
-    this.state.statuses = [...seed.statuses];
-    this.state.units = seed.units.map((u) => ({ ...u }));
+    this.state.statuses = mergeStatuses(seed.statuses, stored.statuses);
+    this.state.units = seed.units.map((unit) => ({ ...unit }));
     const outputs: OutputRow[] = [];
     const lessons: JsonLesson[] = [];
 
     for (const lesson of seed.lessons) {
       const old = previous.get(lesson.id);
       if (!old) added += 1;
+      let status = old ? old.status : lesson.status;
       if (old && old.status !== lesson.status) {
-        statusChanges.push({
-          id: lesson.id,
-          title: lesson.title,
-          from: old.status,
-          to: lesson.status,
-        });
+        if (take.has(lesson.id)) {
+          status = lesson.status;
+          statusChanges.push({
+            id: lesson.id,
+            title: lesson.title,
+            from: old.status,
+            to: lesson.status,
+          });
+        } else {
+          keptLocal += 1;
+        }
       }
       const body = seedBodies.get(lesson.id);
       lessons.push({
@@ -557,7 +671,7 @@ class JsonStore implements Store {
         track: lesson.track,
         title: lesson.title,
         outcome: lesson.outcome,
-        status: lesson.status,
+        status,
         body: body ? body.text : (old?.body ?? ''),
         bodySource: body ? body.source : (old?.bodySource ?? null),
         updatedAt: body ? nowIso() : (old?.updatedAt ?? null),
@@ -597,9 +711,11 @@ class JsonStore implements Store {
       importedAt: this.state.meta['importedAt'] ?? nowIso(),
       lessons: seed.lessons.length,
       units: seed.units.length,
-      statuses: seed.statuses,
+      statuses: this.state.statuses,
       statusChanges,
+      keptLocal,
       added,
+      newStatuses,
     };
   }
 

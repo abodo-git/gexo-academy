@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { openStore, StoreError, type Store, type SeedBody } from './store.js';
 import { readMap, sha256 } from './importer.js';
 import { isOutputKind } from '../shared/labels.js';
-import type { LessonPatch, OutputPatch } from '../shared/types.js';
+import type { ImportOptions, LessonPatch, OutputPatch } from '../shared/types.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(here, '..', '..');
@@ -58,9 +58,9 @@ async function readSeedBodies(config: ResolvedConfig): Promise<Map<string, SeedB
   return map;
 }
 
-async function runImport(store: Store, config: ResolvedConfig) {
+async function runImport(store: Store, config: ResolvedConfig, options: ImportOptions = {}) {
   const seed = await readMap(config.mapPath);
-  return store.importMap(seed, await readSeedBodies(config));
+  return store.importMap(seed, await readSeedBodies(config), options);
 }
 
 async function mapChangedOnDisk(config: ResolvedConfig, storedSha: string): Promise<boolean> {
@@ -244,8 +244,22 @@ async function handle(
     return;
   }
 
+  if (pathname === '/api/import/preview' && method === 'GET') {
+    const preview = await store.preview(await readMap(config.mapPath));
+    sendJson(res, 200, preview);
+    return;
+  }
+
   if (pathname === '/api/import' && method === 'POST') {
-    const report = await runImport(store, config);
+    const body = (await readJsonBody(req)) as Record<string, unknown>;
+    const rawTake = body['takeMapStatus'];
+    if (rawTake !== undefined && !Array.isArray(rawTake)) {
+      throw new StoreError('takeMapStatus يجب أن يكون قائمة معرّفات دروس.');
+    }
+    const takeMapStatus = Array.isArray(rawTake)
+      ? rawTake.filter((item): item is string => typeof item === 'string')
+      : [];
+    const report = await runImport(store, config, { takeMapStatus });
     sendJson(res, 200, report);
     return;
   }

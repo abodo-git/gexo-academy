@@ -1,17 +1,13 @@
 /** لوحة الدروس: 91 درسًا مجمّعة بالمسار ثم بالفصل، وحالة كل درس ومخرجاته. */
-import { api, clear, el, timeLabel, toast } from './dom.js';
-import { OUTPUT_KINDS, OUTPUT_LABEL } from '../shared/labels.js';
-import type { Board, ImportReport, LessonSummary, UnitWithLessons } from '../shared/types.js';
+import { api, clear, el, timeLabel } from './dom.js';
+import { openImportDialog } from './importDialog.js';
+import { OUTPUT_KINDS, OUTPUT_LABEL, statusTone } from '../shared/labels.js';
+import type { Board, LessonSummary, UnitWithLessons } from '../shared/types.js';
 
 interface Filters {
   query: string;
   track: string;
   status: string;
-}
-
-function statusTone(statuses: string[], status: string): string {
-  const index = statuses.indexOf(status);
-  return `s${index < 0 ? 0 : index}`;
 }
 
 function statusClass(statuses: string[], status: string): string {
@@ -93,7 +89,10 @@ function unitCard(unit: UnitWithLessons, statuses: string[], filters: Filters): 
   );
 }
 
-export async function renderBoard(host: HTMLElement): Promise<void> {
+export async function renderBoard(
+  host: HTMLElement,
+  options: { openImport?: boolean } = {},
+): Promise<void> {
   const board = await api<Board>('/api/board');
   const { meta } = board;
   const filters: Filters = { query: '', track: '', status: '' };
@@ -202,25 +201,7 @@ export async function renderBoard(host: HTMLElement): Promise<void> {
     {
       class: 'ghost',
       type: 'button',
-      onclick: async () => {
-        reimportButton.setAttribute('disabled', 'true');
-        try {
-          const report = await api<ImportReport>('/api/import', { method: 'POST' });
-          const changed = report.statusChanges;
-          const names = changed.slice(0, 5).map((item) => `الدرس ${item.id} إلى «${item.to}»`);
-          toast(
-            `استُوردت الخريطة: ${report.lessons} درسًا في ${report.units} فصلًا` +
-              (changed.length > 0
-                ? ` · أعادت الخريطة حالة ${changed.length} درسًا: ${names.join('، ')}` +
-                  (changed.length > 5 ? '، وغيرها' : '')
-                : ' · لا حالة تغيّرت'),
-          );
-          await renderBoard(host);
-        } catch (error) {
-          toast(error instanceof Error ? error.message : 'فشل الاستيراد', 'error');
-          reimportButton.removeAttribute('disabled');
-        }
-      },
+      onclick: () => void openImportDialog(() => void renderBoard(host)),
     },
     'أعد استيراد الخريطة',
   );
@@ -269,4 +250,8 @@ export async function renderBoard(host: HTMLElement): Promise<void> {
     listHost,
   );
   draw();
+
+  if (options.openImport) {
+    void openImportDialog(() => void renderBoard(host));
+  }
 }

@@ -19,6 +19,8 @@ async function route(): Promise<void> {
   try {
     if (lessonMatch) {
       cleanup = await renderLesson(host, decodeURIComponent(lessonMatch[1] ?? ''));
+    } else if (hash === '#/import') {
+      await renderBoard(host, { openImport: true });
     } else {
       await renderBoard(host);
     }

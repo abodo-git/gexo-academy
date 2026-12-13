@@ -24,6 +24,12 @@ export const OUTPUT_GATE: Record<OutputKind, string> = {
 /** بوابتان تمرّ بهما كل المخرجات قبل بوابتها الخاصة. */
 export const SHARED_GATES = ['بوابة النص', 'بوابة الأصالة'];
 
+/** لون الحالة بحسب موقعها في مفردات الخريطة (الأكثر شيوعًا أولًا). */
+export function statusTone(statuses: string[], status: string): string {
+  const index = statuses.indexOf(status);
+  return `s${index < 0 ? 0 : index}`;
+}
+
 export function isOutputKind(value: string): value is OutputKind {
   return (OUTPUT_KINDS as string[]).includes(value);
 }

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "source": "sample",
+  "generatedAt": "2026-12-13T19:25:00Z",
+  "generatedAtLabel": "قيم تجريبية للعرض، لا من لوحة التحكم",
+  "currency": "EGP",
+  "trial": {
+    "planId": "trial",
+    "scope": "first_unit",
+    "units": 1,
+    "note": "الوحدة الأولى مجانية كاملة. تنتهي عند آخر درس فيها."
+  },
+  "plans": [
+    {
+      "id": "trial",
+      "name": "تجربة",
+      "amountMinor": 0,
+      "currency": "EGP",
+      "billingPeriod": "once",
+      "periodMonths": 0,
+      "includes": [
+        "الوحدة الأولى كاملة"
+      ],
+      "position": 0
+    },
+    {
+      "id": "monthly",
+      "name": "شهري",
+      "amountMinor": 19900,
+      "currency": "EGP",
+      "billingPeriod": "month",
+      "periodMonths": 1,
+      "includes": [
+        "كل الدروس في الخريطة",
+        "المخرجات الأربعة لكل درس"
+      ],
+      "position": 1
+    },
+    {
+      "id": "annual",
+      "name": "سنوي",
+      "amountMinor": 199000,
+      "currency": "EGP",
+      "billingPeriod": "year",
+      "periodMonths": 12,
+      "includes": [
+        "كل ما في الشهري",
+        "اثنا عشر شهرًا بسعر أقل"
+      ],
+      "position": 2
+    }
+  ],
+  "checksum": "0000000000000000000000000000000000000000000000000000000000000000"
+}

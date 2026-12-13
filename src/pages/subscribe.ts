@@ -46,7 +46,8 @@ function savingLine(file: PlansFile, sample: boolean): string {
   if (!saving) return '';
   const monthly = file.plans.find((p) => p.id === 'monthly');
   const symbol = currencySymbol(monthly?.currency || file.currency);
-  return `<p class="saving">السنوي أرخص من 12 شهرًا بـ ${formatMinor(saving.amountMinor)} ${esc(symbol)}، أي ${num(saving.percent)} بالمئة.${sample ? ' <span class="tag tag-sample">تجريبي</span>' : ''}</p>`;
+  const tagFirst = sample ? '<span class="tag tag-sample">تجريبي</span> ' : '';
+  return `<p class="saving">${tagFirst}السنوي أرخص من 12 شهرًا بـ ${formatMinor(saving.amountMinor)} ${esc(symbol)}، أي ${num(saving.percent)} بالمئة.</p>`;
 }
 
 function stateNotice(source: PlansSource): string {

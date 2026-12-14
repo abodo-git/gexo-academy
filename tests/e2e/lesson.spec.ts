@@ -126,7 +126,15 @@ test('a step marked done survives a reload, because it is on the server', async 
   ownedBy('desktop');
   // Desktop owns this one, and the skip it used to carry for being slow on desktop is gone:
   // a test skipped in the only project that runs it tests nothing.
+  //
+  // It has failed first and passed on retry twice. The work here is up to four full loads of the
+  // longest lesson, so each phase prints what it cost: a timeout that says only "Test timeout"
+  // is a guess, and this one has to say which load ate the minute.
+  const t0 = Date.now();
+  const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
+
   await page.goto('/ar/lessons/start-01-six-tasks');
+  mark('lesson loaded');
 
   const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
   // Start from "not done": the gate reuses one database, and a step ticked by an earlier spec
@@ -138,9 +146,11 @@ test('a step marked done survives a reload, because it is on the server', async 
     await undo.click();
     await page.reload();
   }
-  const mark = step.getByRole('button', { name: 'أنجزت هذه الخطوة' });
-  await expect(mark).toBeVisible();
-  await mark.click();
+  mark('ticks cleared');
+  const tick = step.getByRole('button', { name: 'أنجزت هذه الخطوة' });
+  await expect(tick).toBeVisible();
+  await tick.click();
+  mark('step ticked');
 
   await expect(step.getByRole('button', { name: 'تراجع عن هذه الخطوة' })).toBeVisible();
 

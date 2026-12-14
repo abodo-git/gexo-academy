@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
+import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
 /** The read-only lesson page: rendered from the stored version, with the sample
@@ -7,49 +7,10 @@ import { expect, test } from './fixtures';
 
 const OWNER = 'owner@sample.invalid';
 
-/** The outbox keeps the last ten messages, so counting them saturates. The test
- *  watches for a link that is not the one already there. */
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  const mine = body.messages.filter((message) => message.to === email);
-  return mine[mine.length - 1]?.body ?? '';
-}
-
-async function waitForNewLink(request: APIRequestContext, email: string, previous: string): Promise<string> {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const link = await lastLink(request, email);
-    if (link && link !== previous && link.includes('/api/auth/magic-link/verify')) return link;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`no new magic-link message arrived for ${email}`);
-}
-
-/** One sign-in for the whole file: the mail flow is rate limited, and three
- *  sign-ins in a row is a test that fails for a reason it is not testing. The cookies
- *  are kept in memory and added to each test's context, because a storage-state file
- *  has to exist before Playwright reads the config. */
-let ownerCookies: Awaited<ReturnType<BrowserContext['cookies']>> | null = null;
-
-test.beforeEach(async ({ browser, context }) => {
-  if (!ownerCookies) {
-    const setup = await browser.newContext();
-    const page = await setup.newPage();
-    const before = await lastLink(setup.request, OWNER);
-
-    await page.goto('/ar/login');
-    await page.getByLabel('بريدك').fill(OWNER);
-    await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-    await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
-
-    const link = await waitForNewLink(setup.request, OWNER, before);
-    await page.goto(link);
-    await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
-
-    ownerCookies = await setup.cookies();
-    await setup.close();
-  }
-  await context.addCookies(ownerCookies);
+/** One sign-in for the whole file, from the shared cache: the mail flow is rate limited, and a
+ *  sign-in per test is a test that fails for a reason it is not testing. */
+test.beforeEach(async ({ context }) => {
+  await signIn(context, OWNER);
 });
 
 test('an owner reads the imported lesson, four sections and all', async ({ page }, testInfo) => {

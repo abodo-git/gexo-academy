@@ -41,18 +41,40 @@ if (problems.length === 0 && built.frontmatter && built.lesson) {
   console.log('import check: ' + firstIds.length + ' steps, ids stable across two imports');
 }
 
+// The order rule must fire through the importer, not only in a unit test: a challenge is
+// the chapter's last item, and a lesson that lands after it is refused where it is written.
+{
+  const challenge = readFileSync('tests/fixtures/lessons/challenge-task.md', 'utf8');
+  const late = readFileSync('tests/fixtures/lessons/lesson-after-challenge.md', 'utf8');
+  const challengeBuilt = buildLesson(challenge);
+  const lateBuilt = buildLesson(late);
+  if (!challengeBuilt.frontmatter || !challengeBuilt.lesson || !lateBuilt.frontmatter || !lateBuilt.lesson) {
+    problems.push('the order fixtures do not build');
+  } else {
+    await importLesson(challengeBuilt.frontmatter, challengeBuilt.lesson);
+    let refused = false;
+    try {
+      await importLesson(lateBuilt.frontmatter, lateBuilt.lesson);
+    } catch (error) {
+      refused = String(error).includes('must be the last item');
+    }
+    if (!refused) problems.push('a lesson imported after a challenge, and nothing refused it');
+    else console.log('import check: a lesson after a challenge is refused');
+  }
+}
+
 // The check proves the write path; it is not content. Leaving its rows behind put a
 // fixture lesson called «نظّم ملفاتك» in the catalogue under a track called «tools»,
 // which is exactly the kind of thing a person sees and cannot explain.
 if (built.frontmatter) {
-  const { eq } = await import('drizzle-orm');
+  const { eq, inArray } = await import('drizzle-orm');
   const schema = await import('../src/db/schema.ts');
   const { db } = await import('../src/lib/db.ts');
-  const slug = built.frontmatter.id;
+  const slugs = ['sample-lesson-one', 'order-check-challenge', 'order-check-late-lesson'];
   const found = await db
     .select({ id: schema.lessons.id })
     .from(schema.lessons)
-    .where(eq(schema.lessons.slug, slug));
+    .where(inArray(schema.lessons.slug, slugs));
   for (const row of found) {
     await db.delete(schema.lessonVersions).where(eq(schema.lessonVersions.lessonId, row.id));
     await db.delete(schema.lessonSkills).where(eq(schema.lessonSkills.lessonId, row.id));

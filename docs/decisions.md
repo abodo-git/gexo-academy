@@ -488,3 +488,12 @@ Parsing produces two things from that one line - the words the learner reads, an
 - because a learner reading a slug inside a list of criteria is a bug, not a link. A
 criterion with no lesson keeps a null and says so on the page, the same way the skill
 pointer does.
+
+### A chapter ends with its challenge, and the importer is what refuses otherwise
+Ref 01 says it ("لا درس جديد بعد التحدّي"). Written in a document it would be broken
+quietly: a lesson that lands after the challenge makes the «ارجع إلى» card point at work
+the learner was never told to do first, and nothing on the page looks wrong. So the rule is
+`challengeOrderProblem` - pure, four unit tests - and `scripts/import-check.ts` imports a
+challenge and then a lesson after it and requires the importer to refuse, printing
+"a lesson after a challenge is refused" in the gate's own output. The check deletes every
+row it created, in the same block that creates it.

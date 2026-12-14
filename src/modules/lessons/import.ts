@@ -7,10 +7,12 @@
  * write, which step ids survive) are in import-plan.ts, which has no database and
  * is tested without one.
  */
+
 import { and, eq } from 'drizzle-orm';
 import type { Lesson, LmdFrontmatter } from '@/content/lesson/schema';
 import { chapters, lessonSkills, lessons, lessonVersions, skills, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
+import { challengeOrderProblem } from './challenge-order';
 import { type ExistingVersion, type ImportPlan, planImport } from './import-plan';
 
 export interface ImportOutcome {
@@ -78,6 +80,17 @@ async function ensureSkills(slugs: readonly string[]): Promise<string[]> {
     ids.push(id);
   }
   return ids;
+}
+
+/** The chapter's items, for the order rule: the challenge must be the last of them. */
+async function chapterItems(
+  chapterId: string,
+): Promise<{ slug: string; kind: 'lesson' | 'challenge'; position: number }[]> {
+  const rows = await db
+    .select({ slug: lessons.slug, kind: lessons.kind, position: lessons.position })
+    .from(lessons)
+    .where(eq(lessons.chapterId, chapterId));
+  return rows.map((row) => ({ slug: row.slug, kind: row.kind, position: row.position }));
 }
 
 export async function importLesson(
@@ -192,6 +205,12 @@ export async function importLesson(
   if (skillIds.length > 0) {
     await db.insert(lessonSkills).values(skillIds.map((skillId) => ({ lessonId, skillId })));
   }
+
+  // The chapter is asked once the row exists, so the check sees the file that was just
+  // written: a challenge that is not last, or a lesson that landed after one, fails here
+  // instead of producing a «ارجع إلى» card pointing at work nobody was told to do first.
+  const problem = challengeOrderProblem(await chapterItems(chapterId));
+  if (problem) throw new Error(problem);
 
   return {
     slug: frontmatter.id,

@@ -697,3 +697,19 @@ It now marks against the published version when there is one and the newest draf
 alef maqsura, tatweel and spacing, with a unit test for each case the specification names. It is
 wired into short-answer marking when the question bank lands, and it deliberately leaves digits
 alone so 3 and ٣ are compared where numbers are compared.
+
+## The question bank: a shape with no answer field
+
+The acceptance is a sentence about a payload, so it is kept by the types rather than by a component:
+`listQuestions` returns `PublicQuestion`, which has no answer field at all. A page cannot leak a key
+by forgetting to hide it, and `bank.spec` reads the JSON over the wire and asserts `"answer"` and the
+explanation are absent, then answers wrong and right and reads the verdict the server sends.
+
+One writer for attempts (`assessment/bank.ts`), guarded like the rest; a signed-in person's attempt
+is recorded, an anonymous visitor is still marked but there is nobody to record it against. Marking
+itself is the pure function from the slice before this one, so the seven types and the Arabic
+normaliser are the same code on both paths.
+
+Two mistakes this caught, both mine: the first spec posted to `/api/lesson/answer`, which does not
+exist - the resource is `/api/lesson/questions` with two methods - and the fixture's question insert
+had to run after both lessons were imported, not before.

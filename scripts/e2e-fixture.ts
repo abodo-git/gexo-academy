@@ -9,7 +9,10 @@
  * `tests/unit/publish-specs.test.ts` fails if a spec publishes anything else.
  */
 import './load-env.ts';
+import { eq } from 'drizzle-orm';
 import { buildLesson } from '../src/content/lmd/lesson.ts';
+import { lessons, questions } from '../src/db/schema.ts';
+import { db } from '../src/lib/db.ts';
 import { importLesson } from '../src/modules/lessons/import.ts';
 
 const publishSource = `---
@@ -149,4 +152,26 @@ for (const [source, note] of [
       ')',
   );
 }
+// One question on the revision fixture, so the gate can read the bank over the wire: the public
+// shape must carry no answer, and marking must happen on the server.
+const lessonRow = await db
+  .select({ id: lessons.id })
+  .from(lessons)
+  .where(eq(lessons.slug, 'zz-revision-fixture'))
+  .limit(1);
+if (lessonRow[0]) {
+  await db
+    .insert(questions)
+    .values({
+      lessonId: lessonRow[0].id,
+      position: 1,
+      kind: 'single',
+      prompt: 'أيّ خيار هو الصحيح في بنك الأسئلة؟',
+      payload: { kind: 'single', options: ['الخيار الخاطئ', 'الخيار الصحيح'], answer: 1 },
+      explanation: 'الصحيح هو الثاني، وهذا التفسير لا يصل إلا بعد التسليم.',
+    })
+    .onConflictDoNothing();
+  console.log('fixture: one question on zz-revision-fixture');
+}
+
 process.exit(0);

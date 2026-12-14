@@ -243,6 +243,58 @@ export const lessonVersions = pgTable(
  * Written by one module (`admin/audit.ts`) and read by `admin` and `owner` alone. A row says what
  * changed and by whom; it never holds the content itself, so reading the log cannot leak a draft.
  */
+/** The seven question types from `references/05`, one enum so the database refuses a typo. */
+export const questionKind = pgEnum('question_kind', [
+  'single',
+  'multiple',
+  'true-false',
+  'short',
+  'order',
+  'match',
+  'numeric',
+]);
+
+/**
+ * The question bank: questions belong to a lesson, in an order, and their answer lives in
+ * `payload` - which never leaves the server. A page is given `publicQuestion(...)` instead.
+ */
+export const questions = pgTable(
+  'questions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull().default(0),
+    kind: questionKind('kind').notNull(),
+    prompt: text('prompt').notNull(),
+    /** The question as `assessment/questions.ts` reads it, answer included. */
+    payload: jsonb('payload').notNull(),
+    explanation: text('explanation'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('questions_lesson_position_key').on(table.lessonId, table.position)],
+);
+
+/** Every attempt, right or wrong: the record a person learns from and a report counts. */
+export const questionAttempts = pgTable(
+  'question_attempts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    questionId: uuid('question_id')
+      .notNull()
+      .references(() => questions.id, { onDelete: 'cascade' }),
+    correct: boolean('correct').notNull(),
+    /** What the person answered, so a wrong answer can be read back. */
+    answer: jsonb('answer').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('question_attempts_user_idx').on(table.userId, table.questionId, table.createdAt)],
+);
+
 export const auditLog = pgTable(
   'audit_log',
   {

@@ -17,6 +17,7 @@ const DECLARED = [
   'src/modules/content/publication.ts',
   'src/modules/content/editor.ts',
   'src/modules/lessons/quiz.ts',
+  'src/modules/assessment/bank.ts',
 ];
 
 function sources(dir: string): { path: string; text: string }[] {

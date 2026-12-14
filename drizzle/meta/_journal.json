@@ -71,6 +71,13 @@
       "when": 1797283380531,
       "tag": "0009_amazing_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797287999517,
+      "tag": "0010_reflective_spirit",
+      "breakpoints": true
     }
   ]
 }

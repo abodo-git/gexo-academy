@@ -12,7 +12,7 @@ import './load-env.ts';
 import { buildLesson } from '../src/content/lmd/lesson.ts';
 import { importLesson } from '../src/modules/lessons/import.ts';
 
-const source = `---
+const publishSource = `---
 id: zz-publish-fixture
 title: درس العيّنة للنشر
 track: test-fixtures
@@ -67,23 +67,79 @@ sample: true
 - أنجزتها إذا عاد ٤٠٤ بعد الإيقاف.
 `;
 
-const built = buildLesson(source);
-if (!built.frontmatter || !built.lesson) {
-  const codes = built.issues.map((issue) => issue.code).join(', ');
-  throw new Error('the publish fixture does not build: ' + codes);
+/** A second fixture, for the draft-revision specs: the same track, so no count of the real
+ *  catalogue ever sees it, and a lesson of its own so two specs never write the same rows. */
+const revisionSource = `---
+id: zz-revision-fixture
+title: درس العيّنة للمراجعات
+track: test-fixtures
+track_title: عيّنات الاختبار
+chapter: revisions
+chapter_title: المراجعات
+order: 1
+minutes: 4
+access: free
+skills: [goal-setting]
+summary: درس عيّنة وحده، تحفظه مواصفة المراجعات مرّات ثم تستعيد نسخة سابقة.
+sample: true
+---
+
+## اقرأ
+
+:::callout{tone=note}
+درس عيّنة للاختبار: كل حفظ يترك مراجعة، وآخر عشر تبقى.
+:::
+
+:::now
+افتح المحرّر واحفظ نسخة، ثم انظر إلى قائمة المراجعات.
+:::
+
+نصّ متغيّر: token1
+
+## نفّذ
+
+### اكتب سطرًا
+سطر واحد يكفي ليكتب المحرّر مراجعة.
+
+### احفظ النسخة
+ثم انظر إلى «مراجعات المسودّة» في أسفل الصفحة.
+
+## أثبت
+
+:::proof{kind=file accept=".txt" maxMB=2 review=manual}
+أرسل ملفًا واحدًا كما تركته.
+- [ ] الملف مفتوح ويُقرأ
+- [ ] الحالة بعد الحفظ مسودّة
+
+## تحقّق
+
+- أنجزتها إذا ظهرت الحفظة في القائمة.
+- أنجزتها إذا لم يتغيّر الدرس بعد الاستعادة حتى تحفظ.
+- أنجزتها إذا بقي عدد النسخ كما هو بعد الاستعادة.
+`;
+
+for (const [source, note] of [
+  [publishSource, 'the publishing specs need a lesson of their own'],
+  [revisionSource, 'the revision specs need a lesson of their own'],
+] as const) {
+  const built = buildLesson(source);
+  if (!built.frontmatter || !built.lesson) {
+    const codes = built.issues.map((issue) => issue.code).join(', ');
+    throw new Error('a fixture does not build (' + codes + '): ' + note);
+  }
+  const outcome = await importLesson(built.frontmatter, built.lesson, {
+    source,
+    createdBy: 'gate',
+    changeNote: note,
+  });
+  console.log(
+    'fixture: ' +
+      outcome.slug +
+      ' v' +
+      outcome.version +
+      ' (' +
+      (outcome.isNewLesson ? 'created' : 'updated') +
+      ')',
+  );
 }
-const outcome = await importLesson(built.frontmatter, built.lesson, {
-  source,
-  createdBy: 'gate',
-  changeNote: 'the publishing specs need a lesson of their own',
-});
-console.log(
-  'fixture: ' +
-    outcome.slug +
-    ' v' +
-    outcome.version +
-    ' (' +
-    (outcome.isNewLesson ? 'created' : 'updated') +
-    ')',
-);
 process.exit(0);

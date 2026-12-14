@@ -6,7 +6,8 @@ import { type Actor, can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { DRAFT_COOKIE } from '@/modules/content/draft-cookie';
 import { getEditableLesson } from '@/modules/content/editor';
-import { saveLessonAction } from './actions';
+import { listRevisions } from '@/modules/content/revisions';
+import { restoreRevisionAction, saveLessonAction } from './actions';
 
 interface Refusal {
   readonly line: number;
@@ -23,10 +24,14 @@ export default async function EditLessonPage({
   searchParams,
 }: {
   readonly params: Promise<{ locale: string; slug: string }>;
-  readonly searchParams: Promise<{ readonly saved?: string; readonly refused?: string }>;
+  readonly searchParams: Promise<{
+    readonly saved?: string;
+    readonly refused?: string;
+    readonly restored?: string;
+  }>;
 }) {
   const { locale, slug } = await params;
-  const { saved, refused } = await searchParams;
+  const { saved, refused, restored } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'editor' });
 
@@ -49,6 +54,11 @@ export default async function EditLessonPage({
 
   const source = kept?.source ?? lesson.source ?? '';
   const mayPublish = can(actor, 'lesson:publish');
+  const revisions = await listRevisions(actor, lesson.id);
+  const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  });
 
   return (
     <section>
@@ -74,6 +84,14 @@ export default async function EditLessonPage({
           className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
         >
           {t('savedVersion')}
+        </p>
+      ) : null}
+      {restored === '1' ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
+        >
+          {t('restoredNotice')}
         </p>
       ) : null}
       {saved === 'same' ? (
@@ -133,6 +151,40 @@ export default async function EditLessonPage({
           {t('save')}
         </button>
       </form>
+
+      <section className="mt-8 border-t border-[var(--line)] pt-4">
+        <h2 className="font-semibold">{t('revisionsTitle')}</h2>
+        <p className="mt-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{t('revisionsHint')}</p>
+        {revisions.length === 0 ? (
+          <p className="mt-2 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{t('revisionsEmpty')}</p>
+        ) : (
+          <ul className="mt-2 flex flex-col gap-2" data-testid="revision-list">
+            {revisions.map((revision) => (
+              <li
+                key={revision.id}
+                data-testid="revision-row"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+              >
+                <span className="text-[length:var(--fs-sm)]">
+                  {when.format(revision.savedAt)} · {revision.savedBy} · {revision.firstLine}
+                </span>
+                <form action={restoreRevisionAction}>
+                  <input type="hidden" name="slug" value={lesson.slug} />
+                  <input type="hidden" name="lessonId" value={lesson.id} />
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="revisionId" value={revision.id} />
+                  <button
+                    type="submit"
+                    className="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] px-3 py-1 text-[length:var(--fs-sm)] font-semibold"
+                  >
+                    {t('restore')}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {mayPublish && lesson.versions > 0 ? (
         <form action="/api/editor/publish" method="post" className="mt-4">

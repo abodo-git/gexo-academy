@@ -222,6 +222,12 @@
     "savedSame": "Nothing changed: the title and the text match the last version, so no extra version was written.",
     "lintTitle": "Not saved: the text has errors. What you wrote is still in the editor.",
     "line": "line {line}:",
-    "publishedTitle": "Published title"
+    "publishedTitle": "Published title",
+    "revisionsTitle": "Draft revisions",
+    "revisionsHint": "The last ten saves of this lesson. \"Restore an earlier version\" puts its text in the editor and saves nothing: you decide.",
+    "revisionsEmpty": "No saves yet: the first save shows up here.",
+    "restore": "Restore an earlier version",
+    "restoredNotice": "An earlier version is in the editor. Nothing was saved: read it, then press \"Save a version\".",
+    "refused_missing-revision": "Not done: that revision is gone."
   }
 }

@@ -619,3 +619,22 @@ only project that runs a test means the check never runs at all.
 
 The real fix is a machine with more than one core. Until then this is the honest record: work was
 cut where it was duplicated (one owner project per test, 17.0m -> 6.3m), and the rest is named.
+
+## Draft revisions: one writer, one reader, and restore is not a save
+
+A draft is rewritten in place: the same `lesson_versions` row is updated on every save, so the
+published history says nothing about what the draft said five saves ago. `lesson_draft_revisions`
+holds that history: the source as submitted, who saved it and when, trimmed to the newest ten per
+lesson in the same call that inserts, so "ten" is a property of the table.
+
+One module owns it (`src/modules/content/revisions.ts`). No learner page, no catalogue count and
+no search names the table; `revisionReadsOutsideTheEditor` scans the source for a second reader and
+the unit test feeds it an invented violation to prove it catches one. A save that changed nothing
+records nothing, because `importLesson` reports `wrote: false` and the action only records when it
+wrote - otherwise ten slots fill with copies of the same text.
+
+«استعادة نسخة سابقة» puts the text into the editor through the same one-minute cookie a refused
+save uses, and writes nothing. The person reads the old text and presses save if they mean it; a
+button that silently rewrote the draft would be a change nobody asked for and nobody could see.
+The spec proves it on the page: after a restore, a fresh session shows the lesson exactly as it
+was, the version count unchanged, and the revision list still at ten.

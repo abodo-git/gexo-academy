@@ -228,6 +228,30 @@ export const lessonVersions = pgTable(
   (table) => [uniqueIndex('lesson_versions_lesson_version_key').on(table.lessonId, table.version)],
 );
 
+/**
+ * The last ten saves of a draft, kept where nobody but the writer can reach them.
+ *
+ * `lesson_versions` cannot hold this: a draft's version is rewritten in place on every save
+ * ("the draft is rewritten where it is"), so it has no stable history to go back to. This
+ * table is written by one module (`content/revisions.ts`) and read by the editor page alone:
+ * no learner query, no catalogue count and no search touches it, and a source-scan guard in
+ * that module fails if a second reader appears.
+ */
+export const lessonDraftRevisions = pgTable(
+  'lesson_draft_revisions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    /** The LMD text exactly as the writer submitted it, after the linter accepted it. */
+    source: text('source').notNull(),
+    savedBy: text('saved_by').notNull(),
+    savedAt: timestamp('saved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('lesson_draft_revisions_lesson_idx').on(table.lessonId, table.savedAt)],
+);
+
 export const lessonSkills = pgTable(
   'lesson_skills',
   {

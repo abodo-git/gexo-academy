@@ -25,6 +25,8 @@ export interface Directive {
   readonly attrs: Readonly<Record<string, string>>;
   readonly body: string;
   readonly line: number;
+  /** Last line the directive owns, closing fence included. */
+  readonly endLine: number;
   readonly inner: readonly Directive[];
 }
 
@@ -125,11 +127,18 @@ function parseDirectives(lines: readonly { text: string; line: number }[], issue
       cursor += 1;
     }
 
+    const lastBodyLine = lines[cursor - 1]?.line ?? startLine;
+    const endLine = implicitClose
+      ? lastBodyLine
+      : closed
+        ? (lines[cursor]?.line ?? lastBodyLine)
+        : lastBodyLine;
     out.push({
       name,
       attrs: parseAttrs(open[3]),
       body: body.join('\n').trim(),
       line: startLine,
+      endLine,
       inner,
     });
     index = implicitClose ? cursor : closed ? cursor + 1 : cursor;

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** The catalogue, anonymous: nothing published means nothing listed, and it says so
  *  rather than showing an empty page. The owner's view is asserted in lesson.spec.ts,
@@ -8,6 +8,7 @@ import { expect, test } from './fixtures';
 test('the catalogue tells an anonymous visitor there is nothing published yet', async ({
   page,
 }, testInfo) => {
+  ownedBy('desktop');
   const response = await page.goto('/ar/lessons');
   expect(response?.status()).toBe(200);
 

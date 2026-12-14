@@ -1,9 +1,10 @@
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** A draft lesson is not readable by an anonymous visitor. This runs without a
  *  session on purpose, so it has its own file: the owner's file signs in once. */
 
 test('a draft lesson is not readable by an anonymous visitor', async ({ page }) => {
+  ownedBy('desktop');
   await page.goto('/ar/lessons/start-01-six-tasks');
 
   // The refusal is the point: no lesson content reaches the page.
@@ -20,6 +21,7 @@ test('a draft lesson is not readable by an anonymous visitor', async ({ page }) 
 test('an anonymous visitor gets no way to mark a step, because there is nowhere to keep it', async ({
   page,
 }) => {
+  ownedBy('desktop');
   await page.goto('/ar/lessons/start-01-six-tasks');
   await expect(page.getByText('This page could not be found')).toBeVisible();
   await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);

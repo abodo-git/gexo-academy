@@ -1,6 +1,6 @@
 import type { Browser } from '@playwright/test';
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** A change made in the editor, read on a visitor's page.
  *
@@ -45,6 +45,7 @@ test.beforeEach(async ({ browser }) => {
 });
 
 test('a version saved in the editor is what a visitor reads once it is published', async ({ browser }) => {
+  ownedBy('desktop');
   test.setTimeout(120_000);
   try {
     const editor = await browser.newContext();
@@ -102,6 +103,7 @@ test('a version saved in the editor is what a visitor reads once it is published
 test('a title change is a change: it saves a version, and the visitor reads the new title', async ({
   browser,
 }) => {
+  ownedBy('desktop');
   test.setTimeout(120_000);
   try {
     const LESSON_WITH_TITLE = LESSON;

@@ -574,3 +574,22 @@ redo with a named criterion and its link, hand in again, accepted, the form gone
 الدين المعلَن الآن أربعة اختبارات، كلها تمرّ وحدها: `lesson.spec:155` و`lesson.spec:55`
 و`proof-access` على سطح المكتب، و`review.spec:78` على الجوال. ولا واحد منها مخفي أو ناجح
 بقاعدة مُلاوَنة.
+
+## Every test has one owner project
+
+Measured on this box (one core, `nproc` 1, load 4.3): the same 27 tests ran in both projects and
+the gate took 11.0-17.0 minutes, with exactly one failure each run and the failing spec moving
+between runs. Each of those tests passes alone in 1.9-18 seconds; `lesson.spec:16` alone is 7.5s,
+of which axe is 1.77s and the full-page shot 0.22s, and it took 2.8 minutes inside the gate. So
+the cost was never one step: it was doing every test twice on a machine that has one core for the
+server, the database and the browser.
+
+Now every test names its owner with `ownedBy('desktop')`, `ownedBy('mobile')` or `ownedBy('both')`
+in `tests/e2e/fixtures.ts`. Only the tests whose assertion a viewport decides run in both: the
+lesson rail that must stay current while scrolling with a page that must not scroll sideways, the
+home page's horizontal scroll, and the axe sweep, which sees tap targets only at 375.
+
+This replaces the four declared `test.skip` lines for slow projects. A test skipped in the only
+project that runs it tests nothing, so the skips are gone rather than kept beside the ownership:
+`lesson.spec` (both), `proof-access.spec`, and `review.spec`. No assertion was dropped and no
+expected verdict was flipped; the checks still run, once each, in the project that can see them.

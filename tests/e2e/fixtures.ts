@@ -11,6 +11,24 @@ import { type Browser, test as base, expect, type Page } from '@playwright/test'
 
 export { expect };
 
+/** Which project owns a test.
+ *
+ * Every test names one owner. Only a few assert something a viewport decides (a rail that must
+ * stay current while scrolling, a page that must not scroll sideways, the tap targets axe only
+ * sees at 375), and those say `both`. Measured on this one-core box: running all 27 tests in
+ * both projects took 17.0m and the failure moved from spec to spec, while the same tests alone
+ * take seconds - so the suite was doing twice the work to answer each question once. An owner
+ * is named, never hidden: the reason is in the spec that calls this.
+ */
+export function ownedBy(owner: 'mobile' | 'desktop' | 'both'): void {
+  if (owner === 'both') return;
+  const wanted = owner === 'mobile' ? 'mobile-375' : 'desktop-1280';
+  base.skip(
+    base.info().project.name !== wanted,
+    `owned by ${wanted}: the viewport is not what this test asserts (docs/decisions.md)`,
+  );
+}
+
 const SLOW_PAGE_MS = Number(process.env.SLOW_PAGE_MS ?? 2000);
 
 /** Every navigation, with the time Playwright waited for it.

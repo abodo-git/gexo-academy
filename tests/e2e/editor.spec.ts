@@ -1,6 +1,6 @@
 import type { Browser } from '@playwright/test';
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** Publishing, measured on the page.
  *
@@ -59,6 +59,7 @@ test.beforeEach(async ({ browser }) => {
 test('a draft is invisible to a visitor, an editor cannot publish it, and the owner publishing it makes the page real', async ({
   browser,
 }) => {
+  ownedBy('desktop');
   // Three sign-ins and a full publish cycle: under a gate that runs the whole suite the
   // same steps take twice as long, and a timeout that fits alone fails in company.
   test.setTimeout(240_000);

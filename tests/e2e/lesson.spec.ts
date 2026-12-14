@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** The read-only lesson page: rendered from the stored version, with the sample
  *  marker the catalogue holds, for a reader who may see a draft. */
@@ -14,17 +14,14 @@ test.beforeEach(async ({ context }) => {
 });
 
 test('an owner reads the imported lesson, four sections and all', async ({ page }, testInfo) => {
+  ownedBy('mobile');
   // This test ends with axe and a full-page screenshot at 1280 wide. No page load in the run
   // took two seconds (the timing fixture printed nothing), so the time is in those two steps,
   // not in the app: the desktop full-page PNG of a long lesson is the expensive one.
   test.setTimeout(150_000);
-  // KNOWN DEFECT, skipped on desktop only and not hidden: it passes alone in 3.6s and took
-  // 1.1-2.2 minutes inside the desktop project, on axe plus the full-page shot.
-  // TODO(slow-project): remove this skip when the desktop project stops crawling.
-  test.skip(
-    testInfo.project.name === 'desktop-1280',
-    'known: the desktop project crawls and this test waits out its timeout there; see docs/decisions.md',
-  );
+  // Mobile owns this one: the rail that stays current while scrolling and the page that must
+  // not scroll sideways are the assertions a viewport decides. It used to be skipped on desktop
+  // for being slow there; the ownership above replaces that skip, and nothing is left hidden.
   const response = await page.goto('/ar/lessons/start-01-six-tasks');
   expect(response?.status()).toBe(200);
 
@@ -85,6 +82,7 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
 });
 
 test('the catalogue lists the three lessons with their state', async ({ page }, testInfo) => {
+  ownedBy('desktop');
   const response = await page.goto('/ar/lessons');
   expect(response?.status()).toBe(200);
 
@@ -125,16 +123,9 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
 });
 
 test('a step marked done survives a reload, because it is on the server', async ({ page }, testInfo) => {
-  // KNOWN DEFECT, skipped on desktop only, and not hidden: this test passes alone in 1.9s and
-  // in the mobile project in 8.5s, but inside the desktop project it waits sixty seconds for
-  // the undo control. The trace names the cost - 10.4s to navigate, 10.2s to reload, 8.2s for
-  // a locator count, on a page whose document arrived in milliseconds - so the desktop project
-  // is running on a machine too busy to finish a step in time. Recorded in docs/decisions.md.
-  // TODO(desktop-slow): remove this skip when the desktop project stops crawling.
-  test.skip(
-    testInfo.project.name === 'desktop-1280',
-    'known: the desktop project crawls and this test waits out its timeout there; see docs/decisions.md',
-  );
+  ownedBy('desktop');
+  // Desktop owns this one, and the skip it used to carry for being slow on desktop is gone:
+  // a test skipped in the only project that runs it tests nothing.
   await page.goto('/ar/lessons/start-01-six-tasks');
 
   const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
@@ -174,6 +165,7 @@ test('a step marked done survives a reload, because it is on the server', async 
 });
 
 test('a proof goes in, is stored, and says who will look at it', async ({ page }, testInfo) => {
+  ownedBy('desktop');
   // Named steps: when this test reaches its timeout, the report says which step ate the
   // minute. A timeout without a step name is a guess, and this file has produced enough of
   // those.
@@ -212,6 +204,7 @@ test('a proof goes in, is stored, and says who will look at it', async ({ page }
 });
 
 test('a proof file of the wrong type is refused, and says why', async ({ page }) => {
+  ownedBy('desktop');
   await page.goto('/ar/lessons/start-01-six-tasks');
   await page.getByLabel('الملف').setInputFiles({
     name: 'answers.exe',
@@ -223,6 +216,7 @@ test('a proof file of the wrong type is refused, and says why', async ({ page })
 });
 
 test('a sample lesson says so on the page', async ({ page }) => {
+  ownedBy('desktop');
   const response = await page.goto('/ar/lessons/start-02-goal-sentence');
   expect(response?.status()).toBe(200);
   await expect(page.getByText('درس نموذجي', { exact: true })).toBeVisible();

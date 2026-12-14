@@ -1,5 +1,5 @@
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** The chapter's task: one brief, its criteria, one proof, and a result that either
  *  passes or sends the learner back to a named lesson. */
@@ -14,6 +14,7 @@ function learnerFor(project: string): string {
 test('the last lesson leads to the chapter task, and a redo points at a named lesson', async ({
   browser,
 }, testInfo) => {
+  ownedBy('desktop');
   const EDITOR = learnerFor(testInfo.project.name);
   const learner = await browser.newContext();
   const owner = await browser.newContext();

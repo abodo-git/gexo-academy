@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** Sign in with a magic link and sign out. The link is read from the development
  *  outbox, which stands in for a mail provider until phase 5. */
@@ -6,6 +6,7 @@ import { expect, test } from './fixtures';
 const EMAIL = 'playwright@sample.invalid';
 
 test('a visitor signs in with a magic link and signs out again', async ({ page, request }) => {
+  ownedBy('desktop');
   await page.goto('/ar/login');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -42,6 +43,7 @@ test('a visitor signs in with a magic link and signs out again', async ({ page, 
 });
 
 test('an invalid email never reaches the server', async ({ page, request }) => {
+  ownedBy('desktop');
   await page.goto('/ar/login');
   await page.getByLabel('بريدك').fill('not-an-email');
   await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();

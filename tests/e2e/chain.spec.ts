@@ -1,5 +1,5 @@
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** The loop end to end, in one test: sign-in, a lesson, its steps, a proof, a person
  *  checking it, and on to the next lesson.
@@ -28,11 +28,13 @@ async function clickUntilNone(page: import('@playwright/test').Page, name: strin
 }
 
 test('a visitor gets 404 from my page, because there is nothing of theirs to show', async ({ request }) => {
+  ownedBy('desktop');
   const response = await request.get('/ar/me');
   expect(response.status()).toBe(404);
 });
 
 test('sign in, do a lesson, prove it, have it checked, and walk on to the next', async ({ browser }) => {
+  ownedBy('desktop');
   const learner = await browser.newContext();
   const reviewerContext = await browser.newContext();
   await signIn(learner, EDITOR);

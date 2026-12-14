@@ -1,5 +1,5 @@
 import { signIn } from './auth';
-import { expect, test } from './fixtures';
+import { expect, ownedBy, test } from './fixtures';
 
 /** The editor keeps the work.
  *
@@ -15,6 +15,7 @@ const LESSON = 'start-02-goal-sentence';
 test('the editor opens the stored source, and a refused save gives the text back with its lines', async ({
   browser,
 }) => {
+  ownedBy('desktop');
   test.setTimeout(90_000);
   const editor = await browser.newContext();
   await signIn(editor, EDITOR);

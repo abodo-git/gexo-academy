@@ -1,5 +1,6 @@
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
+import { expect, test } from './fixtures';
 
 /** The chapter's task: one brief, its criteria, one proof, and a result that either
  *  passes or sends the learner back to a named lesson. */

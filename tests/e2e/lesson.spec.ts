@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** The read-only lesson page: rendered from the stored version, with the sample
  *  marker the catalogue holds, for a reader who may see a draft. */

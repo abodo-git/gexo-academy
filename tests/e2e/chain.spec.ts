@@ -1,5 +1,6 @@
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
+import { expect, test } from './fixtures';
 
 /** The loop end to end, in one test: sign-in, a lesson, its steps, a proof, a person
  *  checking it, and on to the next lesson.

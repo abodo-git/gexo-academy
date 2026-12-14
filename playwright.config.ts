@@ -33,6 +33,12 @@ export default defineConfig({
     // previous build, so the gate would test code that is not in the tree.
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { DEV_OUTBOX: '1', GATE_RATE_LIMIT_OFF: '1' },
+    env: {
+      DEV_OUTBOX: '1',
+      GATE_RATE_LIMIT_OFF: '1',
+      // Timing is on in the gate so a slow request is printed with its own SQL and duration.
+      SLOW_QUERY_MS: process.env.SLOW_QUERY_MS ?? '300',
+      SLOW_PAGE_MS: process.env.SLOW_PAGE_MS ?? '2000',
+    },
   },
 });

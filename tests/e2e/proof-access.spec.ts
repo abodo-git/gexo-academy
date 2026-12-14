@@ -1,7 +1,8 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
+import { expect, test } from './fixtures';
 
 /** Who may read a stored proof file: anonymous and another learner get 404, the person
  *  who sent it and a reviewer get the bytes. Synthetic fixture bytes only. */

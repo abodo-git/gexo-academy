@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** A draft lesson is not readable by an anonymous visitor. This runs without a
  *  session on purpose, so it has its own file: the owner's file signs in once. */

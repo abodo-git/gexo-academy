@@ -1,5 +1,6 @@
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
+import { expect, test } from './fixtures';
 
 /** The editor keeps the work.
  *

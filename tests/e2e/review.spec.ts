@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, BrowserContext } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** The reviewer's side of the loop: a proof arrives, a person decides, and the lesson
  *  finishes only when the steps are done as well. The two halves are asserted in the

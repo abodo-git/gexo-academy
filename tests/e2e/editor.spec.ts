@@ -1,5 +1,6 @@
-import { type APIRequestContext, type Browser, type BrowserContext, expect, test } from '@playwright/test';
+import type { APIRequestContext, Browser, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
+import { expect, test } from './fixtures';
 
 /** Publishing, measured on the page.
  *

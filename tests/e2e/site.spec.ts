@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** The home page in its final form: Arabic first, right to left, no invented
  *  numbers, and the empty catalogue state instead of a fake course. */

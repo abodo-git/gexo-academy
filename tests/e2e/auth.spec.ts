@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** Sign in with a magic link and sign out. The link is read from the development
  *  outbox, which stands in for a mail provider until phase 5. */

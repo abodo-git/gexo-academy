@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** The catalogue, anonymous: nothing published means nothing listed, and it says so
  *  rather than showing an empty page. The owner's view is asserted in lesson.spec.ts,

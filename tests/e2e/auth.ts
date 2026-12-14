@@ -39,8 +39,17 @@ async function lastLink(request: BrowserContext['request'], email: string): Prom
 export async function signIn(context: BrowserContext, email: string): Promise<void> {
   const cached = cache.get(key(email));
   if (cached) {
+    // A cached session is verified, not assumed: a cookie that does not take leaves the page
+    // signed out, and a spec then fails somewhere unrelated - the reviewer's queue is empty
+    // because the reviewer was never signed in. If the probe says signed out, ask for a new
+    // link and replace the cache.
     await context.addCookies(cached.cookies);
-    return;
+    const probe = await context.newPage();
+    await probe.goto('/ar');
+    const signedIn = await probe.getByRole('button', { name: 'خروج' }).count();
+    await probe.close();
+    if (signedIn > 0) return;
+    cache.delete(key(email));
   }
 
   appendFileSync(MAGIC_LINK_LOG, key(email) + '\n');

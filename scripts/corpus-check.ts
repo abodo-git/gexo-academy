@@ -11,7 +11,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lintLesson } from '../src/content/lmd/lint.ts';
+import { lintFiles, lintLesson } from '../src/content/lmd/lint.ts';
 
 const ROOT = join(process.cwd(), 'tests/fixtures/lint-corpus');
 const current = process.argv.includes('--current');
@@ -25,12 +25,23 @@ interface CorpusCase {
   readonly config?: { readonly hype_words?: readonly string[] };
 }
 
+interface BatchCase {
+  readonly id: string;
+  readonly files: readonly string[];
+  readonly rule?: string;
+  readonly expect_current?: string;
+  readonly expect_target?: string;
+}
+
 interface StaleWatch {
   readonly expected_pass_after_change?: readonly string[];
   readonly labelled_elsewhere?: Readonly<Record<string, string>>;
 }
 
-const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { cases: CorpusCase[] };
+const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as {
+  cases: CorpusCase[];
+  batch?: BatchCase;
+};
 const cases = manifest.cases.filter((entry) => entry.file.endsWith('.md'));
 
 function verdict(
@@ -86,6 +97,38 @@ for (const entry of cases) {
   }
 }
 
+// The batch case is the 59th case and it has no file of its own: it is F8a then F8b,
+// and what it asserts is that the second file is still reported after the first one
+// crashes. Running it here is the difference between the corpus being 58 cases that
+// run and 59 cases that exist.
+let total = cases.length;
+const batch = manifest.batch;
+if (batch) {
+  total += 1;
+  const expected = current ? batch.expect_current : batch.expect_target;
+  const reports = lintFiles(
+    batch.files.map((file) => ({ file, source: readFileSync(join(ROOT, 'cases', file), 'utf8') })),
+  );
+  const reported = batch.files.every((file) => reports.some((report) => report.file === file));
+  const got = reported ? 'both-reported' : 'crash-aborts';
+  const ok = !expected || got === expected;
+  if (!ok) mismatches += 1;
+  if (!ok || process.env.VERBOSE === '1') {
+    lines.push(
+      (ok ? 'ok   ' : 'DIFF ') +
+        batch.id.padEnd(34) +
+        ' want=' +
+        (expected ?? '-').padEnd(8) +
+        ' got=' +
+        got.padEnd(8) +
+        ' ' +
+        batch.files.join('+') +
+        ' ' +
+        (batch.rule ?? ''),
+    );
+  }
+}
+
 console.log(lines.join('\n'));
 const watch = (manifest as { stale_watch?: StaleWatch }).stale_watch;
 if (watch?.expected_pass_after_change) {
@@ -102,7 +145,7 @@ console.log('---');
 console.log(
   (current ? 'CURRENT (regression)' : 'TARGET (what 05 requires)') +
     ': ' +
-    cases.length +
+    total +
     ' cases, ' +
     mismatches +
     ' mismatches',

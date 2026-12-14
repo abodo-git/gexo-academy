@@ -66,16 +66,18 @@ rejected by a rule 05 does not contain.
    (`id`, `title`, `track`, `chapter`, `order`, `minutes`, `access`, `skills`,
    `summary`). 05's example shows all nine; its Zod lesson schema contains none of
    `track`, `chapter`, `order`, `minutes`, `access` or `skills`, because those are
-   database columns. The reading I will implement: the LMD file requires all nine,
-   because the importer needs them to place the lesson, and the stored content does
-   not repeat them. If the file should carry only content, `D2` and part of `D1`
-   have to be relaxed and 05 edited the other way.
-2. **Captions for every video.** `A19` makes a missing caption an error, but on
-   YouTube the practical answer is usually auto-captions, which an author cannot
-   paste as a URL. The reading I will implement: `video` requires either
-   `captionsUrl` or a transcript block directly after it. The alternative, a
-   `youtube` provider without captions, is a product decision about accessibility
-   cost, not a linter one.
+   database columns. **Decided: the LMD file requires all nine.** The file is the
+   authoring artifact and the importer has to place a lesson from the file alone, a
+   CLI import with no panel to ask being exactly phase 1; the stored content does
+   not repeat what the database already holds. The apparent duplication is the
+   point, not an oversight.
+2. **Captions for every video.** `A19` makes a missing caption an error. **Decided:
+   a transcript block directly after the video is the primary answer**, because the
+   spec's second unbreakable rule is that the page is the source and the video is
+   derived from it: a transcript block is not a workaround for captions, it is the
+   source the video should have been made from. `captionsUrl` stays for authors who
+   own one; it points at something the author cannot edit, which is why it is the
+   alternative and not the rule.
 
 ## What is not happening
 

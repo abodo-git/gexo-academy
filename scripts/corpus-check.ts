@@ -22,7 +22,9 @@ interface CorpusCase {
   readonly status?: string;
   readonly expect_current?: string;
   readonly expect_target?: string;
-  readonly config?: { readonly hype_words?: readonly string[] };
+  readonly config?: { readonly hype_words?: readonly string[]; readonly argv?: readonly string[] };
+  /** Findings the case insists on seeing, named as the reference linter names them. */
+  readonly must_mention?: readonly string[];
 }
 
 interface BatchCase {
@@ -38,10 +40,36 @@ interface StaleWatch {
   readonly labelled_elsewhere?: Readonly<Record<string, string>>;
 }
 
+/**
+ * The corpus names findings the way the reference linter names them, in Arabic.
+ * This table is the bridge between that vocabulary and our issue codes. A name the
+ * table does not know is a mismatch, not a pass: it means the corpus asks for a
+ * finding we do not have, which is a missing rule rather than a wording problem.
+ */
+const FINDING_NAMES: Readonly<Record<string, string>> = {
+  'رابط تتبّع': 'tracking-link',
+  'مفردة تهويل': 'hype',
+};
+
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as {
   cases: CorpusCase[];
   batch?: BatchCase;
 };
+/** B8 proves the vocabulary is configurable by passing it on the command line. */
+function hypeFromArgv(argv: readonly string[] | undefined): readonly string[] | undefined {
+  if (!argv) return undefined;
+  const index = argv.indexOf('--hype-words');
+  const value =
+    index >= 0
+      ? argv[index + 1]
+      : argv.find((arg) => arg.startsWith('--hype-words='))?.slice('--hype-words='.length);
+  if (!value) return undefined;
+  return value
+    .split(',')
+    .map((word) => word.trim())
+    .filter(Boolean);
+}
+
 const cases = manifest.cases.filter((entry) => entry.file.endsWith('.md'));
 
 function verdict(
@@ -71,15 +99,26 @@ for (const entry of cases) {
   if (!expected) continue;
   // A case may supply its own configuration, which is what makes "the hype list is
   // configurable" a test rather than an assertion about a constant.
-  const result = verdict(readFileSync(join(ROOT, 'cases', entry.file), 'utf8'), {
-    ...(entry.config?.hype_words ? { hype: entry.config.hype_words } : {}),
-  });
+  const hype = entry.config?.hype_words ?? hypeFromArgv(entry.config?.argv);
+  const source = readFileSync(join(ROOT, 'cases', entry.file), 'utf8');
+  const result = verdict(source, hype ? { hype } : {});
+  const issues = lintLesson(source, hype ? { hype } : {});
   labels.set(entry.file, result.autoError ? (result.stale ? 'STALE' : 'STALE-NOTE') : 'own-rule');
-  const ok = result.verdict === expected;
+  let ok = result.verdict === expected;
   // B8 exists to prove the hype list is configurable, but its words are on no list
   // ref 05 or the old script names, and the manifest cannot say which list it
   // configures. That is a gap in the case's setup, not a linter disagreement: it is
   // printed on every run rather than counted or ignored.
+  // A case can also insist that specific findings appear by name. Without this a
+  // case that reports nothing at all can still match a "error" expectation, which is
+  // exactly the false success the corpus owner found in C8.
+  const missing: string[] = [];
+  for (const name of entry.must_mention ?? []) {
+    const code = FINDING_NAMES[name];
+    if (!code) missing.push('UNMAPPED:' + name);
+    else if (!issues.some((issue) => issue.code === code)) missing.push(name);
+  }
+  if (missing.length > 0) ok = false;
   if (!ok) mismatches += 1;
   if (!ok || process.env.VERBOSE === '1') {
     lines.push(
@@ -92,15 +131,15 @@ for (const entry of cases) {
         ' ' +
         (entry.status ?? '') +
         ' ' +
-        (entry.rule ?? ''),
+        (entry.rule ?? '') +
+        (missing.length > 0 ? ' [not reported: ' + missing.join(', ') + ']' : ''),
     );
   }
 }
 
-// The batch case is the 59th case and it has no file of its own: it is F8a then F8b,
-// and what it asserts is that the second file is still reported after the first one
-// crashes. Running it here is the difference between the corpus being 58 cases that
-// run and 59 cases that exist.
+// The batch case has no file of its own: it is F8a then F8b, and what it asserts is
+// that the second file is still reported after the first one crashes. Running it here
+// is the difference between the corpus being N cases that run and N+1 that exist.
 let total = cases.length;
 const batch = manifest.batch;
 if (batch) {

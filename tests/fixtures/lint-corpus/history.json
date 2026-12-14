@@ -27,6 +27,20 @@
    "decision": "a check that passes on the exact input a person writes is a defect class worth more than one case",
    "source": "main, 2026-12-14",
    "effect": "G3 added beside G1"
+  },
+  {
+   "id": "D-05",
+   "date": "2026-12-14",
+   "decision": "the hype-words flag is --hype-words, comma-separated, named by the product side",
+   "source": "the build agent implemented it; main relayed the name",
+   "effect": "config.argv confirmed as written; the corpus records the name, it did not choose it"
+  },
+  {
+   "id": "D-06",
+   "date": "2026-12-14",
+   "decision": "the corpus half of the accept and review:auto rules is written now, not after the product lands",
+   "source": "main, 2026-12-14",
+   "effect": "T2 and T3a-c added; the rule gets two independent guards"
   }
  ],
  "cases": {
@@ -321,6 +335,15 @@
     "was": "no declared configuration, so the harness reported it as CORPUS-SETUP instead of counting it",
     "now": "the case declares which vocabulary it configures, and the runner applies it in --target mode",
     "effect": "tests the option, not the default"
+   },
+   {
+    "date": "2026-12-14",
+    "decision": "D-05",
+    "change": "flag_status: proposed -> confirmed",
+    "was": "--hype-words proposed by the corpus, pending the build agent's CLI",
+    "now": "--hype-words, confirmed by implementation",
+    "why": "the CLI is the product and the corpus is the contract; a name the corpus invents is a guess until the product ships it",
+    "effect": "no change to the case or its verdicts; only the status of the flag"
    }
   ],
   "C1-proof-kind-suffix": [
@@ -637,6 +660,55 @@
     "change": "new case",
     "was": "the review rule was only tested by accident, through 53 cases that carried review=auto for other reasons",
     "now": "a case whose single defect is kind=screenshot with review=auto",
+    "effect": "new"
+   },
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": "recorded what the case caught before it was ever counted",
+    "was": "the build agent's linter passed H1, because its stale-stripping removed the review error this case asserts",
+    "now": "the stripping was removed and the case behaves as declared",
+    "why": "a mechanism built to quieten a class of cases swallowed a real one; the case found the hole before it was counted, which is the only reason it is worth having",
+    "effect": "no change to the case; the incident is recorded"
+   }
+  ],
+  "T2-file-no-accept": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-06",
+    "change": "new case",
+    "was": "the accept rule had no corpus half",
+    "now": "a file proof with no accept list, which must be rejected",
+    "effect": "new"
+   }
+  ],
+  "T3a-auto-classification": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-06",
+    "change": "new guard case",
+    "was": "review:auto legality was asserted only in the negative (H1)",
+    "now": "a legal classification proof that must stay clean, so a future tightening cannot reject what the decision allows",
+    "effect": "new"
+   }
+  ],
+  "T3b-auto-link": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-06",
+    "change": "new guard case",
+    "was": "review:auto legality was asserted only in the negative (H1)",
+    "now": "a legal link proof that must stay clean, so a future tightening cannot reject what the decision allows",
+    "effect": "new"
+   }
+  ],
+  "T3c-auto-file-accept": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-06",
+    "change": "new guard case",
+    "was": "review:auto legality was asserted only in the negative (H1)",
+    "now": "a legal file with accept proof that must stay clean, so a future tightening cannot reject what the decision allows",
     "effect": "new"
    }
   ]

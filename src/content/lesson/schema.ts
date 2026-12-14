@@ -58,6 +58,13 @@ export const Proof = z
       })
       .optional(),
     checklist: z.array(z.string().min(1).max(140)).min(1).max(6),
+    /**
+     * Who decides the proof passes. `auto` is legal only where the platform checks
+     * something real: a classification against its answer key, or that a link opens
+     * on an approved host, or that a file's type and size match `accept`. The last
+     * two are preconditions rather than judgements of the work, so they end at
+     * auto_ok and never at accepted. Ref 05 carries the table.
+     */
     review: z.enum(['self', 'auto', 'manual']),
   })
   .superRefine((proof, ctx) => {

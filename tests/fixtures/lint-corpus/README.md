@@ -5,7 +5,7 @@ A regression suite built from the outside: every case is a lesson file written t
 ## Contents
 
 ```
-cases/            58 LMD files, one per attack
+cases/            62 LMD files, one per attack
 manifest.json     machine-readable: rule, source, verdicts, config, history, observed output
 manifest.md       the same, readable, grouped, with the decision log and change log
 history.json      per-case change trail; build_manifest.py merges it in
@@ -15,7 +15,7 @@ gen_manifest_md.py renders manifest.md from manifest.json
 linter/           the supplied linter, the baseline that expect_current records
 ```
 
-59 cases: 58 files plus one batch case.
+63 cases: 62 files plus one batch case.
 
 ## Run it
 
@@ -33,7 +33,9 @@ Two verdicts per case:
 | `expect_current` | what the supplied script does. The default mode asserts this. |
 | `expect_target` | what the rules require. `--target` asserts this. |
 
-Default mode is green today (59 cases, 0 mismatches), so it can be added to the app as-is: it goes red if a change makes the linter accept something it used to reject, or reject something it used to accept. `--target` is red against the supplied linter by design; point `--linter` at the product build to see the real target state.
+Default mode is green today (63 cases, 0 mismatches), so it can be added to the app as-is: it goes red if a change makes the linter accept something it used to reject, or reject something it used to accept. `--target` is red against the supplied linter by design; point `--linter` at the product build to see the real target state.
+
+A verdict can hide a missing finding. `C8` errors in the shipped linter, but for the wrong reason: the missing-section error fires and the two findings it suppresses are never printed. Verdict equality would call that a pass in target mode. So a case may carry `must_mention`: findings that must appear in target mode. `C8` names the tracking-link and hype messages, and the runner reports `[missing findings]` instead of a false pass.
 
 `expect_current` is never edited. It is a record of what the supplied script did, and it stays true even after the product moves past it.
 
@@ -49,18 +51,36 @@ Default mode is green today (59 cases, 0 mismatches), so it can be added to the 
 }
 ```
 
-The runner appends `argv` only in `--target` mode. Against a linter with no such option the verdict is `no-config-support`, not `crash`, so the report does not look like a broken case file. Neither word may enter the product default: the default is the union of 05's named words and the supplied `HYPE` constant, and a corpus case must not widen it.
+The runner appends `argv` only in `--target` mode. Against a linter with no such option the verdict is `no-config-support`, not `crash`, so the report does not look like a broken case file. The flag is `--hype-words`, comma-separated, confirmed by the product side (D-05): the corpus records that name, it did not choose it. Neither word may enter the product default: the default is the union of 05's named words and the supplied `HYPE` constant, and a corpus case must not widen it.
 
 ## Status vocabulary
 
 - `ok` — does what the rule says (22 cases).
-- `gap` — the rule requires a verdict, the linter is silent (16).
+- `guard` — legal under a decision and must stay clean (3): the positive half of `review:auto`, so a later tightening cannot reject what the decision allows.
+- `gap` — the rule requires a verdict, the linter is silent (17).
 - `bypass` — a check exists but malformed input defeats it (8).
 - `crash` — the script raises instead of reporting (3).
 - `false-positive` — the linter rejects content the rule allows (1).
 - `undocumented` — the check works but 05's rule table never mentions it (5).
 - `config` — supplies its own configuration (1).
 - `baseline` — must stay clean (2).
+
+## Which label wins
+
+When a red case could carry two labels, the label has to name the fault, because the label decides who fixes what. Ask one question: **is the content legal under the current rules?**
+
+- Legal, and the linter rejects it: the linter is at fault. Label it *rejects valid content*.
+- No longer legal, because a decision changed a rule: the fixture is at fault. Label it *stale*, with the decision id.
+
+Never default to the more alarming label. A threshold case (`A2-summary-300`, `F6-summary-arabic-300`) that goes red as "the linter rejected valid content" accuses the linter while the file is what changed, and sends someone to debug a linter that is right. The same red output means two opposite things, and only the rule above tells them apart.
+
+A mechanism built to quieten a class of cases will eventually swallow a real one. It has already happened twice here: the supplied linter returns early on a malformed file (lines 73–74) and loses the tracking-link and hype findings in exactly the file that needs them most; and the build agent's stale-stripping swallowed the error `H1` exists to assert, so the linter passed the case it was written to fail. Before adding anything that suppresses output, write the case that proves the suppression does not reach a real defect.
+
+This is also why `expect_current` is never edited: it is the only record of what the supplied linter did with the file as it stood, and every later label is measured against it.
+
+## The two halves of a rule
+
+Every rule gets two guards, not one. `H1` says `kind=screenshot` with `review:auto` must be rejected; `T3a`, `T3b` and `T3c` say classification, link, and file-with-accept must not be. A corpus with only the negative half cannot tell a correct tightening from an over-correction, because it is silent when the linter starts rejecting what the decision allows. `T2` is the other half of the accept rule: `kind=file` without an accept list must fail.
 
 ## The cases to read first
 

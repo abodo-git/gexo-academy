@@ -64,6 +64,10 @@ M = {
 "G2-hype-false-positive": ("G","the innocent word تكسر","must not warn","05 rule 9","warning","pass","false-positive"),
 "G3-hype-before-punctuation": ("G","hype word followed by a comma","hype matched on word boundaries, not on a trailing space","05 rule 9","pass","warning","bypass"),
 "H1-auto-on-screenshot": ("H","kind=screenshot with review=auto","review:auto only where the platform can decide without reading content","decision D-01","pass","error","gap"),
+"T2-file-no-accept": ("T","kind=file with no accept list","kind=file requires an accept list","accept decision","pass","error","gap"),
+"T3a-auto-classification": ("T","kind=classification with review=auto","review:auto is legal for classification","decision D-01","pass","pass","guard"),
+"T3b-auto-link": ("T","kind=link with review=auto","review:auto is legal for link","decision D-01","pass","pass","guard"),
+"T3c-auto-file-accept": ("T","kind=file with review=auto and an accept list","review:auto is legal for file when accept is declared","decision D-01","pass","pass","guard"),
 }
 
 def observe(path):
@@ -93,17 +97,24 @@ batch = {"id": "BATCH-crash-aborts-run", "group": "F", "files": ["F8a-crash.md",
          "source": "05 import path", "expect_current": "crash-aborts", "expect_target": "both-reported",
          "status": "crash", "observed": None}
 
+# verdict equality can hide a missing finding: C8 errors for the wrong reason in the
+# shipped linter, so target mode also requires the two findings it suppresses.
+MUST_MENTION = {"C8-missing-section-suppresses-global": ["رابط تتبّع", "مفردة تهويل"]}
+
 CONFIG = {
  "B8-hype-config": {
    "hype_words": ["استثنائية", "رائعة"],
    "argv": ["--hype-words", "استثنائية,رائعة"],
    "why": "this case proves the vocabulary is configurable, so it must supply the vocabulary. Neither word is in 05 or in the shipped HYPE constant, and neither may enter the product default.",
    "applied_in": "target mode only",
-   "flag_status": "proposed",
-   "note": "the CLI is the product and the corpus is the contract: the flag name belongs to the build agent. config.argv is the only place it is written, so a different name is a one-string change here and nowhere else."}}
+   "flag_status": "confirmed",
+   "flag_source": "the product side: the build agent implemented --hype-words, comma-separated",
+   "note": "the CLI is the product and the corpus is the contract. The corpus records this name; it did not choose it. config.argv stays the only place it is written."}}
 
 hist = json.load(open("history.json", encoding="utf-8")) if os.path.exists("history.json") else {"decisions": [], "cases": {}}
 for c in cases:
+    if c["id"] in MUST_MENTION:
+        c["must_mention"] = MUST_MENTION[c["id"]]
     if c["id"] in CONFIG:
         c["config"] = CONFIG[c["id"]]
     if c["id"] in hist["cases"]:
@@ -122,19 +133,30 @@ STALE_WATCH = {
      "B8-hype-config": "config"},
  "note": "every case derives from one base template, so the proof line carried review=auto into all of them. These are the ones whose verdict would flip; the rest carried the same scaffolding without a verdict change. Diff this list against the STALE block to find any case the observer does not report."}
 
-OPEN_TESTS = [
+RESOLVED_TESTS = [
  {"id": "T-01", "needs": "the linter must accept a configured hype vocabulary",
   "how": "cases/B8-hype-config.md with config.argv, applied by the runner in --target mode",
-  "status": "waiting on the rebuild agent to confirm the flag name; the manifest declares --hype-words"},
+  "status": "built 2026-12-14: the product implements --hype-words, comma-separated (D-05)"},
  {"id": "T-02", "needs": "kind=file without accept must be rejected",
-  "how": "not yet written; the other half of the accept decision, no case exists",
-  "status": "open"},
- {"id": "T-03", "needs": "review:auto legality per proof kind",
-  "how": "H1 covers screenshot; classification/link/file+accept are legal and need positive cases so a future change cannot reject them by accident",
+  "how": "cases/T2-file-no-accept.md", "status": "built 2026-12-14: pass today, error under the accept decision"},
+ {"id": "T-03", "needs": "positive cases for the legitimate review:auto kinds, so a later tightening cannot reject them",
+  "how": "cases/T3a-auto-classification.md, T3b-auto-link.md, T3c-auto-file-accept.md; all must stay clean",
+  "status": "built 2026-12-14: three guards, pass today and must keep passing"}]
+
+OPEN_TESTS = [
+ {"id": "T-04", "needs": "a stated expectation for what review:auto actually verifies per kind",
+  "how": "T3a/T3b/T3c assert legality only; nothing yet asserts what the platform checks once a proof is legal",
   "status": "open"}]
 
 json.dump({"linter": "scripts/lint_lesson_md.py", "count": len(cases)+1,
-           "decisions": hist["decisions"], "open_tests": OPEN_TESTS, "stale_watch": STALE_WATCH,
+           "decisions": hist["decisions"], "open_tests": OPEN_TESTS, "resolved_tests": RESOLVED_TESTS, "stale_watch": STALE_WATCH,
+           "label_policy": {
+             "rule": "the label names the fault, because the label decides who fixes what",
+             "question": "is the content legal under the current rules?",
+             "legal_and_rejected": "linter at fault: rejects valid content",
+             "illegal_because_a_decision_changed": "fixture at fault: stale, with the decision id",
+             "never": "default to the more alarming label; a threshold case reported as 'rejects valid content' sends someone to debug a linter that is right",
+             "examples": {"stale_not_rejected": ["A2-summary-300", "F6-summary-arabic-300"]}},
            "cases": cases, "batch": batch}, open("manifest.json","w",encoding="utf-8"),
           ensure_ascii=False, indent=1)
 from collections import Counter

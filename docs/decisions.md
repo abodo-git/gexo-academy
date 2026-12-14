@@ -121,10 +121,22 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
   an error. That last clause matters because today it passes silently.
 - Multi-answer questions change the schema, not the syntax: `answer` becomes
   `answers: number[]`.
-- `review: auto` is legal only where the platform judges without reading content:
-  `classification`, `link`, and `file` (type and size only, and only with `accept`).
-  Never for `screenshot`, `recording`, `setting`, `message` or `text`. All three
-  sample lessons therefore use `manual`.
+- `review: auto` is legal only where the platform judges without reading content,
+  and the format now says what each of those checks is, next to the `Proof` schema
+  in ref 05:
+
+  | kind | what the platform verifies under `auto` |
+  | --- | --- |
+  | `classification` | the learner's choice against the block's answer key. A real judgement, of the answer. |
+  | `link` | the URL opens on an approved host and carries no tracking parameters. Nothing about the page. |
+  | `file` + `accept` | MIME inside `accept.mime`, size within `maxMB`, file not empty. Nothing inside the file. |
+
+  Two of the three are preconditions, not proofs. `auto` on `link` or `file` means
+  nobody ever looks at the work, and the proof ends at `auto_ok`, never `accepted`
+  (ref 03 keeps those two statuses apart for exactly this reason). A lesson whose
+  checklist criteria need a judgement uses `manual`, which is why all three sample
+  lessons do. Never `auto` for `screenshot`, `recording`, `setting`, `message` or
+  `text`.
 - Nesting is one level, `:::` outer and `::::` inner. An unknown directive is an
   error, not a warning.
 - The five follow-on edits to ref 05 are made in `docs/academy-builder/` in the same

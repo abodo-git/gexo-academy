@@ -1,6 +1,6 @@
 # Manifest — linter corpus
 
-59 cases. Every file was built by trying to break `lint_lesson_md.py`, then run against it.
+63 cases. Every file was built by trying to break `lint_lesson_md.py`, then run against it.
 `observed` is what the shipped script does; `want (05)` is what the rule requires.
 
 Verdicts: `pass` | `warning` | `error` | `crash` | `crash-aborts` | `both-reported` | `no-config-support`.
@@ -15,6 +15,8 @@ Run: `python3 run_corpus.py` (regression, green today) · `python3 run_corpus.py
 | D-02 | 2026-12-14 | the hype vocabulary is the union of 05's named words and the shipped HYPE constant; nothing enters it from a corpus case | confirmed by main; rebuild agent reverted the widened default | B8 no longer relies on رائعة/استثنائية being in the default; it declares its own list |
 | D-03 | 2026-12-14 | a case that proves configurability must declare the configuration it supplies | main, 2026-12-14 | B8 gains a config block; the runner applies it only in --target mode |
 | D-04 | 2026-12-14 | a check that passes on the exact input a person writes is a defect class worth more than one case | main, 2026-12-14 | G3 added beside G1 |
+| D-05 | 2026-12-14 | the hype-words flag is --hype-words, comma-separated, named by the product side | the build agent implemented it; main relayed the name | config.argv confirmed as written; the corpus records the name, it did not choose it |
+| D-06 | 2026-12-14 | the corpus half of the accept and review:auto rules is written now, not after the product lands | main, 2026-12-14 | T2 and T3a-c added; the rule gets two independent guards |
 
 ## 0. Baseline
 
@@ -71,6 +73,7 @@ Run: `python3 run_corpus.py` (regression, green today) · `python3 run_corpus.py
 | `C6-checklist-over-6.md` | nine proof criteria | checklist <=6 items | 05 rule 5 | error | pass | gap |
 | `C7-checklist-item-200.md` | one 200-char criterion | checklist item <=140 chars | 05 rule 5 | error | pass | gap |
 | `C8-missing-section-suppresses-global.md` | no تحقق section plus utm link plus hype word | global checks run before any early return | 05 rules 8-9 | error | error | gap |
+| | *target mode also requires:* «رابط تتبّع», «مفردة تهويل» | | | | | |
 | `C9-html-img-no-alt.md` | <img> tag without alt | alt non-empty | 05 rule 7 | error | pass | gap |
 
 ## D. Checks the linter runs that 05 does not describe
@@ -119,6 +122,15 @@ Run: `python3 run_corpus.py` (regression, green today) · `python3 run_corpus.py
 |---|---|---|---|---|---|---|
 | `H1-auto-on-screenshot.md` | kind=screenshot with review=auto | review:auto only where the platform can decide without reading content | decision D-01 | error | pass | gap |
 
+## T. Open-test cases (T-02, T-03)
+
+| file | attacks | rule | source | want | observed | status |
+|---|---|---|---|---|---|---|
+| `T2-file-no-accept.md` | kind=file with no accept list | kind=file requires an accept list | accept decision | error | pass | gap |
+| `T3a-auto-classification.md` | kind=classification with review=auto | review:auto is legal for classification | decision D-01 | pass | pass | guard |
+| `T3b-auto-link.md` | kind=link with review=auto | review:auto is legal for link | decision D-01 | pass | pass | guard |
+| `T3c-auto-file-accept.md` | kind=file with review=auto and an accept list | review:auto is legal for file when accept is declared | decision D-01 | pass | pass | guard |
+
 ## Batch case (not a single file)
 
 | case | files | rule | want | observed | status |
@@ -131,9 +143,19 @@ One file with an empty step heading raises `IndexError` and kills the loop in `m
 
 | id | needs | how | status |
 |---|---|---|---|
-| T-01 | the linter must accept a configured hype vocabulary | cases/B8-hype-config.md with config.argv, applied by the runner in --target mode | waiting on the rebuild agent to confirm the flag name; the manifest declares --hype-words |
-| T-02 | kind=file without accept must be rejected | not yet written; the other half of the accept decision, no case exists | open |
-| T-03 | review:auto legality per proof kind | H1 covers screenshot; classification/link/file+accept are legal and need positive cases so a future change cannot reject them by accident | open |
+| T-04 | a stated expectation for what review:auto actually verifies per kind | T3a/T3b/T3c assert legality only; nothing yet asserts what the platform checks once a proof is legal | open |
+
+## Which label wins
+
+the label names the fault, because the label decides who fixes what.
+
+Ask: is the content legal under the current rules?
+
+- linter at fault: rejects valid content.
+- fixture at fault: stale, with the decision id.
+- Never: default to the more alarming label; a threshold case reported as 'rejects valid content' sends someone to debug a linter that is right.
+
+Worked example: `A2-summary-300`, `F6-summary-arabic-300` are threshold cases that must stay clean. Under D-01 their content stopped being legal, so they are stale, not evidence of a linter that rejects valid content.
 
 ## Stale watch
 
@@ -146,6 +168,14 @@ Cases whose verdict would flip under D-01 (23):
 Reported under another label: `00-baseline` (baseline), `F8b-good` (baseline), `A2-summary-300` (boundary-ok (must stay clean)), `F6-summary-arabic-300` (boundary-ok (must stay clean)), `B8-hype-config` (config)
 
 every case derives from one base template, so the proof line carried review=auto into all of them. These are the ones whose verdict would flip; the rest carried the same scaffolding without a verdict change. Diff this list against the STALE block to find any case the observer does not report.
+
+## Tests that were open and now exist
+
+| id | needs | how | status |
+|---|---|---|---|
+| T-01 | the linter must accept a configured hype vocabulary | cases/B8-hype-config.md with config.argv, applied by the runner in --target mode | built 2026-12-14: the product implements --hype-words, comma-separated (D-05) |
+| T-02 | kind=file without accept must be rejected | cases/T2-file-no-accept.md | built 2026-12-14: pass today, error under the accept decision |
+| T-03 | positive cases for the legitimate review:auto kinds, so a later tightening cannot reject them | cases/T3a-auto-classification.md, T3b-auto-link.md, T3c-auto-file-accept.md; all must stay clean | built 2026-12-14: three guards, pass today and must keep passing |
 
 ## Change log
 
@@ -339,6 +369,13 @@ Every case whose content or verdicts changed after the corpus was first built. `
 - now: the case declares which vocabulary it configures, and the runner applies it in --target mode
 - why: added config block (hype_words + argv)
 - effect: tests the option, not the default
+
+**B8-hype-config** — 2026-12-14 · D-05
+
+- was: --hype-words proposed by the corpus, pending the build agent's CLI
+- now: --hype-words, confirmed by implementation
+- why: the CLI is the product and the corpus is the contract; a name the corpus invents is a guess until the product ships it
+- effect: no change to the case or its verdicts; only the status of the flag
 
 **C1-proof-kind-suffix** — 2026-12-14 · D-01
 
@@ -543,6 +580,41 @@ Every case whose content or verdicts changed after the corpus was first built. `
 - why: new case
 - effect: new
 
+**H1-auto-on-screenshot** — 2026-12-14 · D-01
+
+- was: the build agent's linter passed H1, because its stale-stripping removed the review error this case asserts
+- now: the stripping was removed and the case behaves as declared
+- why: a mechanism built to quieten a class of cases swallowed a real one; the case found the hole before it was counted, which is the only reason it is worth having
+- effect: no change to the case; the incident is recorded
+
+**T2-file-no-accept** — 2026-12-14 · D-06
+
+- was: the accept rule had no corpus half
+- now: a file proof with no accept list, which must be rejected
+- why: new case
+- effect: new
+
+**T3a-auto-classification** — 2026-12-14 · D-06
+
+- was: review:auto legality was asserted only in the negative (H1)
+- now: a legal classification proof that must stay clean, so a future tightening cannot reject what the decision allows
+- why: new guard case
+- effect: new
+
+**T3b-auto-link** — 2026-12-14 · D-06
+
+- was: review:auto legality was asserted only in the negative (H1)
+- now: a legal link proof that must stay clean, so a future tightening cannot reject what the decision allows
+- why: new guard case
+- effect: new
+
+**T3c-auto-file-accept** — 2026-12-14 · D-06
+
+- was: review:auto legality was asserted only in the negative (H1)
+- now: a legal file with accept proof that must stay clean, so a future tightening cannot reject what the decision allows
+- why: new guard case
+- effect: new
+
 ## What each status means
 
 - **ok** — the linter does what the rule says.
@@ -552,4 +624,5 @@ Every case whose content or verdicts changed after the corpus was first built. `
 - **false positive** — the linter rejects content the rule allows.
 - **undocumented** — the check works but 05's rule table does not mention it.
 - **config** — the case supplies a configuration; the runner applies it only in `--target` mode.
+- **guard** — legal under a decision and must stay clean; it exists so a later tightening cannot reject what the decision allows.
 - **baseline** — must stay clean.

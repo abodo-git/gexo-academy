@@ -6,9 +6,9 @@ G = {"base": "0. Baseline", "A": "A. Rules 05 says the linter enforces",
      "C": "C. Checks that cannot fail (bypasses)",
      "D": "D. Checks the linter runs that 05 does not describe",
      "E": "E. Robustness", "F": "F. Mixed / structural",
-     "G": "G. Hype matcher precision", "H": "H. Decision tests"}
+     "G": "G. Hype matcher precision", "H": "H. Decision tests", "T": "T. Open-test cases (T-02, T-03)"}
 S = {"ok": "ok", "gap": "gap", "bypass": "bypass", "doc": "undocumented", "crash": "crash",
-     "baseline": "baseline", "false-positive": "false positive", "config": "config"}
+     "baseline": "baseline", "false-positive": "false positive", "config": "config", "guard": "guard"}
 L = ["# Manifest — linter corpus", "",
      "%d cases. Every file was built by trying to break `lint_lesson_md.py`, then run against it." % m["count"],
      "`observed` is what the shipped script does; `want (05)` is what the rule requires.", "",
@@ -20,13 +20,15 @@ if m.get("decisions"):
     for d in m["decisions"]:
         L.append("| %s | %s | %s | %s | %s |" % (d["id"], d["date"], d["decision"], d["source"], d["effect"]))
     L.append("")
-for g in ["base", "A", "B", "C", "D", "E", "F", "G", "H"]:
+for g in ["base", "A", "B", "C", "D", "E", "F", "G", "H", "T"]:
     rows = [c for c in m["cases"] if c["group"] == g]
     if not rows: continue
     L += ["## " + G[g], "", "| file | attacks | rule | source | want | observed | status |", "|---|---|---|---|---|---|---|"]
     for c in rows:
         L.append("| `%s` | %s | %s | %s | %s | %s | %s |" % (
             c["file"], c["attacks"], c["rule"], c["source"], c["expect_target"], c["expect_current"], S[c["status"]]))
+        if c.get("must_mention"):
+            L.append("| | *target mode also requires:* %s | | | | | |" % ", ".join("«%s»" % m for m in c["must_mention"]))
     L.append("")
 b = m["batch"]
 L += ["## Batch case (not a single file)", "",
@@ -39,6 +41,13 @@ if m.get("open_tests"):
     for t in m["open_tests"]:
         L.append("| %s | %s | %s | %s |" % (t["id"], t["needs"], t["how"], t["status"]))
     L.append("")
+lp = m.get("label_policy")
+if lp:
+    L += ["## Which label wins", "", lp["rule"] + ".", "", "Ask: " + lp["question"], "",
+          "- " + lp["legal_and_rejected"] + ".", "- " + lp["illegal_because_a_decision_changed"] + ".",
+          "- Never: " + lp["never"] + ".", "",
+          "Worked example: " + ", ".join("`%s`" % x for x in lp["examples"]["stale_not_rejected"]) +
+          " are threshold cases that must stay clean. Under D-01 their content stopped being legal, so they are stale, not evidence of a linter that rejects valid content.", ""]
 sw = m.get("stale_watch")
 if sw:
     L += ["## Stale watch", "", sw["question"], "",
@@ -46,6 +55,12 @@ if sw:
           ", ".join("`%s`" % x for x in sw["expected_pass_after_change"]), "",
           "Reported under another label: " + ", ".join("`%s` (%s)" % (k, v) for k, v in sw["labelled_elsewhere"].items()), "",
           sw["note"], ""]
+rt = m.get("resolved_tests")
+if rt:
+    L += ["## Tests that were open and now exist", "", "| id | needs | how | status |", "|---|---|---|---|"]
+    for x in rt:
+        L.append("| %s | %s | %s | %s |" % (x["id"], x["needs"], x["how"], x["status"]))
+    L.append("")
 hist = [c for c in m["cases"] if c.get("history")]
 if hist:
     L += ["## Change log", "", "Every case whose content or verdicts changed after the corpus was first built. `expect_current` has never been changed.", ""]
@@ -62,6 +77,7 @@ L += ["## What each status means", "",
       "- **false positive** — the linter rejects content the rule allows.",
       "- **undocumented** — the check works but 05's rule table does not mention it.",
       "- **config** — the case supplies a configuration; the runner applies it only in `--target` mode.",
+      "- **guard** — legal under a decision and must stay clean; it exists so a later tightening cannot reject what the decision allows.",
       "- **baseline** — must stay clean.", ""]
 open("manifest.md", "w", encoding="utf-8").write("\n".join(L))
 print("manifest.md", len("\n".join(L)))

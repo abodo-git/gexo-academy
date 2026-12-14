@@ -1,6 +1,6 @@
 {
  "linter": "scripts/lint_lesson_md.py",
- "count": 59,
+ "count": 63,
  "decisions": [
   {
    "id": "D-01",
@@ -29,26 +29,48 @@
    "decision": "a check that passes on the exact input a person writes is a defect class worth more than one case",
    "source": "main, 2026-12-14",
    "effect": "G3 added beside G1"
+  },
+  {
+   "id": "D-05",
+   "date": "2026-12-14",
+   "decision": "the hype-words flag is --hype-words, comma-separated, named by the product side",
+   "source": "the build agent implemented it; main relayed the name",
+   "effect": "config.argv confirmed as written; the corpus records the name, it did not choose it"
+  },
+  {
+   "id": "D-06",
+   "date": "2026-12-14",
+   "decision": "the corpus half of the accept and review:auto rules is written now, not after the product lands",
+   "source": "main, 2026-12-14",
+   "effect": "T2 and T3a-c added; the rule gets two independent guards"
   }
  ],
  "open_tests": [
   {
+   "id": "T-04",
+   "needs": "a stated expectation for what review:auto actually verifies per kind",
+   "how": "T3a/T3b/T3c assert legality only; nothing yet asserts what the platform checks once a proof is legal",
+   "status": "open"
+  }
+ ],
+ "resolved_tests": [
+  {
    "id": "T-01",
    "needs": "the linter must accept a configured hype vocabulary",
    "how": "cases/B8-hype-config.md with config.argv, applied by the runner in --target mode",
-   "status": "waiting on the rebuild agent to confirm the flag name; the manifest declares --hype-words"
+   "status": "built 2026-12-14: the product implements --hype-words, comma-separated (D-05)"
   },
   {
    "id": "T-02",
    "needs": "kind=file without accept must be rejected",
-   "how": "not yet written; the other half of the accept decision, no case exists",
-   "status": "open"
+   "how": "cases/T2-file-no-accept.md",
+   "status": "built 2026-12-14: pass today, error under the accept decision"
   },
   {
    "id": "T-03",
-   "needs": "review:auto legality per proof kind",
-   "how": "H1 covers screenshot; classification/link/file+accept are legal and need positive cases so a future change cannot reject them by accident",
-   "status": "open"
+   "needs": "positive cases for the legitimate review:auto kinds, so a later tightening cannot reject them",
+   "how": "cases/T3a-auto-classification.md, T3b-auto-link.md, T3c-auto-file-accept.md; all must stay clean",
+   "status": "built 2026-12-14: three guards, pass today and must keep passing"
   }
  ],
  "stale_watch": {
@@ -86,6 +108,19 @@
    "B8-hype-config": "config"
   },
   "note": "every case derives from one base template, so the proof line carried review=auto into all of them. These are the ones whose verdict would flip; the rest carried the same scaffolding without a verdict change. Diff this list against the STALE block to find any case the observer does not report."
+ },
+ "label_policy": {
+  "rule": "the label names the fault, because the label decides who fixes what",
+  "question": "is the content legal under the current rules?",
+  "legal_and_rejected": "linter at fault: rejects valid content",
+  "illegal_because_a_decision_changed": "fixture at fault: stale, with the decision id",
+  "never": "default to the more alarming label; a threshold case reported as 'rejects valid content' sends someone to debug a linter that is right",
+  "examples": {
+   "stale_not_rejected": [
+    "A2-summary-300",
+    "F6-summary-arabic-300"
+   ]
+  }
  },
  "cases": [
   {
@@ -940,8 +975,9 @@
     ],
     "why": "this case proves the vocabulary is configurable, so it must supply the vocabulary. Neither word is in 05 or in the shipped HYPE constant, and neither may enter the product default.",
     "applied_in": "target mode only",
-    "flag_status": "proposed",
-    "note": "the CLI is the product and the corpus is the contract: the flag name belongs to the build agent. config.argv is the only place it is written, so a different name is a one-string change here and nowhere else."
+    "flag_status": "confirmed",
+    "flag_source": "the product side: the build agent implemented --hype-words, comma-separated",
+    "note": "the CLI is the product and the corpus is the contract. The corpus records this name; it did not choose it. config.argv stays the only place it is written."
    },
    "history": [
     {
@@ -959,6 +995,15 @@
      "was": "no declared configuration, so the harness reported it as CORPUS-SETUP instead of counting it",
      "now": "the case declares which vocabulary it configures, and the runner applies it in --target mode",
      "effect": "tests the option, not the default"
+    },
+    {
+     "date": "2026-12-14",
+     "decision": "D-05",
+     "change": "flag_status: proposed -> confirmed",
+     "was": "--hype-words proposed by the corpus, pending the build agent's CLI",
+     "now": "--hype-words, confirmed by implementation",
+     "why": "the CLI is the product and the corpus is the contract; a name the corpus invents is a guess until the product ships it",
+     "effect": "no change to the case or its verdicts; only the status of the flag"
     }
    ]
   },
@@ -1192,6 +1237,10 @@
      "[error] السطر 1: قسم مفقود: «تحقق»"
     ]
    },
+   "must_mention": [
+    "رابط تتبّع",
+    "مفردة تهويل"
+   ],
    "history": [
     {
      "date": "2026-12-14",
@@ -1874,6 +1923,131 @@
      "change": "new case",
      "was": "the review rule was only tested by accident, through 53 cases that carried review=auto for other reasons",
      "now": "a case whose single defect is kind=screenshot with review=auto",
+     "effect": "new"
+    },
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": "recorded what the case caught before it was ever counted",
+     "was": "the build agent's linter passed H1, because its stale-stripping removed the review error this case asserts",
+     "now": "the stripping was removed and the case behaves as declared",
+     "why": "a mechanism built to quieten a class of cases swallowed a real one; the case found the hole before it was counted, which is the only reason it is worth having",
+     "effect": "no change to the case; the incident is recorded"
+    }
+   ]
+  },
+  {
+   "id": "T2-file-no-accept",
+   "file": "T2-file-no-accept.md",
+   "group": "T",
+   "attacks": "kind=file with no accept list",
+   "rule": "kind=file requires an accept list",
+   "source": "accept decision",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-06",
+     "change": "new case",
+     "was": "the accept rule had no corpus half",
+     "now": "a file proof with no accept list, which must be rejected",
+     "effect": "new"
+    }
+   ]
+  },
+  {
+   "id": "T3a-auto-classification",
+   "file": "T3a-auto-classification.md",
+   "group": "T",
+   "attacks": "kind=classification with review=auto",
+   "rule": "review:auto is legal for classification",
+   "source": "decision D-01",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "guard",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-06",
+     "change": "new guard case",
+     "was": "review:auto legality was asserted only in the negative (H1)",
+     "now": "a legal classification proof that must stay clean, so a future tightening cannot reject what the decision allows",
+     "effect": "new"
+    }
+   ]
+  },
+  {
+   "id": "T3b-auto-link",
+   "file": "T3b-auto-link.md",
+   "group": "T",
+   "attacks": "kind=link with review=auto",
+   "rule": "review:auto is legal for link",
+   "source": "decision D-01",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "guard",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-06",
+     "change": "new guard case",
+     "was": "review:auto legality was asserted only in the negative (H1)",
+     "now": "a legal link proof that must stay clean, so a future tightening cannot reject what the decision allows",
+     "effect": "new"
+    }
+   ]
+  },
+  {
+   "id": "T3c-auto-file-accept",
+   "file": "T3c-auto-file-accept.md",
+   "group": "T",
+   "attacks": "kind=file with review=auto and an accept list",
+   "rule": "review:auto is legal for file when accept is declared",
+   "source": "decision D-01",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "guard",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-06",
+     "change": "new guard case",
+     "was": "review:auto legality was asserted only in the negative (H1)",
+     "now": "a legal file with accept proof that must stay clean, so a future tightening cannot reject what the decision allows",
      "effect": "new"
     }
    ]

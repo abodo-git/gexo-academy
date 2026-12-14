@@ -89,15 +89,23 @@ def main(argv):
         got, errs, warns, msgs, err = run_one(a.linter, path, extra)
         want = c[key]
         ok = got == want
+        missing = []
+        if a.target and c.get("must_mention"):
+            blob = " ".join(msgs)
+            missing = [m for m in c["must_mention"] if m not in blob]
+            ok = ok and not missing
         if not ok:
             fails.append((c, want, got, msgs, err))
         if not ok or a.verbose:
             shown += 1
-            print("%-4s %-34s want=%-8s got=%-8s  %s%s" %
+            print("%-4s %-34s want=%-8s got=%-8s  %s%s%s" %
                   ("ok" if ok else "FAIL", c["id"], want, got, c["attacks"],
-                   "  [config applied]" if extra else ""))
+                   "  [config applied]" if extra else "",
+                   "  [missing findings]" if missing else ""))
             for m in msgs[:4]:
                 print("        " + m)
+            if missing:
+                print("        missing findings: " + ", ".join(missing))
             if err.strip():
                 print("        " + err.strip().splitlines()[-1])
 

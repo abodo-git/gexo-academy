@@ -9,19 +9,19 @@ import { readFileSync } from 'node:fs';
 import { formatReport, type LintOptions, lintFiles } from '../src/content/lmd/lint.ts';
 
 const argv = process.argv.slice(2);
-const options: LintOptions = {};
+let hype: readonly string[] | undefined;
 const files: string[] = [];
 
 for (let index = 0; index < argv.length; index += 1) {
   const arg = argv[index] ?? '';
   if (arg === '--hype-words') {
-    options.hype = (argv[index + 1] ?? '')
+    hype = (argv[index + 1] ?? '')
       .split(',')
       .map((word) => word.trim())
       .filter(Boolean);
     index += 1;
   } else if (arg.startsWith('--hype-words=')) {
-    options.hype = arg
+    hype = arg
       .slice('--hype-words='.length)
       .split(',')
       .map((word) => word.trim())
@@ -39,6 +39,7 @@ if (files.length === 0) {
   process.exit(2);
 }
 
+const options: LintOptions = hype ? { hype } : {};
 const reports = lintFiles(
   files.map((file) => ({ file, source: readFileSync(file, 'utf8') })),
   options,

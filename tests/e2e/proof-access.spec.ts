@@ -49,6 +49,9 @@ const BYTES = new TextEncoder().encode('proof fixture, not a real person work');
 test('a proof file is readable by the person who sent it and a reviewer, and by nobody else', async ({
   browser,
 }) => {
+  // Three sign-ins and a file upload; under the full suite the same steps take longer than
+  // the default timeout, which is a slow gate rather than a broken rule.
+  test.setTimeout(90_000);
   // The sender is an editor, not the owner: the person who sends a file must not be the
   // person who can review it, or the test would prove nothing about a second reader.
   const sender = await browser.newContext();

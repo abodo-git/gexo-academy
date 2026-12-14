@@ -43,6 +43,13 @@
       "when": 1797251002790,
       "tag": "0005_foamy_marten_broadcloak",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797253235335,
+      "tag": "0006_tidy_captain_flint",
+      "breakpoints": true
     }
   ]
 }

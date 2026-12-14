@@ -138,6 +138,7 @@ export async function importLesson(
         chapterId,
         slug: frontmatter.id,
         title: frontmatter.title,
+        kind: lesson.kind,
         summary: frontmatter.summary,
         position: frontmatter.order,
         estMinutes: frontmatter.minutes,

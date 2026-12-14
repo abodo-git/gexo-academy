@@ -11,6 +11,7 @@ import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { lessons, progress } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { lessonsOnly } from '@/modules/catalog/lesson-kind';
 import { getProof, syncCompletion } from './proofs';
 
 export interface LessonProgress {
@@ -147,7 +148,12 @@ export async function listResumeLessons(actor: Actor | null, limit = 3): Promise
     .from(progress)
     .innerJoin(lessons, eq(lessons.id, progress.lessonId))
     .where(
-      and(eq(progress.userId, actor.id), eq(progress.state, 'in_progress'), isNotNull(lessons.publishedAt)),
+      and(
+        eq(progress.userId, actor.id),
+        eq(progress.state, 'in_progress'),
+        isNotNull(lessons.publishedAt),
+        lessonsOnly(),
+      ),
     )
     .orderBy(desc(progress.updatedAt))
     .limit(limit);

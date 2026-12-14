@@ -10,6 +10,7 @@ import { chapters, lessonSkills, lessons, lessonVersions, tracks } from '@/db/sc
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
 import { progressByLesson } from '@/modules/lessons/progress';
+import { lessonsOnly } from './lesson-kind';
 
 export interface TrackSummary {
   readonly slug: string;
@@ -35,6 +36,7 @@ export async function listPublishedTracks(actor: Actor | null): Promise<readonly
         eq(lessons.chapterId, chapters.id),
         isNotNull(lessons.publishedAt),
         eq(lessons.status, 'published'),
+        lessonsOnly(),
       ),
     )
     .where(eq(tracks.status, 'published'))
@@ -159,7 +161,7 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
     })
     .from(tracks)
     .innerJoin(chapters, eq(chapters.trackId, tracks.id))
-    .leftJoin(lessons, eq(lessons.chapterId, chapters.id))
+    .leftJoin(lessons, and(eq(lessons.chapterId, chapters.id), lessonsOnly()))
     .orderBy(tracks.position, chapters.position, lessons.position);
 
   const states = await progressByLesson(actor);
@@ -265,6 +267,7 @@ export async function lessonsSharingSkills(
     .innerJoin(lessons, eq(lessons.id, lessonSkills.lessonId))
     .where(
       and(
+        lessonsOnly(),
         inArray(
           lessonSkills.skillId,
           mine.map((row) => row.skillId),

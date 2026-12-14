@@ -467,3 +467,24 @@ against `next start` - and `next start` serves whatever is in `.next`. The gate 
 first; a single spec run does not. A page added since the last build answers with the
 framework's 404, which reads exactly like a policy refusal and sends the reader hunting in
 the wrong file. `npm run build` before running one spec by hand.
+
+### A challenge is a row in `lessons`, and every reader of that table declares its stance
+The challenge could have been its own table with its own attempts and its own review
+screen. That contradicts the reason the queue and the completion rule were built once: a
+second evaluation path is a path that drifts from the first. So a challenge is a row in
+`lessons` with `kind = 'challenge'`, its content in `lessonVersions`, its proof in
+`proofs`, its decision in the same review screen, its missing criteria in the same column.
+
+The price is that every reader of the table has to say which kind it wants, or a challenge
+turns up as a fifth lesson in the catalogue and in «أكملت ١ من ٤». So the choice is a
+function call - `lessonsOnly()` or `withChallenges()` in
+`src/modules/catalog/lesson-kind.ts` - and `tests/unit/lesson-kind.test.ts` lists every
+file that reads the table, fails when a new reader appears without declaring its stance,
+and fails when a declared reader calls neither function. The importer and the proof code
+are exempt by name with a reason: one writes the row, the other reads a row it was handed.
+
+A criterion can name the lesson that fixes it: `- [ ] فيها موعد بتاريخ → start-02-goal-sentence`.
+Parsing produces two things from that one line - the words the learner reads, and the link
+- because a learner reading a slug inside a list of criteria is a bug, not a link. A
+criterion with no lesson keeps a null and says so on the page, the same way the skill
+pointer does.

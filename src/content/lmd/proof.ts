@@ -28,9 +28,18 @@ export function buildProof(directive: Directive): BuiltProof {
     }
   }
 
-  const checklist = bodyLines
+  // A criterion may name the lesson that fixes it: `- [ ] فيها موعد بتاريخ → slug`.
+  // Two things come out of one line - the words the learner reads, and the link - because
+  // a learner reading `start-02-goal-sentence` inside a list of criteria is a bug, not a
+  // link.
+  const raw = bodyLines
     .filter((line) => /^[-*]\s+\[ \]/.test(line))
     .map((line) => line.replace(/^[-*]\s+\[ \]\s*/, ''));
+  const checklist = raw.map((item) => item.split('→')[0]?.trim() ?? item);
+  const revisit = raw.map((item, index) => {
+    const slug = item.split('→')[1]?.trim();
+    return { criterion: checklist[index] ?? '', lessonSlug: slug && slug.length > 0 ? slug : null };
+  });
   const prompt = bodyLines.filter((line) => line && !/^[-*]\s+\[[ xX]\]/.test(line)).join(' ');
 
   const candidate = {
@@ -45,6 +54,7 @@ export function buildProof(directive: Directive): BuiltProof {
         }
       : {}),
     checklist,
+    revisit,
     review: directive.attrs.review,
   };
 

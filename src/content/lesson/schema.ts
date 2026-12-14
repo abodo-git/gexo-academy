@@ -33,6 +33,8 @@ export const LmdFrontmatter = z.object({
    * editor who replaces the body would have to remember to delete the note too.
    */
   sample: z.boolean().optional(),
+  /** `challenge` makes this file the chapter's task instead of one of its lessons. */
+  kind: z.enum(['lesson', 'challenge']).optional(),
 });
 
 export type LmdFrontmatter = z.infer<typeof LmdFrontmatter>;
@@ -67,6 +69,18 @@ export const Proof = z
       })
       .optional(),
     checklist: z.array(z.string().min(1).max(140)).min(1).max(6),
+    /** Where each criterion can be fixed: the lesson's slug, or null when no lesson does.
+     *  Same order as `checklist`; a criterion without a lesson says so rather than
+     *  linking nowhere. */
+    revisit: z
+      .array(
+        z.object({
+          criterion: z.string().min(1).max(140),
+          lessonSlug: z.string().min(1).max(120).nullable(),
+        }),
+      )
+      .max(6)
+      .optional(),
     /**
      * Who decides the proof passes. `auto` is legal only where the platform checks
      * something real: a classification against its answer key, or that a link opens
@@ -111,6 +125,9 @@ export const Lesson = z.object({
   do: z.object({
     steps: z.array(Step).min(1).max(4),
   }),
+  /** A lesson teaches; a challenge is the chapter's task. Same storage, same proof, same
+   *  review queue - one path, not two. */
+  kind: z.enum(['lesson', 'challenge']).default('lesson'),
   prove: Proof,
   check: z.object({
     criteria: z.tuple([Criterion, Criterion, Criterion]),

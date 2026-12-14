@@ -172,6 +172,8 @@ export const skills = pgTable(
   (table) => [uniqueIndex('skills_slug_key').on(table.slug)],
 );
 
+export const lessonKind = pgEnum('lesson_kind', ['lesson', 'challenge']);
+
 export const lessons = pgTable(
   'lessons',
   {
@@ -184,6 +186,8 @@ export const lessons = pgTable(
     summary: text('summary').notNull().default(''),
     position: integer('position').notNull().default(0),
     estMinutes: integer('est_minutes').notNull().default(0),
+    /** A lesson teaches; a challenge is the chapter's task. One table, one proof path. */
+    kind: lessonKind('kind').notNull().default('lesson'),
     status: contentStatus('status').notNull().default('draft'),
     access: lessonAccess('access').notNull().default('free'),
     /** A placeholder lesson: written to exercise the player, not real content. */

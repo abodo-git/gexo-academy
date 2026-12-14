@@ -130,7 +130,9 @@
     "quizCheck": "تحقّق",
     "quizRight": "صحيح.",
     "quizWrong": "ليس صحيحًا.",
-    "quizChooseFirst": "اختر إجابة أولًا."
+    "quizChooseFirst": "اختر إجابة أولًا.",
+    "bankTitle": "أسئلة الدرس",
+    "bankShortPlaceholder": "اكتب إجابتك"
   },
   "catalog": {
     "title": "الدروس",

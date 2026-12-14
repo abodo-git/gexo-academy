@@ -47,5 +47,16 @@ test('the bank sends no answer, and the server marks what comes back', async ({ 
   expect(verdict.correct).toBe(true);
   expect(verdict.expected).toBe('الخيار الصحيح');
 
+  // The page a person actually uses: the question is on it, and the verdict comes from the server.
+  const page = await context.newPage();
+  await page.goto(`/ar/lessons/${FIXTURE}`);
+  const shown = page.getByTestId('question').first();
+  await expect(shown).toBeVisible();
+  const html = await page.content();
+  expect(html).not.toContain('"answer"');
+  await shown.getByRole('radio').first().check();
+  await shown.getByRole('button', { name: 'تحقّق' }).click();
+  await expect(shown.getByTestId('question-verdict')).toContainText('ليس صحيحًا');
+
   await context.close();
 });

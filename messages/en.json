@@ -130,7 +130,9 @@
     "quizCheck": "Check",
     "quizRight": "Correct.",
     "quizWrong": "Not correct.",
-    "quizChooseFirst": "Choose an answer first."
+    "quizChooseFirst": "Choose an answer first.",
+    "bankTitle": "Lesson questions",
+    "bankShortPlaceholder": "Type your answer"
   },
   "catalog": {
     "title": "Lessons",

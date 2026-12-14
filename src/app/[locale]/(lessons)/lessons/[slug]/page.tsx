@@ -3,9 +3,11 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
 import { ChallengeView } from '@/components/lesson/challenge-view';
+import { QuestionBank } from '@/components/lesson/question-bank';
 import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
+import { listQuestions } from '@/modules/assessment/bank';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
@@ -63,6 +65,7 @@ export default async function LessonPage({
     quizChooseFirst: t('quizChooseFirst'),
   };
 
+  const bank = await listQuestions(actor, lesson.slug);
   const { content } = lesson;
   const needsFileInput = ['file', 'screenshot', 'recording'].includes(content.prove.kind);
   const acceptTypes = content.prove.accept?.types ?? [];
@@ -155,6 +158,18 @@ export default async function LessonPage({
         <BlockList blocks={content.read.blocks} labels={labels} slug={lesson.slug} />
         <BlockList blocks={[content.read.nowAction]} labels={labels} slug={lesson.slug} />
       </section>
+
+      <QuestionBank
+        questions={bank}
+        labels={{
+          title: t('bankTitle'),
+          check: t('quizCheck'),
+          right: t('quizRight'),
+          wrong: t('quizWrong'),
+          chooseFirst: t('quizChooseFirst'),
+          shortPlaceholder: t('bankShortPlaceholder'),
+        }}
+      />
 
       <section aria-labelledby="do">
         <h2 id="do" className="mb-3 text-[length:var(--fs-h2)]">

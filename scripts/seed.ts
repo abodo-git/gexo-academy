@@ -1,0 +1,52 @@
+/**
+ * Seed. Two clearly marked sample accounts so a developer can see a learner and
+ * an owner without inventing a real person. Idempotent. It refuses to run
+ * against production unless ALLOW_SEED=1.
+ */
+import './load-env.ts';
+import { eq } from 'drizzle-orm';
+import { profiles, user, userRoles } from '../src/db/schema.ts';
+import { db } from '../src/lib/db.ts';
+
+const SAMPLE = [
+  { id: 'sample-learner', name: 'Sample Learner', email: 'learner@sample.invalid', role: 'learner' as const },
+  { id: 'sample-owner', name: 'Sample Owner', email: 'owner@sample.invalid', role: 'owner' as const },
+];
+
+async function main(): Promise<void> {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED !== '1') {
+    throw new Error('refusing to seed production without ALLOW_SEED=1');
+  }
+
+  const now = new Date();
+
+  for (const person of SAMPLE) {
+    const existing = await db.select({ id: user.id }).from(user).where(eq(user.id, person.id)).limit(1);
+    if (existing.length === 0) {
+      await db.insert(user).values({
+        id: person.id,
+        name: person.name,
+        email: person.email,
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    await db
+      .insert(profiles)
+      .values({ userId: person.id, displayName: person.name, locale: 'ar', timezone: 'Africa/Cairo' })
+      .onConflictDoNothing();
+    await db
+      .insert(userRoles)
+      .values({ userId: person.id, role: person.role, grantedBy: null })
+      .onConflictDoNothing();
+  }
+
+  const people = await db.select({ id: user.id, email: user.email }).from(user);
+  console.log(
+    `seed ok: ${people.length} users: ${people.map((row: { email: string }) => row.email).join(', ')}`,
+  );
+  process.exit(0);
+}
+
+await main();

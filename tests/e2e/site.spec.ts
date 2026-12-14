@@ -18,6 +18,7 @@ test('home is Arabic, right to left, and finished', async ({ page }, testInfo) =
   await page.screenshot({
     path: `test-results/shots/home-${testInfo.project.name}.png`,
     fullPage: true,
+    animations: 'disabled',
   });
 });
 

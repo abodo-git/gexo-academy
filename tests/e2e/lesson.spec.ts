@@ -156,6 +156,15 @@ test('a step marked done survives a reload, because it is on the server', async 
   await page.goto('/ar/lessons/start-01-six-tasks');
 
   const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
+  // Start from "not done": the gate reuses one database, and a step ticked by an earlier spec
+  // would otherwise be the state this test then fails on - it waits for a control that only
+  // exists on a step that is not yet done.
+  for (let i = 0; i < 3; i += 1) {
+    const undo = step.getByRole('button', { name: 'تراجع عن هذه الخطوة' });
+    if ((await undo.count()) === 0) break;
+    await undo.click();
+    await page.reload();
+  }
   const mark = step.getByRole('button', { name: 'أنجزت هذه الخطوة' });
   await expect(mark).toBeVisible();
   await mark.click();
@@ -169,6 +178,7 @@ test('a step marked done survives a reload, because it is on the server', async 
   await page.screenshot({
     path: `test-results/shots/step-done-${testInfo.project.name}.png`,
     fullPage: true,
+    animations: 'disabled',
   });
 
   // The whole point: not localStorage, not a cookie. A reload is a new request.

@@ -11,7 +11,8 @@ test('a draft lesson is not readable by an anonymous visitor', async ({ page }) 
   await expect(page.getByText('نفّذ المهام الست')).toHaveCount(0);
   await expect(page.getByText('This page could not be found')).toBeVisible();
 
-  // Known gap, recorded in docs/decisions.md: the refusal answers 200, not 404.
-  // Asserted so that fixing it is a deliberate change to this line.
-  expect((await page.request.get('/ar/lessons/start-01-six-tasks')).status()).toBe(200);
+  // A real 404, not a soft one: the route lives in a group with no loading boundary,
+  // because a boundary lets the shell flush before the page can refuse.
+  expect((await page.request.get('/ar/lessons/start-01-six-tasks')).status()).toBe(404);
+  expect((await page.request.get('/ar/lessons/no-such-lesson')).status()).toBe(404);
 });

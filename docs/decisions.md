@@ -176,18 +176,21 @@ Three imperative verbs were added to the linter's default list - نفّذ، ضع
 because the user's own lesson text uses them. That is the same rule as the hype list:
 a word enters a default because the content uses it, never because a test does.
 
-### A refused lesson answers 200, not 404 (open)
-`notFound()` inside `[locale]/lessons/[slug]` renders the not-found UI but the response
-status stays 200, so a draft or an unknown slug is a soft 404. The content is right -
-nothing from the lesson reaches the page, and the e2e test asserts that - and the
-status is wrong, which matters for crawlers and for anyone reading logs.
+### A refused lesson answers 404
+A draft or an unknown slug must not be readable, and the status has to say so: a soft
+404 hides the refusal from crawlers and from anyone reading logs.
 
-Tried and did not fix it: `notFound()` in `generateMetadata` as well as the page, and
-`export const dynamic = 'force-dynamic'` on the locale layout (both reverted). The next
-thing to check is the intl middleware's rewrite, since a rewritten request is the
-obvious place a status gets replaced, and the fallback is a route handler that answers
-404 before any page renders. Until then the test asserts the 200 rather than pretending
-otherwise: fixing it should require changing that line.
+The cause was a `loading.tsx` above the page. A loading boundary puts the segment in a
+Suspense boundary, the response starts streaming before the page resolves, and a
+`notFound()` after that point cannot change the status: Next answers 200 with the
+not-found UI. `notFound()` in `generateMetadata` and `force-dynamic` on the locale
+layout were tried first and neither helped; both were reverted.
+
+The fix is structural: the lesson page lives in `[locale]/(lessons)/`, a route group
+with no `loading.tsx`, while `(public)` keeps its skeleton for pages that have no 404
+semantics. The rule for the next person is in that group's README: a route that needs a
+real 404 does not get a loading boundary above it. The e2e test asserts 404 for both a
+draft and a missing slug.
 
 ### A gate run must be idempotent
 Running the gate twice must leave the same tree. `next build` rewrites

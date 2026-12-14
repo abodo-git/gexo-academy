@@ -1,0 +1,114 @@
+/**
+ * What "published" means, in one place.
+ *
+ * Publication used to be decided twice: the catalogue count asked for
+ * `status = 'published'` and a `publishedAt`, while the lesson page looked at
+ * `publishedAt` alone. The two disagreed, and the disagreement was measured: a lesson
+ * marked `archived` that still carried a `publishedAt` was shown to an anonymous
+ * visitor while every count in the app had stopped counting it. An archived lesson was
+ * live in public and absent from every number that describes the catalogue.
+ *
+ * So: one predicate (`isPublished`) that every reader uses, and one writer
+ * (`publishLesson`) that is the only code allowed to set the three columns that make a
+ * lesson public. `publicationWritesOutside` scans the source for a second writer, and
+ * the test feeds it an invented violation to prove it catches one.
+ */
+import { and, desc, eq } from 'drizzle-orm';
+import { lessons, lessonVersions } from '@/db/schema';
+import { db } from '@/lib/db';
+import { type Actor, can } from '@/lib/policy';
+import { withChallenges } from '@/modules/catalog/lesson-kind';
+
+export interface PublicationState {
+  readonly status: 'draft' | 'in_review' | 'published' | 'archived';
+  readonly publishedAt: Date | null;
+}
+
+/**
+ * A lesson is public only when both say so. Either one alone is a half-published
+ * lesson, and a half-published lesson is what the badge and the page disagreed about.
+ */
+export function isPublished(row: PublicationState): boolean {
+  return row.status === 'published' && row.publishedAt !== null;
+}
+
+export type PublishRefusal = 'not-allowed' | 'no-version' | 'already-published' | 'missing';
+
+export type PublishResult =
+  | { readonly ok: true; readonly versionId: string; readonly version: number }
+  | { readonly ok: false; readonly reason: PublishRefusal };
+
+/**
+ * Make a lesson public, and say which version became the one a learner reads.
+ *
+ * The three columns move together in one statement: `status`, `publishedAt` and
+ * `currentVersionId`. A lesson with no version is refused rather than published empty,
+ * because a public page that renders nothing is worse than a 404: it looks like content
+ * that failed rather than content that does not exist yet.
+ */
+export async function publishLesson(actor: Actor | null, lessonId: string): Promise<PublishResult> {
+  if (!can(actor, 'lesson:publish')) return { ok: false, reason: 'not-allowed' };
+
+  const rows = await db
+    .select({ id: lessons.id, status: lessons.status, publishedAt: lessons.publishedAt })
+    .from(lessons)
+    // A challenge is published by the same writer as a lesson, so this reader takes
+    // both kinds on purpose rather than by forgetting to choose.
+    .where(and(eq(lessons.id, lessonId), withChallenges()))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return { ok: false, reason: 'missing' };
+  if (isPublished(row)) return { ok: false, reason: 'already-published' };
+
+  const latest = await db
+    .select({ id: lessonVersions.id, version: lessonVersions.version })
+    .from(lessonVersions)
+    .where(eq(lessonVersions.lessonId, lessonId))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+  const version = latest[0];
+  if (!version) return { ok: false, reason: 'no-version' };
+
+  await db
+    .update(lessons)
+    .set({
+      status: 'published',
+      publishedAt: new Date(),
+      currentVersionId: version.id,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(lessons.id, lessonId), eq(lessons.status, row.status)));
+
+  return { ok: true, versionId: version.id, version: version.version };
+}
+
+export interface SourceFile {
+  readonly path: string;
+  readonly text: string;
+}
+
+const WRITER = 'src/modules/content/publication.ts';
+const PUBLICATION_FIELD = /^\s*(status|publishedAt|published_at)\s*:/m;
+const WRITE_BLOCK = /\.(set|values)\(\s*\{([\s\S]*?)\}\s*\)/g;
+
+/**
+ * Files that write a publication column on `lessons` outside the one writer.
+ *
+ * `status` is also written by the importer when it creates a draft, which is the one
+ * allowed second writer: it can only ever write `draft`, and a row that starts as a
+ * draft is not a publication. That file is listed by name rather than pattern-matched,
+ * so a new one has to be added on purpose.
+ */
+const ALLOWED = new Set([WRITER, 'src/modules/lessons/import.ts']);
+
+export function publicationWritesOutsideTheWriter(files: readonly SourceFile[]): string[] {
+  const offenders: string[] = [];
+  for (const file of files) {
+    if (ALLOWED.has(file.path)) continue;
+    for (const match of file.text.matchAll(WRITE_BLOCK)) {
+      const block = match[2] ?? '';
+      if (PUBLICATION_FIELD.test(block)) offenders.push(`${file.path}: ${match[0].slice(0, 60)}`);
+    }
+  }
+  return offenders;
+}

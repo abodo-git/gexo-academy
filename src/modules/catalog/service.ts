@@ -9,6 +9,7 @@ import type { Lesson } from '@/content/lesson/schema';
 import { chapters, lessonSkills, lessons, lessonVersions, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { isPublished } from '@/modules/content/publication';
 import { progressByLesson } from '@/modules/lessons/progress';
 import { lessonsOnly } from './lesson-kind';
 
@@ -71,6 +72,7 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
       summary: lessons.summary,
       sample: lessons.sample,
       access: lessons.access,
+      status: lessons.status,
       publishedAt: lessons.publishedAt,
       trackTitle: tracks.title,
       chapterTitle: chapters.title,
@@ -84,7 +86,10 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
   const row = rows[0];
   if (!row) return null;
 
-  const published = row.publishedAt !== null;
+  // A page is public only when the status and the date both say so. Reading the date
+  // alone showed an archived lesson to anonymous visitors while every count had
+  // stopped counting it; that disagreement is what this predicate exists to end.
+  const published = isPublished(row);
   if (!can(actor, 'lesson:read', { kind: 'lesson', access: row.access, published })) return null;
 
   const version = await db
@@ -157,6 +162,7 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
       lessonPosition: lessons.position,
       lessonAccess: lessons.access,
       lessonSample: lessons.sample,
+      lessonStatus: lessons.status,
       lessonPublishedAt: lessons.publishedAt,
     })
     .from(tracks)
@@ -192,7 +198,11 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
     }
     if (!row.lessonId || !row.lessonSlug || !row.lessonTitle) continue;
 
-    const published = row.lessonPublishedAt !== null;
+    // The chapter may have no lesson in this row at all (left join): a null status is
+    // "no lesson here", not a publication state.
+    const published =
+      row.lessonStatus !== null &&
+      isPublished({ status: row.lessonStatus, publishedAt: row.lessonPublishedAt });
     const access = row.lessonAccess === 'paid' ? 'paid' : 'free';
     if (!can(actor, 'lesson:read', { kind: 'lesson', access, published })) continue;
     chapter.lessons.push({
@@ -251,6 +261,7 @@ export async function nextLessonAfter(actor: Actor | null, slug: string): Promis
     .select({
       slug: lessons.slug,
       title: lessons.title,
+      status: lessons.status,
       publishedAt: lessons.publishedAt,
       access: lessons.access,
     })
@@ -262,7 +273,7 @@ export async function nextLessonAfter(actor: Actor | null, slug: string): Promis
   const readable = can(actor, 'lesson:read', {
     kind: 'lesson',
     access: challenge.access === 'paid' ? 'paid' : 'free',
-    published: challenge.publishedAt !== null,
+    published: isPublished(challenge),
   });
   return readable ? { slug: challenge.slug, title: challenge.title } : null;
 }
@@ -290,6 +301,7 @@ export async function lessonsSharingSkills(
     .select({
       slug: lessons.slug,
       title: lessons.title,
+      status: lessons.status,
       publishedAt: lessons.publishedAt,
       access: lessons.access,
     })
@@ -313,7 +325,7 @@ export async function lessonsSharingSkills(
       can(actor, 'lesson:read', {
         kind: 'lesson',
         access: row.access === 'paid' ? 'paid' : 'free',
-        published: row.publishedAt !== null,
+        published: isPublished(row),
       }),
     )
     .slice(0, limit)

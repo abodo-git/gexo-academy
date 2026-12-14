@@ -151,6 +151,9 @@ export async function listResumeLessons(actor: Actor | null, limit = 3): Promise
       and(
         eq(progress.userId, actor.id),
         eq(progress.state, 'in_progress'),
+        // Same predicate as the catalogue: a lesson that is archived is not a lesson
+        // this person is part way through, however the date column still reads.
+        eq(lessons.status, 'published'),
         isNotNull(lessons.publishedAt),
         lessonsOnly(),
       ),

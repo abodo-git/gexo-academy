@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.next", "!**/drizzle/meta", "!**/test-results", "!**/docs", "!**/tests/fixtures"]
+    "includes": [
+      "**",
+      "!**/.next",
+      "!**/drizzle/meta",
+      "!**/test-results",
+      "!**/docs",
+      "!**/tests/fixtures",
+      "!**/next-env.d.ts"
+    ]
   },
   "formatter": {
     "enabled": true,

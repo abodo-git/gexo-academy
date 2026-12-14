@@ -42,6 +42,41 @@ The database is a real Postgres wire-protocol server even locally, and the app
 connects with `postgres` the same way it will in production. Why a shim and what
 it cannot prove: `docs/decisions.md`.
 
+## Starting it on your machine
+
+Double-click **`start.bat`** on Windows, or run **`./start.sh`** on macOS and Linux.
+That is the whole door. It needs one thing installed: **Node.js 22 or newer** from
+<https://nodejs.org>. The database ships with the project, so there is nothing else
+to install.
+
+What it does, in order, one printed line per step:
+
+1. Checks Node and stops with a plain sentence if it is missing or too old.
+2. Creates `.env.local` on the first run, with a generated auth secret.
+3. Runs `npm ci` only when `node_modules` is missing or the lockfile is newer, and
+   says which it is doing.
+4. Starts the database, in its own window on Windows so its log stays visible, and
+   waits for it to accept connections before going on. If the database is already
+   running, it says so and moves on.
+5. Applies migrations, then seeds the two sample rows. Both are idempotent.
+6. Starts the app and opens <http://127.0.0.1:3000/ar>.
+
+Everything it prints is ASCII on purpose: a Windows console garbles Arabic whatever
+the code page, and a script that prints nonsense looks broken even when it worked.
+Arabic lives in the app, not in the terminal.
+
+It is safe to run twice, and safe to run when the database is already up.
+
+If a step fails, the script says which one and what to do, never a bare stack trace:
+`[3/7] Installing dependencies failed` means read the npm lines above it, usually a
+network problem; `[4/7] The database did not start` means look at the database
+window (or `.dev/db.log`); `[5/7] Migrations or seed failed` usually means the
+database was not ready yet, and running the file again continues from there.
+
+`start.sh` was run here and its steps exercised. The `.bat` has not been run on
+Windows, because this machine is Linux. If it stops, the last `[n/7]` line it
+printed is the step to report.
+
 ## Gates
 
 `npm run gate` runs them in order. Each one runs, none is described:

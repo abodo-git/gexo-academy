@@ -230,7 +230,10 @@ export default async function LessonPage({
             </p>
           ) : null}
           {missing.length > 0 ? (
-            <div className="mt-4 rounded-[var(--radius-sm)] border border-[var(--warn-ink)] p-3">
+            <div
+              data-testid="missing-criteria"
+              className="mt-4 rounded-[var(--radius-sm)] border border-[var(--warn-ink)] p-3"
+            >
               <p className="m-0 font-semibold text-[var(--warn-ink)]">{t('missingTitle')}</p>
               <ul className="mt-2 mb-0 flex list-disc flex-col gap-1 ps-6 text-[var(--ink)]">
                 {missing.map((criterion) => (

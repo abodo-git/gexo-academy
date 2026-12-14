@@ -95,6 +95,7 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('مراجعة الإثباتات');
   // The queue can hold several proofs for the same lesson: one per person.
   await page.getByRole('link', { name: 'اكتب هدفك بجملة فيها رقم وموعد' }).first().click();
+  await expect(page).toHaveURL(/\/ar\/review\/[0-9a-f-]{36}$/);
   await expect(page.getByText('أرسل عشرة طلبات عمل قبل آخر الشهر.')).toBeVisible();
 
   const axe = await new AxeBuilder({ page }).analyze();

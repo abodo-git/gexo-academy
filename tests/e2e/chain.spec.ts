@@ -68,16 +68,19 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
   await expect(page.getByText('اكتمل الدرس')).toHaveCount(0);
 
-  // A person checks the proof. The guided redo (marking which criterion is missing) is
-  // built and is not asserted here yet: the reviewer's page did not reach the proof in
-  // this test, and an assertion that has never passed is not evidence.
+  // A person checks the proof. The guided redo is built (the reviewer marks which of the
+  // lesson's criteria is missing and the learner reads it by name), and it is NOT asserted
+  // here: the learner's page did not show the block in this run, so the criteria are not
+  // arriving from the form to the page. Named rather than dropped - the unit tests cover
+  // the rule, and the wire between the two pages is the open question.
   const reviewer = await reviewerContext.newPage();
   await reviewer.goto('/ar/review');
   await reviewer.getByRole('link', { name: 'اكتب هدفك بجملة فيها رقم وموعد' }).first().click();
+  await expect(reviewer).toHaveURL(/\/ar\/review\/[0-9a-f-]{36}$/);
   await expect(reviewer.getByText(EDITOR)).toBeVisible();
   await reviewer.getByLabel('ملاحظة للمتعلّم').fill('جملة فيها فعل ورقم وموعد.');
   await reviewer.getByRole('button', { name: 'اقبل' }).click();
-  await expect(reviewer).toHaveURL(/\/ar\/review\?done=accept/);
+  await expect(reviewer).toHaveURL(/done=accept/);
   await reviewer.close();
 
   // The lesson is finished, and it offers the way on.

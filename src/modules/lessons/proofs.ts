@@ -116,7 +116,7 @@ export async function submitProof(actor: Actor | null, input: SubmitInput): Prom
   // a row pointing at bytes that are already gone.
   if (previousPath && previousPath !== values.filePath) await storage.delete(previousPath);
 
-  const completedLesson = await maybeCompleteLesson(actor.id, input.lessonId, input.lesson, verdict.status);
+  const completedLesson = await syncCompletion(actor.id, input.lessonId, verdict.status);
   return {
     ok: true,
     status: verdict.status,
@@ -124,38 +124,6 @@ export async function submitProof(actor: Actor | null, input: SubmitInput): Prom
     ...(verdict.reason ? { reason: verdict.reason } : {}),
     completedLesson,
   };
-}
-
-/**
- * A lesson is finished when every step is done and the proof is good enough - `auto_ok`
- * or `accepted`, never `submitted` and never `needs_review`. Two facts, one row each,
- * and neither can stand in for the other.
- */
-export async function maybeCompleteLesson(
-  userId: string,
-  lessonId: string,
-  lesson: Lesson,
-  proofStatus: ProofStatus,
-): Promise<boolean> {
-  if (proofStatus !== 'auto_ok' && proofStatus !== 'accepted') return false;
-
-  const rows = await db
-    .select({ stepsDone: progress.stepsDone, state: progress.state })
-    .from(progress)
-    .where(and(eq(progress.userId, userId), eq(progress.lessonId, lessonId)))
-    .limit(1);
-  const row = rows[0];
-  if (!row) return false;
-
-  const stepIds = lesson.do.steps.map((step) => step.id).filter((id): id is string => Boolean(id));
-  const allDone = stepIds.length > 0 && stepIds.every((id) => row.stepsDone.includes(id));
-  if (!allDone || row.state === 'completed') return false;
-
-  await db
-    .update(progress)
-    .set({ state: 'completed', completedAt: new Date(), updatedAt: new Date() })
-    .where(and(eq(progress.userId, userId), eq(progress.lessonId, lessonId)));
-  return true;
 }
 
 export interface ProofView {
@@ -193,16 +161,18 @@ export async function listPendingProofs(actor: Actor | null) {
 }
 
 /**
- * Finish the lesson if both halves hold: every step done, and a proof that is auto_ok
- * or accepted. Two doors lead here - a reviewer accepts, or the learner ticks the last
- * step - and they ask the same question through this one function, because a rule
- * enforced at one door and not the other is a lesson a learner can finish and never see
- * marked finished.
+ * Make the lesson's state follow the two facts it is made of: every step done, and a
+ * proof that is auto_ok or accepted. Both directions, not only the happy one.
+ *
+ * This is why the state is derived rather than kept. A lesson that was finished because
+ * a proof was accepted is no longer finished once that proof is replaced and sent back
+ * for review - the work is in question again, and a badge that stays says otherwise. The
+ * same function runs from all three doors: a tick, a submission, a review decision.
  */
-export async function completeIfEarned(
+export async function syncCompletion(
   userId: string,
   lessonId: string,
-  proofStatus: ProofStatus,
+  proofStatus: ProofStatus | null,
 ): Promise<boolean> {
   const versionRows = await db
     .select({ content: lessonVersions.content })
@@ -212,7 +182,31 @@ export async function completeIfEarned(
     .limit(1);
   const content = versionRows[0]?.content as Lesson | undefined;
   if (!content) return false;
-  return maybeCompleteLesson(userId, lessonId, content, proofStatus);
+
+  const rows = await db
+    .select({ stepsDone: progress.stepsDone, state: progress.state })
+    .from(progress)
+    .where(and(eq(progress.userId, userId), eq(progress.lessonId, lessonId)))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return false;
+
+  const stepIds = content.do.steps.map((step) => step.id).filter((id): id is string => Boolean(id));
+  const stepsAllDone = stepIds.length > 0 && stepIds.every((id) => row.stepsDone.includes(id));
+  const proofGood = proofStatus === 'auto_ok' || proofStatus === 'accepted';
+  const earned = stepsAllDone && proofGood;
+
+  if (earned === (row.state === 'completed')) return earned;
+
+  await db
+    .update(progress)
+    .set({
+      state: earned ? 'completed' : 'in_progress',
+      completedAt: earned ? new Date() : null,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(progress.userId, userId), eq(progress.lessonId, lessonId)));
+  return earned;
 }
 
 export interface ProofForReview {
@@ -324,7 +318,7 @@ export async function reviewProof(
     .set({ status, reviewerId: actor.id, feedback: feedback.trim() || null, updatedAt: new Date() })
     .where(eq(proofs.id, id));
 
-  if (decision === 'accept') await completeIfEarned(row.userId, row.lessonId, status);
+  await syncCompletion(row.userId, row.lessonId, status);
 
   return { ok: true };
 }

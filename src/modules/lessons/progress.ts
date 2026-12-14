@@ -11,7 +11,7 @@ import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { lessons, progress } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
-import { completeIfEarned, getProof } from './proofs';
+import { getProof, syncCompletion } from './proofs';
 
 export interface LessonProgress {
   readonly stepsDone: readonly string[];
@@ -99,13 +99,10 @@ export async function setStepDone(
       },
     });
 
-  // The whole step list is the test, not a count: a lesson with a step added since the
-  // last visit is not finished by the old ticks.
-  const allDone = allStepIds.length > 0 && allStepIds.every((id) => stepsDone.includes(id));
-  if (allDone) {
-    const proof = await getProof(actor, lessonId);
-    if (proof) await completeIfEarned(actor.id, lessonId, proof.status);
-  }
+  // Completion follows the facts in both directions: ticking the last step can finish a
+  // lesson whose proof is accepted, and unticking one takes the finish away.
+  const proof = await getProof(actor, lessonId);
+  await syncCompletion(actor.id, lessonId, proof?.status ?? null);
 
   return { ok: true, progress: await getProgress(actor, lessonId) };
 }

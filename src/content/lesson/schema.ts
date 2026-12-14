@@ -17,8 +17,11 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'lowercase words sep
 export const LmdFrontmatter = z.object({
   id: slug,
   title: z.string().min(1).max(120),
+  /** Slugs are what the database keys on; these are what a learner reads. */
   track: slug,
+  track_title: z.string().min(1).max(80).optional(),
   chapter: slug,
+  chapter_title: z.string().min(1).max(80).optional(),
   order: z.number().int().min(1),
   minutes: z.number().int().min(1).max(60),
   access: z.enum(['free', 'paid']),

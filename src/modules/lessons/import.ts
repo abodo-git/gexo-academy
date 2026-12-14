@@ -22,28 +22,38 @@ export interface ImportOutcome {
   readonly plan: ImportPlan;
 }
 
-async function ensureTrack(slug: string): Promise<string> {
-  const found = await db.select({ id: tracks.id }).from(tracks).where(eq(tracks.slug, slug)).limit(1);
-  if (found[0]) return found[0].id;
+async function ensureTrack(slug: string, title: string): Promise<string> {
+  const found = await db.select({ id: tracks.id, title: tracks.title }).from(tracks).where(eq(tracks.slug, slug)).limit(1);
+  if (found[0]) {
+    if (found[0].title !== title) {
+      await db.update(tracks).set({ title, updatedAt: new Date() }).where(eq(tracks.id, found[0].id));
+    }
+    return found[0].id;
+  }
   const inserted = await db
     .insert(tracks)
-    .values({ slug, title: slug, status: 'draft' })
+    .values({ slug, title, status: 'draft' })
     .returning({ id: tracks.id });
   const id = inserted[0]?.id;
   if (!id) throw new Error('could not create track ' + slug);
   return id;
 }
 
-async function ensureChapter(trackId: string, slug: string): Promise<string> {
+async function ensureChapter(trackId: string, slug: string, title: string): Promise<string> {
   const found = await db
-    .select({ id: chapters.id })
+    .select({ id: chapters.id, title: chapters.title })
     .from(chapters)
     .where(and(eq(chapters.trackId, trackId), eq(chapters.slug, slug)))
     .limit(1);
-  if (found[0]) return found[0].id;
+  if (found[0]) {
+    if (found[0].title !== title) {
+      await db.update(chapters).set({ title, updatedAt: new Date() }).where(eq(chapters.id, found[0].id));
+    }
+    return found[0].id;
+  }
   const inserted = await db
     .insert(chapters)
-    .values({ trackId, slug, title: slug, status: 'draft' })
+    .values({ trackId, slug, title, status: 'draft' })
     .returning({ id: chapters.id });
   const id = inserted[0]?.id;
   if (!id) throw new Error('could not create chapter ' + slug);
@@ -71,8 +81,12 @@ export async function importLesson(
   lesson: Lesson,
   options: { readonly changeNote?: string } = {},
 ): Promise<ImportOutcome> {
-  const trackId = await ensureTrack(frontmatter.track);
-  const chapterId = await ensureChapter(trackId, frontmatter.chapter);
+  const trackId = await ensureTrack(frontmatter.track, frontmatter.track_title ?? frontmatter.track);
+  const chapterId = await ensureChapter(
+    trackId,
+    frontmatter.chapter,
+    frontmatter.chapter_title ?? frontmatter.chapter,
+  );
   const skillIds = await ensureSkills(frontmatter.skills);
 
   // The frontmatter id is the lesson slug. It is looked up across the catalog, not

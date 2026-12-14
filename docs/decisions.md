@@ -144,6 +144,38 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
   the same fault as a user-facing line that describes behaviour the code no longer
   has.
 
+### The three sample lessons
+`content/lessons/` holds the first chapter of the user's own map
+(`docs/content-plan/units/خريطة-الدروس.md`), in LMD, imported as drafts:
+
+| file | source |
+| --- | --- |
+| `start-01-six-tasks.md` | the user's written lesson 1, converted: same six tasks, same common mistake, same three success lines |
+| `start-02-goal-sentence.md` | marked sample: title and outcome are the map's, the body is a placeholder |
+| `start-03-calendar-sessions.md` | marked sample: same |
+
+The two samples open with a `note` callout that says in Arabic that the text is a
+sample until the content editor writes the real lesson. A sample that does not say it
+is a sample becomes content nobody remembers to replace. Lesson 1 is not a sample: it
+is the user's own text, and it is the one to check the player against.
+
+The frontmatter gained `track_title` and `chapter_title` for this. A slug is what the
+database keys on, and a slug cannot be shown to a learner: without these, the catalog
+would display `start-here` in an Arabic interface. They are optional, and the importer
+keeps the stored titles current on every import.
+
+Three imperative verbs were added to the linter's default list - نفّذ، ضع، كرّر -
+because the user's own lesson text uses them. That is the same rule as the hype list:
+a word enters a default because the content uses it, never because a test does.
+
+### A gate run must be idempotent
+Running the gate twice must leave the same tree. `next build` rewrites
+`next-env.d.ts`, Biome then asked for that generated file to be formatted, so every
+gate run after a build left the tree dirty and the next push refused. That compounds:
+one gate failure becomes a push failure that looks unrelated. Generated files are
+excluded from Biome with the reason in `biome.json`, and anything that writes during a
+gate writes outside the tree.
+
 ### How a change reaches main
 `npm run push` is the only path: it refuses a dirty tree, runs the gate, and pushes
 only if the gate exits zero. The gate and the push are one command because two

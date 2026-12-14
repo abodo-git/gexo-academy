@@ -200,6 +200,28 @@ one gate failure becomes a push failure that looks unrelated. Generated files ar
 excluded from Biome with the reason in `biome.json`, and anything that writes during a
 gate writes outside the tree.
 
+### Phase 2 scope, as approved
+The learning loop, in this order: progress on the server from the first line (the
+`progress` table, one row per learner per lesson, written only by the service layer);
+marking a step done as a server action, so the state survives a reload and a different
+device; proof submission that enforces the block's own `accept` and `maxMB`, with the
+review rule deciding `auto_ok` or `needs_review` and `accepted` only from a person;
+completion as all steps done plus a proof that is `auto_ok` or `accepted`; a reviewer
+screen for `needs_review`, because a queue nobody can empty is a dead end with a form on
+it; four states on every new screen and an e2e for the loop itself.
+
+### Where a proof's file lives (phase 2)
+Local disk, behind one storage interface with one implementation, and every proof path
+going through it. The interface exists so S3 replaces it without touching the proof
+code, and **it must be replaced before the platform serves more than one instance**,
+because local disk is one machine's disk.
+
+This was decided against my own first recommendation, which was to defer file proofs and
+ship text and classification first. Lesson 1's proof is a file - the lesson page says
+«نوع الإثبات: ملف — مراجعة بشرية» - so deferring file proofs would mean the only real
+lesson in the product cannot be completed. That is not a smaller phase; it is a phase
+that fails on the only content that exists.
+
 ### How a change reaches main
 `npm run push` is the only path: it refuses a dirty tree, runs the gate, and pushes
 only if the gate exits zero. The gate and the push are one command because two

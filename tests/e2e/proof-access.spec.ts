@@ -1,6 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import { signIn } from './auth';
 
 /** Who may read a stored proof file: anonymous and another learner get 404, the person
  *  who sent it and a reviewer get the bytes. Synthetic fixture bytes only. */
@@ -9,32 +10,6 @@ const OWNER = 'owner@sample.invalid';
 const EDITOR = 'editor@sample.invalid';
 const LEARNER = 'learner@sample.invalid';
 const STORAGE = process.env.PROOF_STORAGE_DIR ?? join(process.cwd(), '.dev', 'proofs');
-
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  return body.messages.filter((message) => message.to === email).at(-1)?.body ?? '';
-}
-
-async function signIn(context: BrowserContext, email: string): Promise<void> {
-  const page = await context.newPage();
-  const before = await lastLink(context.request, email);
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const link = await lastLink(context.request, email);
-    if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
-      await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/);
-      await page.close();
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`no magic-link message arrived for ${email}`);
-}
 
 async function storedFiles(): Promise<number> {
   try {

@@ -1,4 +1,5 @@
 import { type APIRequestContext, type Browser, type BrowserContext, expect, test } from '@playwright/test';
+import { signIn } from './auth';
 
 /** A change made in the editor, read on a visitor's page.
  *
@@ -14,32 +15,6 @@ const LESSON = 'zz-publish-fixture';
 const FIXTURE_TITLE = 'درس العيّنة للنشر';
 const NEW_TITLE = 'درس العيّنة، نسخة المحرّر';
 const MARKER = 'نسخة المحرّر';
-
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  return body.messages.filter((m) => m.to === email).at(-1)?.body ?? '';
-}
-
-async function signIn(context: BrowserContext, email: string): Promise<void> {
-  const page = await context.newPage();
-  const before = await lastLink(context.request, email);
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
-  for (let i = 0; i < 60; i += 1) {
-    const link = await lastLink(context.request, email);
-    if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
-      await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/);
-      await page.close();
-      return;
-    }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error(`no magic-link message arrived for ${email}`);
-}
 
 /** Put the fixture back, whatever the test did: unpublish it if it is public. Runs in a
  *  `finally`, because the failure mode this replaces was a spec that failed before its own

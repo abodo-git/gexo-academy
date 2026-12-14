@@ -1,4 +1,5 @@
 import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import { signIn } from './auth';
 
 /** The editor keeps the work.
  *
@@ -10,32 +11,6 @@ import { type APIRequestContext, type BrowserContext, expect, test } from '@play
 
 const EDITOR = 'editor@sample.invalid';
 const LESSON = 'start-02-goal-sentence';
-
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  return body.messages.filter((m) => m.to === email).at(-1)?.body ?? '';
-}
-
-async function signIn(context: BrowserContext, email: string): Promise<void> {
-  const page = await context.newPage();
-  const before = await lastLink(context.request, email);
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
-  for (let i = 0; i < 60; i += 1) {
-    const link = await lastLink(context.request, email);
-    if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
-      await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/);
-      await page.close();
-      return;
-    }
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error(`no magic-link message arrived for ${email}`);
-}
 
 test('the editor opens the stored source, and a refused save gives the text back with its lines', async ({
   browser,

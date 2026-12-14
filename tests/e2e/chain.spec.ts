@@ -1,4 +1,5 @@
 import { type APIRequestContext, type BrowserContext, expect, test } from '@playwright/test';
+import { signIn } from './auth';
 
 /** The loop end to end, in one test: sign-in, a lesson, its steps, a proof, a person
  *  checking it, and on to the next lesson.
@@ -13,32 +14,6 @@ import { type APIRequestContext, type BrowserContext, expect, test } from '@play
 
 const OWNER = 'owner@sample.invalid';
 const EDITOR = 'editor@sample.invalid';
-
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  return body.messages.filter((message) => message.to === email).at(-1)?.body ?? '';
-}
-
-async function signIn(context: BrowserContext, email: string): Promise<void> {
-  const page = await context.newPage();
-  const before = await lastLink(context.request, email);
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const link = await lastLink(context.request, email);
-    if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
-      await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/);
-      await page.close();
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`no magic-link message arrived for ${email}`);
-}
 
 /** Click one button of this name until none are left, waiting for the count to fall
  *  rather than trusting a read taken mid-render. */

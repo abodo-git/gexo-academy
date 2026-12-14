@@ -43,7 +43,7 @@ export default async function ReviewQueuePage({ params }: { readonly params: Pro
                 {proof.lessonTitle}
               </Link>
               <p className="mt-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
-                {lessonT('kind_' + proof.kind)} · {format.format(proof.submittedAt)}
+                {lessonT(`kind_${proof.kind}`)} · {format.format(proof.submittedAt)}
               </p>
             </li>
           ))}

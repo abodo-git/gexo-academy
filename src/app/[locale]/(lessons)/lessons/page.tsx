@@ -57,7 +57,7 @@ export default async function CatalogPage({ params }: { readonly params: Promise
                     {chapter.lessons.map((lesson, index) => (
                       <li key={lesson.slug} className="flex flex-wrap items-center gap-2">
                         <Link
-                          href={'/lessons/' + lesson.slug}
+                          href={`/lessons/${lesson.slug}`}
                           className="text-[var(--accent)] underline-offset-4 hover:underline"
                         >
                           {index + 1}. {lesson.title}

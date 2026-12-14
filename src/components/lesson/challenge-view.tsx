@@ -45,7 +45,7 @@ export async function ChallengeView({
   const needsFile = ['file', 'screenshot', 'recording'].includes(lesson.prove.kind);
   const acceptTypes = lesson.prove.accept?.types ?? [];
   const acceptAttribute = acceptTypes
-    .map((entry) => (entry.includes('/') ? entry : '.' + entry.replace(/^\./, '')))
+    .map((entry) => (entry.includes('/') ? entry : `.${entry.replace(/^\./, '')}`))
     .join(',');
 
   return (
@@ -78,7 +78,7 @@ export async function ChallengeView({
                 <span>{criterion}</span>
                 {fixSlug ? (
                   <Link
-                    href={'/lessons/' + fixSlug}
+                    href={`/lessons/${fixSlug}`}
                     className="text-[length:var(--fs-sm)] text-[var(--accent)] underline-offset-4 hover:underline"
                   >
                     {t('criterionLesson')}
@@ -102,7 +102,7 @@ export async function ChallengeView({
           <p className="m-0 text-[var(--ink)]">{lesson.prove.prompt}</p>
           {status ? (
             <p className="mt-2 mb-0 text-[length:var(--fs-sm)] font-semibold text-[var(--ink)]">
-              {lessonT('proofStatus')}: {lessonT('status_' + status)}
+              {lessonT('proofStatus')}: {lessonT(`status_${status}`)}
             </p>
           ) : null}
 
@@ -130,7 +130,7 @@ export async function ChallengeView({
                       <span>{criterion}</span>
                       {fixSlug ? (
                         <Link
-                          href={'/lessons/' + fixSlug}
+                          href={`/lessons/${fixSlug}`}
                           className="ms-2 text-[length:var(--fs-sm)] text-[var(--accent)] underline-offset-4 hover:underline"
                         >
                           {t('revisit')}
@@ -180,7 +180,7 @@ export async function ChallengeView({
 
           {succeeded && next ? (
             <Link
-              href={'/lessons/' + next.slug}
+              href={`/lessons/${next.slug}`}
               className="mt-4 inline-block text-[var(--accent)] underline-offset-4 hover:underline"
             >
               {lessonT('nextLabel')}: {next.title}

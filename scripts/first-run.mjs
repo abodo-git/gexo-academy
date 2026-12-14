@@ -15,7 +15,7 @@ if (existsSync(FILE)) {
 
 const secret = randomBytes(32).toString('base64');
 const body = [
-  'BETTER_AUTH_SECRET=' + secret,
+  `BETTER_AUTH_SECRET=${secret}`,
   'BETTER_AUTH_URL=http://127.0.0.1:3000',
   'DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5433/postgres',
   '',

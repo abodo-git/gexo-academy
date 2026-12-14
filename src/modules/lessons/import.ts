@@ -41,7 +41,7 @@ async function ensureTrack(slug: string, title: string): Promise<string> {
     .values({ slug, title, status: 'draft' })
     .returning({ id: tracks.id });
   const id = inserted[0]?.id;
-  if (!id) throw new Error('could not create track ' + slug);
+  if (!id) throw new Error(`could not create track ${slug}`);
   return id;
 }
 
@@ -62,7 +62,7 @@ async function ensureChapter(trackId: string, slug: string, title: string): Prom
     .values({ trackId, slug, title, status: 'draft' })
     .returning({ id: chapters.id });
   const id = inserted[0]?.id;
-  if (!id) throw new Error('could not create chapter ' + slug);
+  if (!id) throw new Error(`could not create chapter ${slug}`);
   return id;
 }
 
@@ -76,7 +76,7 @@ async function ensureSkills(slugs: readonly string[]): Promise<string[]> {
     }
     const inserted = await db.insert(skills).values({ slug, title: slug }).returning({ id: skills.id });
     const id = inserted[0]?.id;
-    if (!id) throw new Error('could not create skill ' + slug);
+    if (!id) throw new Error(`could not create skill ${slug}`);
     ids.push(id);
   }
   return ids;
@@ -169,7 +169,7 @@ export async function importLesson(
       })
       .returning({ id: lessons.id });
     const id = inserted[0]?.id;
-    if (!id) throw new Error('could not create lesson ' + frontmatter.id);
+    if (!id) throw new Error(`could not create lesson ${frontmatter.id}`);
     lessonId = id;
   }
 

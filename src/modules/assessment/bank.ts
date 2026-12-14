@@ -66,7 +66,7 @@ export function publicQuestion(row: {
 
 /** The questions of one lesson, in order, without any answer. */
 export async function listQuestions(
-  actor: Actor | null,
+  _actor: Actor | null,
   lessonSlug: string,
 ): Promise<readonly PublicQuestion[]> {
   const lessonRows = await db

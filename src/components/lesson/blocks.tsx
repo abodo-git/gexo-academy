@@ -113,7 +113,7 @@ export function BlockView({
           <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink)]">{data.alt}</p>
           <figcaption className="mt-1 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
             {labels.imageMissing}
-            {data.caption ? ' — ' + data.caption : ''}
+            {data.caption ? ` — ${data.caption}` : ''}
           </figcaption>
         </figure>
       );

@@ -16,12 +16,12 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
   const locale = String(formData.get('locale') ?? 'ar') === 'en' ? 'en' : 'ar';
   const source = String(formData.get('source') ?? '');
   const changeNote = String(formData.get('changeNote') ?? '').slice(0, 200);
-  const back = '/' + locale + '/editor/' + slug;
+  const back = `/${locale}/editor/${slug}`;
 
   const actor = await getActor();
-  if (!actor) redirect('/' + locale + '/login');
+  if (!actor) redirect(`/${locale}/login`);
   // The page hides the form from a learner; the action refuses them anyway.
-  if (!can(actor, 'lesson:create')) redirect(back + '?refused=not-allowed');
+  if (!can(actor, 'lesson:create')) redirect(`${back}?refused=not-allowed`);
 
   const issues = lintLesson(source);
   const errors = issues.filter((issue) => issue.severity === 'error');
@@ -41,7 +41,7 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
       sameSite: 'lax',
       path: '/',
     });
-    redirect(back + '?refused=lint');
+    redirect(`${back}?refused=lint`);
   }
 
   // The redirect is outside the try on purpose: `redirect()` works by throwing, so a
@@ -58,9 +58,9 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
     // Only a save that wrote something is a revision: a save that changed nothing would fill
     // the ten slots with copies of the same text.
     if (wrote) await recordRevision(outcome.lessonId, source, actor.email);
-    revalidatePath('/' + locale + '/editor');
-    revalidatePath('/' + locale + '/lessons');
-    revalidatePath('/' + locale + '/lessons/' + slug);
+    revalidatePath(`/${locale}/editor`);
+    revalidatePath(`/${locale}/lessons`);
+    revalidatePath(`/${locale}/lessons/${slug}`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const jar = await cookies();
@@ -70,7 +70,7 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
       sameSite: 'lax',
       path: '/',
     });
-    redirect(back + '?refused=refused');
+    redirect(`${back}?refused=refused`);
   }
 
   redirect(back + (wrote ? '?saved=1' : '?saved=same'));
@@ -89,14 +89,14 @@ export async function restoreRevisionAction(formData: FormData): Promise<void> {
   const lessonId = String(formData.get('lessonId') ?? '');
   const revisionId = String(formData.get('revisionId') ?? '');
   const locale = String(formData.get('locale') ?? 'ar') === 'en' ? 'en' : 'ar';
-  const back = '/' + locale + '/editor/' + slug;
+  const back = `/${locale}/editor/${slug}`;
 
   const actor = await getActor();
-  if (!actor) redirect('/' + locale + '/login');
-  if (!can(actor, 'lesson:create')) redirect(back + '?refused=not-allowed');
+  if (!actor) redirect(`/${locale}/login`);
+  if (!can(actor, 'lesson:create')) redirect(`${back}?refused=not-allowed`);
 
   const revision = await getRevision(actor, lessonId, revisionId);
-  if (!revision) redirect(back + '?refused=missing-revision');
+  if (!revision) redirect(`${back}?refused=missing-revision`);
 
   const jar = await cookies();
   jar.set(DRAFT_COOKIE, JSON.stringify({ source: revision.source, issues: [] }), {
@@ -105,5 +105,5 @@ export async function restoreRevisionAction(formData: FormData): Promise<void> {
     sameSite: 'lax',
     path: '/',
   });
-  redirect(back + '?restored=1');
+  redirect(`${back}?restored=1`);
 }

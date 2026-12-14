@@ -121,9 +121,9 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
       for (const problem of result.error.issues) {
         issues.push({
           severity: 'error',
-          code: 'frontmatter-' + problem.path.join('.'),
+          code: `frontmatter-${problem.path.join('.')}`,
           line: parsed.frontmatterLine,
-          message: problem.path.join('.') + ': ' + problem.message,
+          message: `${problem.path.join('.')}: ${problem.message}`,
         });
       }
     }
@@ -154,7 +154,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'error',
         code: 'now-duplicate',
         line: readSection.line,
-        message: 'one :::now block, not ' + nowBlocks.length,
+        message: `one :::now block, not ${nowBlocks.length}`,
       });
     }
     for (const now of nowBlocks) {
@@ -191,7 +191,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'warning',
         code: 'now-late',
         line: readSection.line,
-        message: 'the now block appears after about ' + limit + ' words; it belongs in the first minute',
+        message: `the now block appears after about ${limit} words; it belongs in the first minute`,
       });
     }
     const warnAt = options.readWarnWords ?? 1200;
@@ -201,14 +201,14 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'error',
         code: 'read-too-long',
         line: readSection.line,
-        message: 'the read section is ' + read.words + ' words; eight minutes is about ' + maxAt,
+        message: `the read section is ${read.words} words; eight minutes is about ${maxAt}`,
       });
     } else if (read.words > warnAt) {
       issues.push({
         severity: 'warning',
         code: 'read-long',
         line: readSection.line,
-        message: 'the read section is ' + read.words + ' words; keep it under ' + warnAt,
+        message: `the read section is ${read.words} words; keep it under ${warnAt}`,
       });
     }
   }
@@ -231,7 +231,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'error',
         code: 'step-count',
         line: doSection.line,
-        message: stepLines.length + ' steps; four at most',
+        message: `${stepLines.length} steps; four at most`,
       });
     }
     for (const step of stepLines) {
@@ -250,7 +250,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
           severity: 'error',
           code: 'step-title-long',
           line: step.line,
-          message: 'the step title is ' + title.length + ' characters; 80 at most',
+          message: `the step title is ${title.length} characters; 80 at most`,
         });
       }
       const first = normalizeArabic(title).split(/\s+/)[0] ?? '';
@@ -260,7 +260,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
           severity: 'warning',
           code: 'step-title-not-imperative',
           line: step.line,
-          message: 'the step title should start with a command verb: ' + title,
+          message: `the step title should start with a command verb: ${title}`,
         });
       }
     }
@@ -286,7 +286,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'error',
         code: 'proof-duplicate',
         line: proveSection.line,
-        message: proofDirectives.length + ' proof blocks; exactly one',
+        message: `${proofDirectives.length} proof blocks; exactly one`,
       });
     }
     const proof = proofDirectives[0];
@@ -321,7 +321,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         severity: 'error',
         code: 'criteria-count',
         line: checkSection.line,
-        message: criteria.length + ' criteria; exactly three, each starting with «' + CRITERION_PREFIX + '»',
+        message: `${criteria.length} criteria; exactly three, each starting with «${CRITERION_PREFIX}»`,
       });
     }
     for (const criterion of criteria) {
@@ -330,7 +330,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
           severity: 'error',
           code: 'criteria-prefix',
           line: criterion.line,
-          message: 'every criterion starts with «' + CRITERION_PREFIX + '»',
+          message: `every criterion starts with «${CRITERION_PREFIX}»`,
         });
       }
       if (criterion.text.length > 160) {
@@ -338,7 +338,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
           severity: 'error',
           code: 'criteria-long',
           line: criterion.line,
-          message: 'the criterion is ' + criterion.text.length + ' characters; 160 at most',
+          message: `the criterion is ${criterion.text.length} characters; 160 at most`,
         });
       }
     }
@@ -439,7 +439,7 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
           severity: 'warning',
           code: 'hype',
           line: entry.line,
-          message: 'praise vocabulary: «' + word + '». Say what the learner does, not how good it is',
+          message: `praise vocabulary: «${word}». Say what the learner does, not how good it is`,
         });
       }
     }
@@ -470,8 +470,7 @@ export function lintFiles(
           severity: 'error',
           code: 'linter-crashed',
           line: 1,
-          message:
-            'the linter itself failed on this file: ' + (error instanceof Error ? error.message : 'unknown'),
+          message: `the linter itself failed on this file: ${error instanceof Error ? error.message : 'unknown'}`,
         },
       ];
     }
@@ -494,7 +493,7 @@ export function formatReport(report: FileReport): string {
     report.warnings +
     ' warnings)';
   const lines = report.issues.map(
-    (issue) => '  [' + issue.severity + '] line ' + issue.line + ' ' + issue.code + ': ' + issue.message,
+    (issue) => `  [${issue.severity}] line ${issue.line} ${issue.code}: ${issue.message}`,
   );
   return [head, ...lines].join('\n');
 }

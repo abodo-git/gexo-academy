@@ -61,7 +61,7 @@ describe('lintLesson: the proof rules', () => {
       { attrs: 'kind=file review=auto accept="xlsx,csv" maxMB=10', label: 'file with accept' },
     ];
     for (const kind of kinds) {
-      const source = base.replace(/:::proof\{[^}]*\}/, ':::proof{' + kind.attrs + '}');
+      const source = base.replace(/:::proof\{[^}]*\}/, `:::proof{${kind.attrs}}`);
       expect(codes('baseline', source), kind.label).not.toContain('proof-review-auto');
     }
   });

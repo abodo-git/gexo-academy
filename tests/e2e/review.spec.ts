@@ -30,7 +30,7 @@ async function clickUntilNone(page: import('@playwright/test').Page, name: strin
   }
 }
 
-test('a learner gets 404 from the queue, not a polite refusal page', async ({ browser, context }) => {
+test('a learner gets 404 from the queue, not a polite refusal page', async ({ context }) => {
   ownedBy('desktop');
   await signIn(context, LEARNER);
   const response = await context.request.get('/ar/review');
@@ -38,7 +38,6 @@ test('a learner gets 404 from the queue, not a polite refusal page', async ({ br
 });
 
 test('a proof is accepted by a person, and the lesson finishes only with its steps done', async ({
-  browser,
   context,
   page,
 }, testInfo) => {

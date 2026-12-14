@@ -60,7 +60,7 @@ export function buildLesson(source: string): BuiltLesson {
     for (const problem of result.error.issues) {
       issues.push({
         severity: 'error',
-        code: 'lesson-' + (problem.path.join('.') || 'shape'),
+        code: `lesson-${problem.path.join('.') || 'shape'}`,
         line: 1,
         message: problem.message,
       });
@@ -77,7 +77,7 @@ function buildFrontmatter(parsed: ParsedLesson, issues: Issue[]): LmdFrontmatter
   for (const problem of result.error.issues) {
     issues.push({
       severity: 'error',
-      code: 'frontmatter-' + (problem.path.join('.') || 'shape'),
+      code: `frontmatter-${problem.path.join('.') || 'shape'}`,
       line: parsed.frontmatterLine,
       message: problem.message,
     });
@@ -134,7 +134,7 @@ function buildCriteria(parsed: ParsedLesson, issues: Issue[]): string[] {
       severity: 'error',
       code: 'criteria-count',
       line: section.line,
-      message: criteria.length + ' criteria; exactly three',
+      message: `${criteria.length} criteria; exactly three`,
     });
   }
   return criteria;

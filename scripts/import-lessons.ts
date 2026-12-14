@@ -23,7 +23,7 @@ for (let index = 0; index < argv.length; index += 1) {
     changeNote = argv[index + 1];
     index += 1;
   } else if (arg.startsWith('--')) {
-    console.error('unknown option: ' + arg);
+    console.error(`unknown option: ${arg}`);
     process.exit(2);
   } else {
     paths.push(arg);
@@ -45,7 +45,7 @@ function collect(path: string): string[] {
 
 const files = paths.flatMap(collect);
 if (files.length === 0) {
-  console.log('no .md files found in: ' + paths.join(', '));
+  console.log(`no .md files found in: ${paths.join(', ')}`);
   process.exit(2);
 }
 
@@ -57,9 +57,8 @@ for (const file of files) {
   const errors = issues.filter((issue) => issue.severity === 'error');
   if (errors.length > 0) {
     failed += 1;
-    console.log('FAILED  ' + file);
-    for (const issue of errors)
-      console.log('        line ' + issue.line + ': ' + issue.code + ' - ' + issue.message);
+    console.log(`FAILED  ${file}`);
+    for (const issue of errors) console.log(`        line ${issue.line}: ${issue.code} - ${issue.message}`);
     continue;
   }
 
@@ -67,9 +66,8 @@ for (const file of files) {
   if (!built.frontmatter || !built.lesson) {
     failed += 1;
     const blocking = built.issues.filter((issue) => issue.severity === 'error');
-    console.log('FAILED  ' + file + '  (cannot build a lesson from it)');
-    for (const issue of blocking)
-      console.log('        line ' + issue.line + ': ' + issue.code + ' - ' + issue.message);
+    console.log(`FAILED  ${file}  (cannot build a lesson from it)`);
+    for (const issue of blocking) console.log(`        line ${issue.line}: ${issue.code} - ${issue.message}`);
     continue;
   }
 
@@ -87,11 +85,11 @@ for (const file of files) {
       kept +
       ', new ' +
       added +
-      (outcome.plan.removed.length > 0 ? ', removed ' + outcome.plan.removed.length : '');
+      (outcome.plan.removed.length > 0 ? `, removed ${outcome.plan.removed.length}` : '');
     console.log(
       'ok      ' +
         label.padEnd(8) +
-        ('v' + outcome.version).padEnd(4) +
+        `v${outcome.version}`.padEnd(4) +
         built.frontmatter.track +
         '/' +
         built.frontmatter.chapter +
@@ -101,14 +99,14 @@ for (const file of files) {
         steps,
     );
     for (const warning of issues.filter((issue) => issue.severity === 'warning')) {
-      console.log('        warning line ' + warning.line + ': ' + warning.code + ' - ' + warning.message);
+      console.log(`        warning line ${warning.line}: ${warning.code} - ${warning.message}`);
     }
   } catch (error) {
     failed += 1;
-    console.log('FAILED  ' + file + '  ' + (error instanceof Error ? error.message : String(error)));
+    console.log(`FAILED  ${file}  ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 console.log('---');
-console.log(files.length + ' files, ' + (files.length - failed) + ' imported, ' + failed + ' failed');
+console.log(`${files.length} files, ${files.length - failed} imported, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

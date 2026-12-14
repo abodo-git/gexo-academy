@@ -52,19 +52,19 @@ export function fileProblem(
       const wanted = entry.toLowerCase().trim();
       if (!wanted) return false;
       if (wanted.includes('/')) return type === wanted;
-      return name.endsWith('.' + wanted.replace(/^\./, ''));
+      return name.endsWith(`.${wanted.replace(/^\./, '')}`);
     });
     if (!allowed) {
       return {
         problem: 'file-type',
-        reason: 'the file type is not one this proof accepts: ' + accept.types.join(', '),
+        reason: `the file type is not one this proof accepts: ${accept.types.join(', ')}`,
       };
     }
   }
 
   const maxMB = accept?.maxMB ?? 10;
   if (file.bytes > maxMB * 1024 * 1024) {
-    return { problem: 'file-size', reason: 'the file is larger than ' + maxMB + 'MB' };
+    return { problem: 'file-size', reason: `the file is larger than ${maxMB}MB` };
   }
   if (file.bytes === 0) return { problem: 'file-empty', reason: 'the file is empty' };
   return null;

@@ -4,7 +4,7 @@ import { buildLesson } from '@/content/lmd/lesson';
 import { type ExistingVersion, planImport } from '@/modules/lessons/import-plan';
 
 function lessonOf(stepTitles: readonly string[]): Lesson {
-  const body = stepTitles.map((title) => '### ' + title + '\nافعل شيئًا.').join('\n\n');
+  const body = stepTitles.map((title) => `### ${title}\nافعل شيئًا.`).join('\n\n');
   const source = [
     '---',
     'id: test-lesson',
@@ -45,7 +45,7 @@ function lessonOf(stepTitles: readonly string[]): Lesson {
   ].join('\n');
   const built = buildLesson(source);
   if (!built.lesson)
-    throw new Error('fixture does not build: ' + built.issues.map((issue) => issue.code).join(','));
+    throw new Error(`fixture does not build: ${built.issues.map((issue) => issue.code).join(',')}`);
   return built.lesson;
 }
 

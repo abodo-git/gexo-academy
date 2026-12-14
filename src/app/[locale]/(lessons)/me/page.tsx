@@ -61,7 +61,7 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
             {resume.map((lesson) => (
               <li key={lesson.slug}>
                 <Link
-                  href={'/lessons/' + lesson.slug}
+                  href={`/lessons/${lesson.slug}`}
                   className="text-[var(--accent)] underline-offset-4 hover:underline"
                 >
                   {lesson.title}
@@ -83,7 +83,7 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
           {lessons.map((lesson) => (
             <li key={lesson.slug} className="flex flex-wrap items-center gap-2">
               <Link
-                href={'/lessons/' + lesson.slug}
+                href={`/lessons/${lesson.slug}`}
                 className="text-[var(--accent)] underline-offset-4 hover:underline"
               >
                 {lesson.title}
@@ -116,11 +116,11 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
                 key={proof.lessonSlug}
                 className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4"
               >
-                <Link href={'/lessons/' + proof.lessonSlug} className="font-semibold no-underline">
+                <Link href={`/lessons/${proof.lessonSlug}`} className="font-semibold no-underline">
                   {proof.lessonTitle}
                 </Link>
                 <p className="mt-1 mb-0 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
-                  {lessonT('proofStatus')}: {lessonT('status_' + proof.status)} ·{' '}
+                  {lessonT('proofStatus')}: {lessonT(`status_${proof.status}`)} ·{' '}
                   {format.format(proof.updatedAt)}
                 </p>
                 {proof.missing.length > 0 ? (

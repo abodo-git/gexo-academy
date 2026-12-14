@@ -110,12 +110,12 @@ export function isBlockName(name: string): name is BlockName {
 /** Why a name is refused, for a report line that tells the author what to do. */
 export function refusalReason(name: string): string {
   if (Object.hasOwn(OUT_OF_SCOPE, name)) {
-    return 'block "' + name + '" is not in the first version: ' + OUT_OF_SCOPE[name];
+    return `block "${name}" is not in the first version: ${OUT_OF_SCOPE[name]}`;
   }
-  return 'block "' + name + '" is not registered. Allowed: ' + BLOCK_NAMES.join(', ');
+  return `block "${name}" is not registered. Allowed: ${BLOCK_NAMES.join(', ')}`;
 }
 
 /** Why a host is refused, and the one route that can change it. */
 export function embedRefusalReason(src: string): string {
-  return 'embed-sim source "' + src + '" is not on the embed allowlist: ' + EMBED_REFUSAL_HINT;
+  return `embed-sim source "${src}" is not on the embed allowlist: ${EMBED_REFUSAL_HINT}`;
 }

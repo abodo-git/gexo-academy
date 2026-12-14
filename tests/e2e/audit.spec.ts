@@ -12,7 +12,7 @@ import { expect, ownedBy, test } from './fixtures';
 const OWNER = 'owner@sample.invalid';
 const LEARNER = 'audit-fixture@sample.invalid';
 /** Its own lesson, published and unpublished inside this spec. */
-const FIXTURE = 'zz-revision-fixture';
+const _FIXTURE = 'zz-revision-fixture';
 const TITLE = 'درس العيّنة للمراجعات';
 
 test('a publish is recorded where an owner reads it, and a learner cannot open the log', async ({

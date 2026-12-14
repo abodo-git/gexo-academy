@@ -43,7 +43,7 @@ const ROOT = process.env.PROOF_STORAGE_DIR ?? resolve(process.cwd(), '.dev', 'pr
 class LocalDiskStorage implements Storage {
   async put(input: { bytes: Uint8Array; mime: string; filename: string }): Promise<StoredFile> {
     const safeName = input.filename.replace(/[^A-Za-z0-9._-]+/g, '-').slice(-80) || 'proof';
-    const name = randomUUID() + '-' + safeName;
+    const name = `${randomUUID()}-${safeName}`;
     await mkdir(ROOT, { recursive: true });
     await writeFile(join(ROOT, name), input.bytes);
     return { path: name, bytes: input.bytes.byteLength, mime: input.mime };

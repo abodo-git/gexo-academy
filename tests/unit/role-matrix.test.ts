@@ -45,7 +45,7 @@ interface SpecRow {
 function specTable(): readonly SpecRow[] {
   const lines = readFileSync(SPEC, 'utf8').split('\n');
   const header = lines.findIndex((line) => line.startsWith('| الصلاحية'));
-  if (header < 0) throw new Error('the permissions table is not in ' + SPEC);
+  if (header < 0) throw new Error(`the permissions table is not in ${SPEC}`);
   // A markdown row splits into ['', label, ...roles, ''], so the label is the first cell after
   // the leading pipe and the roles follow it.
   const columns = (lines[header] ?? '')
@@ -77,7 +77,7 @@ describe('the permissions table and the matrix agree', () => {
   it('reads every row of the table', () => {
     expect(rows.length).toBeGreaterThanOrEqual(12);
     for (const row of rows) {
-      expect(ROWS[row.label] ?? PENDING[row.label], 'row with no mapping: ' + row.label).toBeDefined();
+      expect(ROWS[row.label] ?? PENDING[row.label], `row with no mapping: ${row.label}`).toBeDefined();
     }
   });
 

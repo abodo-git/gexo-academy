@@ -62,7 +62,7 @@ function sameSet(left: readonly number[], right: readonly number[]): boolean {
  */
 export function markAnswer(question: Question, answer: Answer): Verdict {
   if (question.kind !== answer.kind) {
-    throw new Error('question and answer disagree: ' + question.kind + ' vs ' + answer.kind);
+    throw new Error(`question and answer disagree: ${question.kind} vs ${answer.kind}`);
   }
 
   switch (question.kind) {
@@ -96,7 +96,7 @@ export function markAnswer(question: Question, answer: Answer): Verdict {
       // Each pair must be the same index on both sides: a match question pairs position to position.
       const correct =
         given.length === question.pairs.length && given.every((pair) => pair.left === pair.right);
-      return { correct, expected: question.pairs.map((pair) => pair.left + ' = ' + pair.right).join(' · ') };
+      return { correct, expected: question.pairs.map((pair) => `${pair.left} = ${pair.right}`).join(' · ') };
     }
     case 'numeric': {
       const given = (answer as { value: number }).value;

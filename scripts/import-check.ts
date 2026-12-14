@@ -17,7 +17,7 @@ const source = readFileSync(FILE, 'utf8');
 const problems: string[] = [];
 
 const lint = lintLesson(source).filter((issue) => issue.severity === 'error');
-if (lint.length > 0) problems.push('fixture does not lint: ' + lint.map((issue) => issue.code).join(', '));
+if (lint.length > 0) problems.push(`fixture does not lint: ${lint.map((issue) => issue.code).join(', ')}`);
 
 const built = buildLesson(source);
 if (!built.frontmatter || !built.lesson) problems.push('fixture does not build into a lesson');
@@ -33,12 +33,10 @@ if (problems.length === 0 && built.frontmatter && built.lesson) {
   if (second.wrote) problems.push('the second import wrote a version; importing twice must change nothing');
   if (second.version !== first.version) problems.push('the second import changed the version number');
   if (JSON.stringify(secondIds) !== JSON.stringify(firstIds)) {
-    problems.push(
-      'the second import renumbered a step: ' + firstIds.join(',') + ' -> ' + secondIds.join(','),
-    );
+    problems.push(`the second import renumbered a step: ${firstIds.join(',')} -> ${secondIds.join(',')}`);
   }
   if (second.lessonId !== first.lessonId) problems.push('the second import created a second lesson row');
-  console.log('import check: ' + firstIds.length + ' steps, ids stable across two imports');
+  console.log(`import check: ${firstIds.length} steps, ids stable across two imports`);
 }
 
 // The order rule must fire through the importer, not only in a unit test: a challenge is
@@ -106,7 +104,7 @@ if (built.frontmatter) {
 }
 
 if (problems.length > 0) {
-  for (const problem of problems) console.error('FAILED  ' + problem);
+  for (const problem of problems) console.error(`FAILED  ${problem}`);
   process.exit(1);
 }
 

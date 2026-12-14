@@ -74,7 +74,7 @@ export default async function EditLessonPage({
         </p>
       ) : null}
       <p className="mt-1 text-[var(--ink-muted)]">
-        {t('stateLabel')}: {t('state_' + (lesson.published ? 'published' : lesson.status))} ·{' '}
+        {t('stateLabel')}: {t(`state_${lesson.published ? 'published' : lesson.status}`)} ·{' '}
         {t('versions', { count: lesson.versions })}
       </p>
 
@@ -111,7 +111,7 @@ export default async function EditLessonPage({
           <ul className="mt-1 list-disc ps-5 text-[length:var(--fs-sm)]">
             {kept.issues.map((issue) => (
               <li key={issue.code + issue.line + issue.message}>
-                {issue.line > 0 ? t('line', { line: issue.line }) + ' ' : ''}
+                {issue.line > 0 ? `${t('line', { line: issue.line })} ` : ''}
                 {issue.message}
               </li>
             ))}

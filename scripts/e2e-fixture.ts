@@ -135,7 +135,7 @@ for (const [source, note] of [
   const built = buildLesson(source);
   if (!built.frontmatter || !built.lesson) {
     const codes = built.issues.map((issue) => issue.code).join(', ');
-    throw new Error('a fixture does not build (' + codes + '): ' + note);
+    throw new Error(`a fixture does not build (${codes}): ${note}`);
   }
   const outcome = await importLesson(built.frontmatter, built.lesson, {
     source,

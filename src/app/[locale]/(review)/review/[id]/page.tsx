@@ -30,7 +30,7 @@ export default async function ProofReviewPage({
     timeStyle: 'short',
   });
   const pending = proof.status === 'needs_review';
-  const size = proof.fileBytes === null ? null : Math.max(1, Math.round(proof.fileBytes / 1024)) + ' KB';
+  const size = proof.fileBytes === null ? null : `${Math.max(1, Math.round(proof.fileBytes / 1024))} KB`;
 
   return (
     <section>
@@ -40,7 +40,7 @@ export default async function ProofReviewPage({
 
       <h1 className="mt-3 text-[length:var(--fs-2xl)] font-bold">{proof.lessonTitle}</h1>
       <p className="mt-2 text-[var(--ink-muted)]">
-        {t('learner')}: {proof.learner} · {lessonT('proofKind')}: {lessonT('kind_' + proof.kind)} ·{' '}
+        {t('learner')}: {proof.learner} · {lessonT('proofKind')}: {lessonT(`kind_${proof.kind}`)} ·{' '}
         {format.format(proof.submittedAt)}
       </p>
 
@@ -75,7 +75,7 @@ export default async function ProofReviewPage({
       </section>
 
       <p className="mt-6">
-        {lessonT('proofStatus')}: <strong>{lessonT('status_' + proof.status)}</strong>
+        {lessonT('proofStatus')}: <strong>{lessonT(`status_${proof.status}`)}</strong>
         {proof.feedback ? <span className="ms-2 text-[var(--ink-muted)]">«{proof.feedback}»</span> : null}
       </p>
 

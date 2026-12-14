@@ -40,7 +40,7 @@ export async function markStepAction(formData: FormData): Promise<void> {
   const stepIds = lesson.content.do.steps.map((step) => step.id).filter((id): id is string => Boolean(id));
 
   await setStepDone(actor, lessonId, parsed.data.stepId, parsed.data.done === 'true', stepIds);
-  revalidatePath('/lessons/' + parsed.data.slug);
+  revalidatePath(`/lessons/${parsed.data.slug}`);
 }
 
 /**
@@ -51,10 +51,10 @@ export async function markStepAction(formData: FormData): Promise<void> {
 export async function submitProofAction(formData: FormData): Promise<void> {
   const slug = String(formData.get('slug') ?? '');
   const locale = String(formData.get('locale') ?? 'ar');
-  const back = '/' + locale + '/lessons/' + slug;
+  const back = `/${locale}/lessons/${slug}`;
 
   const actor = await getActor();
-  if (!actor) redirect('/' + locale + '/login');
+  if (!actor) redirect(`/${locale}/login`);
 
   const lesson = await getLessonForReading(actor, slug);
   if (!lesson) notFound();
@@ -83,5 +83,5 @@ export async function submitProofAction(formData: FormData): Promise<void> {
   // catalogue, the queue.
   revalidateProofRoutes(slug);
   const code = result.problem ?? (result.ok ? 'sent' : 'failed');
-  redirect(back + '?proof=' + code);
+  redirect(`${back}?proof=${code}`);
 }

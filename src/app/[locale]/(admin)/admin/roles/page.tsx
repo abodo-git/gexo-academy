@@ -35,7 +35,7 @@ export default async function RolesPage({
           role="status"
           className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
         >
-          {t('done_' + done)}
+          {t(`done_${done}`)}
         </p>
       ) : null}
 

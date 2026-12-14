@@ -38,7 +38,7 @@ export default async function EditorPage({
           role="status"
           className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
         >
-          {t('done_' + done)}
+          {t(`done_${done}`)}
         </p>
       ) : null}
       {refused ? (
@@ -46,7 +46,7 @@ export default async function EditorPage({
           role="alert"
           className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
         >
-          {t('refused_' + refused)}
+          {t(`refused_${refused}`)}
         </p>
       ) : null}
 
@@ -61,14 +61,14 @@ export default async function EditorPage({
             className="rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--surface)] p-4"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Link href={'/editor/' + lesson.slug} className="font-semibold text-[var(--ink)] no-underline">
+              <Link href={`/editor/${lesson.slug}`} className="font-semibold text-[var(--ink)] no-underline">
                 {lesson.versionTitle ?? lesson.title}
               </Link>
               <span
                 data-testid="editor-state"
                 className="rounded-full border border-[var(--line)] px-2 py-0.5 text-[length:var(--fs-xs)] text-[var(--ink-muted)]"
               >
-                {t('state_' + (lesson.published ? 'published' : lesson.status))}
+                {t(`state_${lesson.published ? 'published' : lesson.status}`)}
               </span>
               {lesson.kind === 'challenge' ? (
                 <span className="text-[length:var(--fs-xs)] text-[var(--ink-muted)]">

@@ -35,6 +35,6 @@ export function isTrustedEmbedHost(src: string, allowlist: readonly string[] = T
   }
   return allowlist.some((allowed) => {
     const candidate = allowed.toLowerCase();
-    return host === candidate || host.endsWith('.' + candidate);
+    return host === candidate || host.endsWith(`.${candidate}`);
   });
 }

@@ -115,7 +115,7 @@ for (const entry of cases) {
   const missing: string[] = [];
   for (const name of entry.must_mention ?? []) {
     const code = FINDING_NAMES[name];
-    if (!code) missing.push('UNMAPPED:' + name);
+    if (!code) missing.push(`UNMAPPED:${name}`);
     else if (!issues.some((issue) => issue.code === code)) missing.push(name);
   }
   if (missing.length > 0) ok = false;
@@ -132,7 +132,7 @@ for (const entry of cases) {
         (entry.status ?? '') +
         ' ' +
         (entry.rule ?? '') +
-        (missing.length > 0 ? ' [not reported: ' + missing.join(', ') + ']' : ''),
+        (missing.length > 0 ? ` [not reported: ${missing.join(', ')}]` : ''),
     );
   }
 }
@@ -172,13 +172,13 @@ console.log(lines.join('\n'));
 const watch = (manifest as { stale_watch?: StaleWatch }).stale_watch;
 if (watch?.expected_pass_after_change) {
   const rows = watch.expected_pass_after_change.map((name) => {
-    const file = name.endsWith('.md') ? name : name + '.md';
+    const file = name.endsWith('.md') ? name : `${name}.md`;
     return file.padEnd(32) + (labels.get(file) ?? 'NOT-REPORTED');
   });
-  console.log('STALE WATCH (' + rows.length + ' cases the review:auto decision could flip)');
-  for (const row of rows) console.log('  ' + row);
+  console.log(`STALE WATCH (${rows.length} cases the review:auto decision could flip)`);
+  for (const row of rows) console.log(`  ${row}`);
   const silent = rows.filter((row) => row.endsWith('NOT-REPORTED'));
-  if (silent.length > 0) console.log('  HOLE: ' + silent.length + ' case(s) printed under no label');
+  if (silent.length > 0) console.log(`  HOLE: ${silent.length} case(s) printed under no label`);
 }
 console.log('---');
 console.log(

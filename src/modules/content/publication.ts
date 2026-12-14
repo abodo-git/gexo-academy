@@ -88,7 +88,7 @@ export async function publishLesson(actor: Actor | null, lessonId: string): Prom
   await recordAudit(actor, {
     action: 'lesson.publish',
     entityId: lessonId,
-    summary: 'نُشر درس (النسخة ' + version.version + ')',
+    summary: `نُشر درس (النسخة ${version.version})`,
     detail: { version: version.version },
   });
 

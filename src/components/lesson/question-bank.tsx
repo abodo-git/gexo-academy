@@ -135,7 +135,7 @@ export function QuestionBank({
                     </ul>
                   ) : question.kind === 'true-false' ? (
                     <ul className="my-2 flex list-none flex-col gap-1.5 p-0">
-                      {[labels.right, labels.wrong].map((option, index) => (
+                      {[labels.right, labels.wrong].map((_option, index) => (
                         <li key={index} className="text-[length:var(--fs-sm)]">
                           <label className="flex cursor-pointer items-start gap-2">
                             <input
@@ -176,7 +176,7 @@ export function QuestionBank({
                     data-testid="question-verdict"
                     className="m-0 mt-2 text-[length:var(--fs-sm)] font-semibold"
                   >
-                    {verdict.correct ? labels.right : labels.wrong + ' ' + verdict.expected}
+                    {verdict.correct ? labels.right : `${labels.wrong} ${verdict.expected}`}
                   </p>
                 ) : null}
               </form>

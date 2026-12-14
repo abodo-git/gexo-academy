@@ -130,7 +130,7 @@ export function assignStepIds(
       id = base;
       let suffix = 2;
       while (taken.has(id)) {
-        id = base + '-' + suffix;
+        id = `${base}-${suffix}`;
         suffix += 1;
       }
       taken.add(id);

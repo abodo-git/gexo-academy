@@ -18,7 +18,7 @@ const SLUG = /start-0[0-9]-[a-z-]+/g;
 function specFiles(): { path: string; text: string }[] {
   return readdirSync('tests/e2e')
     .filter((name) => name.endsWith('.spec.ts'))
-    .map((name) => ({ path: 'tests/e2e/' + name, text: readFileSync('tests/e2e/' + name, 'utf8') }));
+    .map((name) => ({ path: `tests/e2e/${name}`, text: readFileSync(`tests/e2e/${name}`, 'utf8') }));
 }
 
 describe('the specs that publish', () => {
@@ -27,7 +27,7 @@ describe('the specs that publish', () => {
     for (const file of specFiles()) {
       if (!PUBLISHES.test(file.text)) continue;
       const slugs = new Set(file.text.match(SLUG) ?? []);
-      for (const slug of slugs) if (slug !== FIXTURE) offenders.push(file.path + ' publishes ' + slug);
+      for (const slug of slugs) if (slug !== FIXTURE) offenders.push(`${file.path} publishes ${slug}`);
     }
     expect(offenders).toEqual([]);
   });
@@ -36,7 +36,7 @@ describe('the specs that publish', () => {
     const offenders: string[] = [];
     for (const file of specFiles()) {
       if (!PUBLISHES.test(file.text)) continue;
-      if (!file.text.includes('finally')) offenders.push(file.path + ' has no finally');
+      if (!file.text.includes('finally')) offenders.push(`${file.path} has no finally`);
     }
     expect(offenders).toEqual([]);
   });

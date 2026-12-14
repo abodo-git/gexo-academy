@@ -27,7 +27,7 @@ for (let index = 0; index < argv.length; index += 1) {
       .map((word) => word.trim())
       .filter(Boolean);
   } else if (arg.startsWith('--')) {
-    console.error('unknown option: ' + arg);
+    console.error(`unknown option: ${arg}`);
     process.exit(2);
   } else {
     files.push(arg);
@@ -49,5 +49,5 @@ for (const report of reports) console.log(formatReport(report));
 
 const failed = reports.filter((report) => report.errors > 0).length;
 console.log('---');
-console.log(files.length + ' files, ' + failed + ' with errors');
+console.log(`${files.length} files, ${failed} with errors`);
 process.exit(failed > 0 ? 1 : 0);

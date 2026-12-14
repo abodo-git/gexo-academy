@@ -29,7 +29,7 @@ function probe() {
 
 if (checkOnly) {
   const open = await probe();
-  if (!open) console.log('db: port ' + port + ' is not open');
+  if (!open) console.log(`db: port ${port} is not open`);
   process.exit(open ? 0 : 2);
 }
 
@@ -37,14 +37,14 @@ const deadline = Date.now() + timeoutSeconds * 1000;
 let attempts = 0;
 while (Date.now() < deadline) {
   if (await probe()) {
-    console.log('db: accepting connections on port ' + port + ' (after ' + attempts + ' tries)');
+    console.log(`db: accepting connections on port ${port} (after ${attempts} tries)`);
     process.exit(0);
   }
   attempts += 1;
   await new Promise((resolve) => setTimeout(resolve, 500));
 }
 
-console.log('db: still not accepting connections on port ' + port + ' after ' + timeoutSeconds + 's');
+console.log(`db: still not accepting connections on port ${port} after ${timeoutSeconds}s`);
 console.log(
   'db: check the database output (Windows: the window titled Gexo Academy database;' +
     ' elsewhere: .dev/db.log), then run this file again',

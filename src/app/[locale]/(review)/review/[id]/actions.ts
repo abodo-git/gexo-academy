@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getActor } from '@/lib/session';
@@ -26,7 +25,7 @@ export async function reviewProofAction(formData: FormData): Promise<void> {
   if (!parsed.success) redirect('/ar/review');
 
   const actor = await getActor();
-  if (!actor) redirect('/' + parsed.data.locale + '/login');
+  if (!actor) redirect(`/${parsed.data.locale}/login`);
 
   // The criteria arrive as the lesson's own sentences; the service keeps only the ones
   // that lesson actually carries.
@@ -47,6 +46,6 @@ export async function reviewProofAction(formData: FormData): Promise<void> {
   // pending.
   if (result.lessonSlug) revalidateProofRoutes(result.lessonSlug);
 
-  if (!result.ok) redirect('/' + parsed.data.locale + '/review/' + parsed.data.id + '?result=refused');
-  redirect('/' + parsed.data.locale + '/review?done=' + parsed.data.decision);
+  if (!result.ok) redirect(`/${parsed.data.locale}/review/${parsed.data.id}?result=refused`);
+  redirect(`/${parsed.data.locale}/review?done=${parsed.data.decision}`);
 }

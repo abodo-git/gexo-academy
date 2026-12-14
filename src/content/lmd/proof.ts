@@ -64,7 +64,7 @@ export function buildProof(directive: Directive): BuiltProof {
       const autoRule = /review=auto/.test(problem.message);
       issues.push({
         severity: 'error',
-        code: autoRule ? 'proof-review-auto' : 'proof-' + (problem.path.join('.') || 'shape'),
+        code: autoRule ? 'proof-review-auto' : `proof-${problem.path.join('.') || 'shape'}`,
         line: directive.line,
         message: problem.message,
       });
@@ -76,7 +76,7 @@ export function buildProof(directive: Directive): BuiltProof {
       severity: 'error',
       code: 'proof-checklist-count',
       line: directive.line,
-      message: checklist.length + ' checklist items; six at most',
+      message: `${checklist.length} checklist items; six at most`,
     });
   }
   for (const item of checklist) {
@@ -85,7 +85,7 @@ export function buildProof(directive: Directive): BuiltProof {
         severity: 'error',
         code: 'proof-checklist-long',
         line: directive.line,
-        message: 'a checklist item is ' + item.length + ' characters; 140 at most',
+        message: `a checklist item is ${item.length} characters; 140 at most`,
       });
     }
   }

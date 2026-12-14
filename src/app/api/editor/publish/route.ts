@@ -36,6 +36,6 @@ export async function POST(request: Request): Promise<Response> {
   const result = intent === 'publish' ? await publishLesson(actor, id) : await unpublishLesson(actor, id);
 
   // A refusal is a real answer, not a silent no-op: the page says which one it was.
-  const back = '/' + locale + '/editor?' + (result.ok ? 'done=' + intent : 'refused=' + result.reason);
+  const back = `/${locale}/editor?${result.ok ? `done=${intent}` : `refused=${result.reason}`}`;
   redirect(back);
 }

@@ -59,7 +59,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
             {resume.map((lesson) => (
               <li key={lesson.slug}>
                 <Link
-                  href={'/lessons/' + lesson.slug}
+                  href={`/lessons/${lesson.slug}`}
                   className="text-[var(--accent)] underline-offset-4 hover:underline"
                 >
                   {lesson.title}

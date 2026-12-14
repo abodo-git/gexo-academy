@@ -70,7 +70,7 @@ export default async function LessonPage({
   const needsFileInput = ['file', 'screenshot', 'recording'].includes(content.prove.kind);
   const acceptTypes = content.prove.accept?.types ?? [];
   const acceptAttribute = acceptTypes
-    .map((entry) => (entry.includes('/') ? entry : '.' + entry.replace(/^\./, '')))
+    .map((entry) => (entry.includes('/') ? entry : `.${entry.replace(/^\./, '')}`))
     .join(',');
 
   const next = await nextLessonAfter(actor, lesson.slug);
@@ -226,12 +226,12 @@ export default async function LessonPage({
         </h2>
         <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
           <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink-faint)]">
-            {t('proofKind')}: {t('kind_' + content.prove.kind)} — {t('review_' + content.prove.review)}
+            {t('proofKind')}: {t(`kind_${content.prove.kind}`)} — {t(`review_${content.prove.review}`)}
           </p>
           <p className="mt-2 mb-0 text-[var(--ink)]">{content.prove.prompt}</p>
           {submitted ? (
             <p className="mt-2 mb-0 text-[length:var(--fs-sm)] font-semibold text-[var(--ink)]">
-              {t('proofStatus')}: {t('status_' + submitted.status)}
+              {t('proofStatus')}: {t(`status_${submitted.status}`)}
               {submitted.feedback ? (
                 <span className="ms-2 font-normal text-[var(--ink-muted)]">«{submitted.feedback}»</span>
               ) : null}
@@ -242,7 +242,7 @@ export default async function LessonPage({
               role="status"
               className="mt-2 mb-0 rounded-[var(--radius-sm)] border border-[var(--line-strong)] px-3 py-2 text-[length:var(--fs-sm)] text-[var(--ink)]"
             >
-              {t('notice_' + proofNotice)}
+              {t(`notice_${proofNotice}`)}
             </p>
           ) : null}
           <ul className="mt-3 mb-0 flex list-none flex-col gap-2 p-0">
@@ -286,7 +286,7 @@ export default async function LessonPage({
                     {fixes.map((fix) => (
                       <li key={fix.slug}>
                         <Link
-                          href={'/lessons/' + fix.slug}
+                          href={`/lessons/${fix.slug}`}
                           className="text-[var(--accent)] underline-offset-4 hover:underline"
                         >
                           {fix.title}
@@ -336,7 +336,7 @@ export default async function LessonPage({
       {next ? (
         <nav aria-label={t('nextLabel')} className="border-t border-[var(--line)] pt-6">
           <Link
-            href={'/lessons/' + next.slug}
+            href={`/lessons/${next.slug}`}
             className="flex flex-col gap-1 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4 no-underline"
           >
             <span className="text-[length:var(--fs-xs)] text-[var(--ink-faint)]">{t('nextLabel')}</span>

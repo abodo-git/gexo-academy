@@ -72,7 +72,7 @@ export async function assignRole(actor: Actor | null, userId: string, role: Role
   await recordAudit(actor, {
     action: 'role.grant',
     entityId: userId,
-    summary: 'مُنح الدور ' + role,
+    summary: `مُنح الدور ${role}`,
     detail: { role, userId },
   });
 }
@@ -89,7 +89,7 @@ export async function revokeRole(actor: Actor | null, userId: string, role: Role
   await recordAudit(actor, {
     action: 'role.revoke',
     entityId: userId,
-    summary: 'سُحب الدور ' + role,
+    summary: `سُحب الدور ${role}`,
     detail: { role, userId },
   });
 }

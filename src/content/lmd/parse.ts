@@ -191,8 +191,7 @@ export function parseLmd(source: string): ParsedLesson {
           severity: 'error',
           code: 'frontmatter-invalid',
           line: 1,
-          message:
-            'the frontmatter is not valid YAML: ' + (error instanceof Error ? error.message : 'unknown'),
+          message: `the frontmatter is not valid YAML: ${error instanceof Error ? error.message : 'unknown'}`,
         });
       }
       bodyStart = end + 1;
@@ -226,7 +225,7 @@ export function parseLmd(source: string): ParsedLesson {
         severity: 'error',
         code: 'section-unknown',
         line: entry.line,
-        message: 'section "' + rawName + '" is not one of ' + SECTIONS.join(', '),
+        message: `section "${rawName}" is not one of ${SECTIONS.join(', ')}`,
       });
       if (current) sections.push(current);
       current = null;
@@ -243,7 +242,7 @@ export function parseLmd(source: string): ParsedLesson {
         severity: 'error',
         code: 'section-duplicate',
         line: section.line,
-        message: 'section "' + section.name + '" appears more than once; the second one is not merged',
+        message: `section "${section.name}" appears more than once; the second one is not merged`,
       });
     }
     seen.add(section.name);
@@ -254,7 +253,7 @@ export function parseLmd(source: string): ParsedLesson {
         severity: 'error',
         code: 'section-missing',
         line: 1,
-        message: 'the section "## ' + name + '" is missing',
+        message: `the section "## ${name}" is missing`,
       });
     }
   }
@@ -269,7 +268,7 @@ export function parseLmd(source: string): ParsedLesson {
         severity: 'error',
         code: 'section-order',
         line: section?.line ?? 1,
-        message: 'the sections must be in the order ' + SECTIONS.join(' → '),
+        message: `the sections must be in the order ${SECTIONS.join(' → ')}`,
       });
     }
   }

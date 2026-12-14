@@ -217,6 +217,10 @@ export const lessonVersions = pgTable(
     version: integer('version').notNull(),
     /** The Lesson object, validated by Zod before it gets here. */
     content: jsonb('content').notNull(),
+    /** The LMD markdown this version was built from, kept so a person can edit the
+     *  lesson in the editor without losing the source it came from. The importer and the
+     *  editor write the same text through the same pipeline; the object above is derived. */
+    source: text('source'),
     changeNote: text('change_note'),
     createdBy: text('created_by'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

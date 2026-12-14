@@ -96,7 +96,13 @@ async function chapterItems(
 export async function importLesson(
   frontmatter: LmdFrontmatter,
   lesson: Lesson,
-  options: { readonly changeNote?: string } = {},
+  options: {
+    readonly changeNote?: string;
+    /** The LMD text this lesson was built from, kept so the editor can reopen it. */
+    readonly source?: string;
+    /** Who wrote this version: the CLI importer, or the person using the editor. */
+    readonly createdBy?: string;
+  } = {},
 ): Promise<ImportOutcome> {
   const trackId = await ensureTrack(frontmatter.track, frontmatter.track_title ?? frontmatter.track);
   const chapterId = await ensureChapter(
@@ -188,7 +194,11 @@ export async function importLesson(
     if (sameNumber) {
       await db
         .update(lessonVersions)
-        .set({ content: plan.content, changeNote: options.changeNote ?? null })
+        .set({
+          content: plan.content,
+          changeNote: options.changeNote ?? null,
+          source: options.source ?? null,
+        })
         .where(eq(lessonVersions.id, sameNumber.id));
     } else {
       await db.insert(lessonVersions).values({
@@ -196,7 +206,8 @@ export async function importLesson(
         version: plan.version,
         content: plan.content,
         changeNote: options.changeNote ?? null,
-        createdBy: 'importer',
+        source: options.source ?? null,
+        createdBy: options.createdBy ?? 'importer',
       });
     }
   }

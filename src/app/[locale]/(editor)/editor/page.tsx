@@ -61,7 +61,7 @@ export default async function EditorPage({
             className="rounded-[var(--radius-md)] border border-[var(--line)] bg-[var(--surface)] p-4"
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Link href={'/lessons/' + lesson.slug} className="font-semibold text-[var(--ink)] no-underline">
+              <Link href={'/editor/' + lesson.slug} className="font-semibold text-[var(--ink)] no-underline">
                 {lesson.title}
               </Link>
               <span

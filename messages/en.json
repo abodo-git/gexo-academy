@@ -211,6 +211,16 @@
     "refused_not-allowed": "Not done: your role does not publish.",
     "refused_no-version": "Not done: there is no version to publish.",
     "refused_already-published": "Not done: the lesson was not in the state the request expected.",
-    "refused_missing": "Not done: no such lesson."
+    "refused_missing": "Not done: no such lesson.",
+    "back": "Back to content",
+    "stateLabel": "State",
+    "sourceLabel": "The lesson text (Markdown)",
+    "sourceHint": "This text is the source: the same linter the importer runs checks it, and the lesson is built from it. Nothing is published from here.",
+    "changeNote": "What changed? (one line)",
+    "save": "Save a version",
+    "savedVersion": "A new version was saved.",
+    "savedSame": "Nothing changed: the text matches the last version, so no extra version was written.",
+    "lintTitle": "Not saved: the text has errors. What you wrote is still in the editor.",
+    "line": "line {line}:"
   }
 }

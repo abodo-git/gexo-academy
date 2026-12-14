@@ -1,0 +1,147 @@
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
+import { type Actor, can } from '@/lib/policy';
+import { getActor } from '@/lib/session';
+import { DRAFT_COOKIE } from '@/modules/content/draft-cookie';
+import { getEditableLesson } from '@/modules/content/editor';
+import { saveLessonAction } from './actions';
+
+interface Refusal {
+  readonly line: number;
+  readonly code: string;
+  readonly message: string;
+}
+
+/** One lesson, as the person writing it sees it: the markdown it was built from, the
+ *  problems the same linter the importer uses found, and the publish switch if their role
+ *  has one. The text a refused save submitted comes back from a one-minute cookie, so a
+ *  lint error costs a correction, not the work. */
+export default async function EditLessonPage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ locale: string; slug: string }>;
+  readonly searchParams: Promise<{ readonly saved?: string; readonly refused?: string }>;
+}) {
+  const { locale, slug } = await params;
+  const { saved, refused } = await searchParams;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'editor' });
+
+  const actor: Actor | null = await getActor();
+  if (!can(actor, 'lesson:create')) notFound();
+
+  const lesson = await getEditableLesson(actor, slug);
+  if (!lesson) notFound();
+
+  const jar = await cookies();
+  const held = jar.get(DRAFT_COOKIE)?.value;
+  let kept: { source: string; issues: Refusal[] } | null = null;
+  if (held) {
+    try {
+      kept = JSON.parse(held) as { source: string; issues: Refusal[] };
+    } catch {
+      kept = null;
+    }
+  }
+
+  const source = kept?.source ?? lesson.source ?? '';
+  const mayPublish = can(actor, 'lesson:publish');
+
+  return (
+    <section>
+      <p className="text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+        <Link href="/editor" className="no-underline">
+          {t('back')}
+        </Link>
+      </p>
+      <h1 className="mt-2 text-[length:var(--fs-2xl)] font-bold">{lesson.title}</h1>
+      <p className="mt-1 text-[var(--ink-muted)]">
+        {t('stateLabel')}: {t('state_' + (lesson.published ? 'published' : lesson.status))} ·{' '}
+        {t('versions', { count: lesson.versions })}
+      </p>
+
+      {saved === '1' ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
+        >
+          {t('savedVersion')}
+        </p>
+      ) : null}
+      {saved === 'same' ? (
+        <p
+          role="status"
+          className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
+        >
+          {t('savedSame')}
+        </p>
+      ) : null}
+      {refused && kept ? (
+        <div
+          role="alert"
+          className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3"
+        >
+          <p className="font-semibold">{t('lintTitle')}</p>
+          <ul className="mt-1 list-disc ps-5 text-[length:var(--fs-sm)]">
+            {kept.issues.map((issue) => (
+              <li key={issue.code + issue.line + issue.message}>
+                {issue.line > 0 ? t('line', { line: issue.line }) + ' ' : ''}
+                {issue.message}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <form action={saveLessonAction} className="mt-6 flex flex-col gap-3">
+        <input type="hidden" name="slug" value={lesson.slug} />
+        <input type="hidden" name="locale" value={locale} />
+        <label htmlFor="source" className="font-semibold">
+          {t('sourceLabel')}
+        </label>
+        <p className="text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{t('sourceHint')}</p>
+        <textarea
+          id="source"
+          name="source"
+          defaultValue={source}
+          rows={24}
+          dir="rtl"
+          spellCheck={false}
+          className="w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] p-3 font-mono text-[length:var(--fs-sm)]"
+        />
+        <label htmlFor="changeNote" className="font-semibold">
+          {t('changeNote')}
+        </label>
+        <input
+          id="changeNote"
+          name="changeNote"
+          maxLength={200}
+          className="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] p-2"
+        />
+        <button
+          type="submit"
+          className="self-start rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] px-4 py-2 font-semibold"
+        >
+          {t('save')}
+        </button>
+      </form>
+
+      {mayPublish && lesson.versions > 0 ? (
+        <form action="/api/editor/publish" method="post" className="mt-4">
+          <input type="hidden" name="id" value={lesson.id} />
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="intent" value={lesson.published ? 'unpublish' : 'publish'} />
+          <button
+            type="submit"
+            className="rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] px-4 py-2 font-semibold"
+          >
+            {lesson.published ? t('unpublish') : t('publish')}
+          </button>
+        </form>
+      ) : null}
+    </section>
+  );
+}

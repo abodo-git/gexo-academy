@@ -6,7 +6,7 @@
  * answers "what exists and in what state", and only people who may create a lesson may
  * ask it.
  */
-import { asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import { chapters, lessons, lessonVersions, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
@@ -80,4 +80,58 @@ export async function lastChangeNotes(actor: Actor | null): Promise<Map<string, 
     if (row.note && !out.has(row.lessonId)) out.set(row.lessonId, row.note);
   }
   return out;
+}
+
+export interface EditableLessonDetail {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly status: 'draft' | 'in_review' | 'published' | 'archived';
+  readonly published: boolean;
+  readonly versions: number;
+  /** The markdown of the newest version, or null for a lesson that came from nowhere. */
+  readonly source: string | null;
+}
+
+/** One lesson, for the person about to edit it. */
+export async function getEditableLesson(
+  actor: Actor | null,
+  slug: string,
+): Promise<EditableLessonDetail | null> {
+  if (!can(actor, 'lesson:create')) return null;
+
+  const rows = await db
+    .select({
+      id: lessons.id,
+      slug: lessons.slug,
+      title: lessons.title,
+      status: lessons.status,
+      publishedAt: lessons.publishedAt,
+      versions:
+        sql<number>`(select count(*) from ${lessonVersions} where ${lessonVersions.lessonId} = ${lessons.id})`.mapWith(
+          Number,
+        ),
+    })
+    .from(lessons)
+    .where(and(eq(lessons.slug, slug), withChallenges()))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+
+  const latest = await db
+    .select({ source: lessonVersions.source })
+    .from(lessonVersions)
+    .where(eq(lessonVersions.lessonId, row.id))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    status: row.status,
+    published: isPublished(row),
+    versions: row.versions,
+    source: latest[0]?.source ?? null,
+  };
 }

@@ -74,7 +74,11 @@ for (const file of files) {
   }
 
   try {
-    const outcome = await importLesson(built.frontmatter, built.lesson, changeNote ? { changeNote } : {});
+    const outcome = await importLesson(built.frontmatter, built.lesson, {
+      ...(changeNote ? { changeNote } : {}),
+      source,
+      createdBy: 'importer',
+    });
     const kept = outcome.plan.steps.filter((step) => step.state === 'kept').length;
     const added = outcome.plan.steps.filter((step) => step.state === 'new').length;
     const label = outcome.isNewLesson ? 'created' : outcome.wrote ? 'updated' : 'same   ';

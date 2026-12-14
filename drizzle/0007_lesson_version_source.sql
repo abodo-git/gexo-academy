@@ -1,0 +1,1 @@
+ALTER TABLE "lesson_versions" ADD COLUMN "source" text;

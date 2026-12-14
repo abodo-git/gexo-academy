@@ -149,7 +149,12 @@ function parseDirectives(lines: readonly { text: string; line: number }[], issue
 
 export function parseLmd(source: string): ParsedLesson {
   const issues: Issue[] = [];
-  const lines = source.split('\n');
+  // A browser textarea submits CRLF, and a file written on Windows arrives with CRLF. The
+  // parser used to split on \n only, so every line kept a trailing \r and YAML read
+  // `sample: true` as the string "true": an editor could not save a single lesson, and the
+  // error it got named a field rather than the line ending. Normalise once, here, so every
+  // entry point - the CLI importer, the editor, a test - sees the same text.
+  const lines = source.replace(/\r\n?/g, '\n').split('\n');
 
   // Frontmatter
   let frontmatter: unknown = null;

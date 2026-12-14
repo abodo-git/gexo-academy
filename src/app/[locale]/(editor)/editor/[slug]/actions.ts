@@ -43,16 +43,20 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
     redirect(back + '?refused=lint');
   }
 
+  // The redirect is outside the try on purpose: `redirect()` works by throwing, so a
+  // redirect inside the block was caught by the failure handler and reported to the person
+  // as "the text has errors" with the error code NEXT_REDIRECT in the list.
+  let wrote = false;
   try {
     const outcome = await importLesson(built.frontmatter, built.lesson, {
       ...(changeNote ? { changeNote } : {}),
       source,
       createdBy: actor.email,
     });
+    wrote = outcome.wrote;
     revalidatePath('/' + locale + '/editor');
     revalidatePath('/' + locale + '/lessons');
     revalidatePath('/' + locale + '/lessons/' + slug);
-    redirect(back + (outcome.wrote ? '?saved=1' : '?saved=same'));
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const jar = await cookies();
@@ -64,4 +68,6 @@ export async function saveLessonAction(formData: FormData): Promise<void> {
     });
     redirect(back + '?refused=refused');
   }
+
+  redirect(back + (wrote ? '?saved=1' : '?saved=same'));
 }

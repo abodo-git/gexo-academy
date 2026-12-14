@@ -139,9 +139,26 @@ export async function unpublishLesson(actor: Actor | null, lessonId: string): Pr
   if (!row) return { ok: false, reason: 'missing' };
   if (!isPublished(row)) return { ok: false, reason: 'already-published' };
 
+  // The row's label goes back to the newest version's title with the publication it came
+  // from. Leaving it alone left a lesson labelled with the title of a version that is no
+  // longer public, and every list and every "next" link then showed a title nobody reads.
+  const latest = await db
+    .select({ content: lessonVersions.content })
+    .from(lessonVersions)
+    .where(eq(lessonVersions.lessonId, lessonId))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+  const label = (latest[0]?.content as { title?: string } | undefined)?.title;
+
   await db
     .update(lessons)
-    .set({ status: 'draft', publishedAt: null, currentVersionId: null, updatedAt: new Date() })
+    .set({
+      status: 'draft',
+      publishedAt: null,
+      currentVersionId: null,
+      ...(label ? { title: label } : {}),
+      updatedAt: new Date(),
+    })
     .where(eq(lessons.id, lessonId));
 
   return { ok: true, versionId: '', version: 0 };

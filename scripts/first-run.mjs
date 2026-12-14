@@ -2,8 +2,9 @@
  * Create .env.local on a first run, with a generated auth secret.
  * ASCII output only: it is read in a Windows console.
  */
-import { existsSync, writeFileSync } from 'node:fs';
+
 import { randomBytes } from 'node:crypto';
+import { existsSync, writeFileSync } from 'node:fs';
 
 const FILE = '.env.local';
 

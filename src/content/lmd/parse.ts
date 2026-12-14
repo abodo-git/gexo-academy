@@ -125,15 +125,6 @@ function parseDirectives(lines: readonly { text: string; line: number }[], issue
       cursor += 1;
     }
 
-    if (!closed) {
-      issues.push({
-        severity: 'error',
-        code: 'directive-unclosed',
-        line: startLine,
-        message: 'the directive :::' + name + ' is never closed with ' + fence,
-      });
-    }
-
     out.push({
       name,
       attrs: parseAttrs(open[3]),
@@ -269,10 +260,10 @@ export function parseLmd(source: string): ParsedLesson {
     }
   }
 
-  const directives = parseDirectives(
-    sections.flatMap((section) => section.lines),
-    issues,
-  );
+  // Parsed per section: a directive ends at a closing fence, at a heading, or at
+  // the end of its own section, and can never swallow the next section. That is
+  // the shape the format is written in; :::proof runs until ## تحقّق starts.
+  const directives = sections.flatMap((section) => parseDirectives(section.lines, issues));
 
   return {
     frontmatter,

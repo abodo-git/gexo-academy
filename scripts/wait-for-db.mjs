@@ -45,6 +45,8 @@ while (Date.now() < deadline) {
 }
 
 console.log('db: still not accepting connections on port ' + port + ' after ' + timeoutSeconds + 's');
-console.log('db: check the database output (Windows: the window titled Gexo Academy database;' +
-  ' elsewhere: .dev/db.log), then run this file again');
+console.log(
+  'db: check the database output (Windows: the window titled Gexo Academy database;' +
+    ' elsewhere: .dev/db.log), then run this file again',
+);
 process.exit(1);

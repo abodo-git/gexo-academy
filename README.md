@@ -1,117 +1,95 @@
 # Gexo Academy
 
-مستودع واحد لكل المشروع: الموقع الذي يراه الزائر، ولوحة الإنتاج التي تُكتب فيها الدروس وتُدار، ودليل الإنتاج الذي يقول كيف يُكتب الدرس.
+A skills academy where every lesson ends with something the learner does and
+proves. Built to the specification in `docs/academy-builder/`.
 
-كانا ثلاثة مستودعات، وصارا واحدًا: تثبيت واحد، وبناء واحد، وتشغيل واحد، ومنفذ واحد، وعنوان واحد.
+Arabic is the original, not a translation: the default tree is `/ar`, the
+document is `dir="rtl"`, and the CSS uses logical properties from the first line.
+English is prepared through `next-intl` and lives in `messages/en.json`.
 
-## التشغيل
+## What exists today
 
-**ويندوز:** انقر `start.bat` نقرتين. أول مرة يثبّت الحِزم ويبني، ثم يشغّل، ويفتح المتصفح على الموقع.
+Phase 0, the foundation: the app, the database, sign-in, the permission function,
+the design tokens, the base components, and the gates that prove it. There is no
+course yet. The home page says so in its empty state rather than inventing one.
 
-**أو من الطرفية، ثلاث خطوات:**
+| Phase | State |
+|---|---|
+| 0 Foundation | built, gates green locally, CI written and not yet run on GitHub |
+| 1 Content core | not started |
+| 2 Learning loop | not started |
+| 3 Admin and editor | not started |
+| 4 Interactive blocks and quizzes | not started |
+| 5 Commerce | not started |
+| 6 Community and ratings | not started |
+| 7 Polish and launch | not started |
+
+## Running it
 
 ```bash
 npm install
-npm run build
-npm start
+cp .env.example .env.local        # then put a 32+ character secret in it
+npm run db:server                 # a Postgres server on 127.0.0.1:5433, in another terminal
+npm run db:setup                  # migrations, then seed
+npm run dev                       # http://127.0.0.1:3000/ar
 ```
 
-ثم:
+Signing in sends a magic link. In development the link is written to
+`.dev/outbox.jsonl` instead of being emailed, and `/api/dev/outbox` returns the
+last few. There is no mail provider until phase 5, and no password anywhere.
 
-| العنوان | ما هو |
-|---|---|
-| <http://127.0.0.1:4173/> | الموقع كما يراه الزائر: الرئيسية، الخريطة، المميزات، الاشتراك |
-| <http://127.0.0.1:4173/admin/> | لوحة الإنتاج |
-| <http://127.0.0.1:4173/admin/#/settings> | الإعدادات: الخطط والأسعار |
+The database is a real Postgres wire-protocol server even locally, and the app
+connects with `postgres` the same way it will in production. Why a shim and what
+it cannot prove: `docs/decisions.md`.
 
-عملية واحدة، ومنفذ واحد (4173). لإيقافهما: أغلق النافذة، أو `Ctrl+C`.
+## Gates
 
-رسائل الطرفية و`start.bat` بالإنجليزية عمدًا: نافذة ويندوز تشوّه العربية، فتُقرأ رسالة المساعدة طلاسم وقت الحاجة إليها. العربية مكانها الواجهتان وهذا الملف.
+`npm run gate` runs them in order. Each one runs, none is described:
 
-## أين كل شيء
+| Gate | Command | What it proves |
+|---|---|---|
+| Types | `npm run typecheck` | `tsc --noEmit`, strict, no `any` escaped |
+| Lint and format | `npm run lint` | Biome 2, recommended rules plus `noExplicitAny` and `noNonNullAssertion` |
+| Unit | `npm run test` | Vitest: `can()` for every role and resource, and the environment contract |
+| Build | `npm run build` | the production build, which type-checks the app again |
+| End to end | `npm run test:e2e` | starts the database, migrates, seeds, then Playwright on two viewports: RTL, no horizontal overflow, axe with nothing serious or critical, the four states, magic-link sign-in and sign-out, English left-to-right |
 
-| المسار | ما فيه |
-|---|---|
-| `site/` | الموقع للزوار. TypeScript يُبنى إلى `site/public`، ويُقدَّم على `/` |
-| `panel/` | اللوحة: الخادم والواجهة والتخزين. تُقدَّم على `/admin/`، وواجهتها JSON على `/api/` |
-| `الوحدات/خريطة-الدروس.csv` | الخريطة: 91 درسًا في 22 فصلًا و8 مسارات. الأصل الوحيد، يقرأه الموقع واللوحة معًا |
-| `الدروس/` | نصوص الدروس: ملف لكل درس، وملف وسائطه بجواره، والقالب، وقائمة التحقق |
-| `config.json` | المنفذ، ومسارات الخريطة والدروس وملف الأسعار ومخزن اللوحة |
-| `01`–`04` | دليل الإنتاج: الصوت والنبرة، أنواع المحتوى، خط الإنتاج، بوابات الجودة |
+CI adds two things a laptop cannot: the same migrations applied to a real
+`postgres:14` service container, and a drift gate that fails if `drizzle-kit
+generate` produces a migration that is not committed.
 
-## الأوامر
+## Where things are
 
-| الأمر | ما يفعله |
-|---|---|
-| `npm run build` | يبني اللوحة ثم الموقع |
-| `npm start` | يشغّل الخادم الوحيد على 4173 |
-| `npm run serve` | بناء ثم تشغيل |
-| `npm run check` | الأنواع، ثم بوابات الخريطة والأرقام والباقات، ثم بوابة الخادم الواحد |
-| `npm run verify` | بناء، ثم كل البوابات، ومنها فحص الصفحة المبنية نفسها |
+```
+src/
+  app/[locale]/            the Arabic and English trees; (public) and (auth) groups
+  components/ui/           button, field, callout, and the four states
+  design/tokens.css        every colour, size, space and shape, light and dark
+  db/schema.ts             auth tables, profiles, user_roles
+  lib/policy.ts            can(actor, action, resource), the only permission code
+  lib/{auth,db,env,session,outbox}.ts
+  modules/users/service.ts the service layer: every function checks can() first
+  modules/catalog/         the catalogue service, empty until phase 1
+messages/ar.json           the original copy
+messages/en.json           the prepared translation
+drizzle/                   SQL migrations, generated by drizzle-kit
+docs/academy-builder/      the specification, the linter note, the format proposals
+docs/editorial/            voice and tone, content outputs, production line, quality gates
+docs/content-plan/         the 91-lesson map and lesson 1, planning material only
+docs/audit.md              what the old repository was, and what happened to each part
+docs/decisions.md          every departure from the spec, with its reason
+tests/                     unit, e2e, and the 57-case lesson-linter corpus for phase 1
+```
 
-`npm run check` يحتاج بناءً قبله: بوابة الخادم تُشغّل الملف المبني فعليًا على منفذ مؤقت وتفحص الطرق.
+## The rules that decide this project
 
-## صفحة الدرس: أين يعيش النص
-
-صفحة الدرس هي المنفَّذ، لا المقال: المتدرب يعلّم الخطوات، ويكتب الإجابات الست، ويعرف من معيار النجاح ما بقي. وتقدّمه يبقى في متصفحه بعد إعادة التحميل، ويظهر على الخريطة.
-
-**الأصل الواحد: ملف الدرس في المستودع.**
-
-| من | ماذا يفعل بالملف `الدروس/الدرس-NN.md` |
-|---|---|
-| الكاتب | يكتبه، ويبقى في المستودع بتاريخه |
-| اللوحة | تقرأه في محرّر الدرس، و**تحفظ فيه**: حفظ النص يكتب الملف، لا صفًّا في المخزن |
-| الموقع | يبني منه `site/public/lesson/N/index.html` عند كل `npm run build` |
-| البوابة | `site/scripts/check-lessons.mjs` ترفض أي انحراف بين الملف والصفحة المبنية |
-
-مخزن اللوحة يحتفظ بنسخة من النص ليعرف أي درس فيه نص وأيّه فارغ (للوحة الدروس). هذه نسخة فهرس: كل قراءة للنص، من اللوحة أو من الموقع، تأتي من الملف. فما يراه المحرّر هو ما يُبنى، بلا مزامنة ولا تصدير.
-
-**الوسائط: ملف ثانٍ بجوار الأول، لا داخله.**
-
-`الدروس/الدرس-NN.assets.md` يعلن كل صورة وفيديو يحتاجه الدرس: نوعه، وموضعه، وما يعلّمه، ونصه البديل، وتعليقه، و**برومبت إنتاجه**. الموضع يُكتب بجملة واحدة يفهمها الإنسان ويقرأها البناء: «بعد القسم 3»، «داخل القسم 4»، «خارج الصفحة». فإن انتقل قسم في النص، انتقل الإعلان معه.
-
-الوسيط الذي يمكن بناؤه فعلًا يُبنى: ورقة الإجابات في الدرس الأول أصل SVG في `site/src/media/` يُبنى مع الموقع. وما يحتاج تصويرًا أو فيديو يُعلن موضعه ببطاقة تقول ما سيُعرض فيه، لا بمربّع رمادي يبدو معطوبًا.
-
-`site/public/media.html` صفحة إنتاج داخلية: كل وسيط في موضعه، بجانب برومبته. ليست للزائر ولا تُربط من تنقّل الموقع.
-
-**ما لا تفعله الصفحة، ويجب أن يُقرأ:** لا حساب، ولا إرسال إجابات إلى خادم، ولا اقتراح لمسار. الدرس نفسه يقول ذلك في ملاحظة «اعتماد»، والصفحة تعرضها كما هي. زر النسخ يعطي المتدرب إجاباته نصًّا يرسلها بنفسه إلى من يعطيه البداية.
-
-## ما بُني، وما لم يُبنَ بعد
-
-**مبني:** الموقع بأربع صفحات، وكل رقم فيه من الخريطة. وصفحة درس واحدة كاملة، هي الدرس الأول، وهي القالب: خطوات تُعلَّم، وست إجابات تُكتب وتبقى، ومعيار نجاح يُفحص على الصفحة، وتقدّم يظهر على الخريطة، وورقة إجابات مرسومة. واللوحة: لوحة الدروس، وإعادة استيراد الخريطة، ومحرّر الدرس الذي يكتب ملف الدرس، والخطط والأسعار مع تصدير ملف واحد يقرأه الموقع.
-
-**لم يُبنَ بعد:** تسجيل الدخول، والدفع (موضعه محدد في `site/src/checkout/provider.ts`، ولا شيء فيه يُحصّل)، وإنتاج الفيديو والمقطع القصير وصورة المشاركة للدرس الأول (برومبتاتها مكتوبة في `الدروس/الدرس-01.assets.md`)، وإرسال الإجابات إلى من يقترح البداية، والنشر.
-
-## المستودعان القديمان
-
-`abodo-git/gexo-academy-panel` و`abodo-git/gexo-academy-site` لم يُحذفا ولم يُؤرشفا، لكنهما **متجاوَزان**: ما فيهما كله هنا بتاريخه الكامل، ولا يُدفع إليهما بعد اليوم.
-
----
-
-## دليل الإنتاج
-
-هذا الدليل يقول كيف نكتب درسًا ونحوّله إلى أربعة مخرجات: صفحة في الموقع، وصورة، وفيديو يوتيوب، ومقطع قصير. درس واحد يغذي الأربعة، وليست أربعة مشاريع.
-
-الهدف الأول: أن يصل المعنى إلى المتدرب فيتقن المهارة، دون مفاهيم لا يحتاجها. كل قاعدة هنا تخدم هذا الهدف، وما لا يخدمه لا مكان له.
-
-### أصل المحتوى
-كل النصوص تُكتب من الصفر بكلماتنا، وبخريطة تعلم خاصة بنا. الملفات القديمة مرجع فقط، ولا يُنقل منها نص ولا مثال ولا ترتيب.
-
-### من يقرأ ماذا، وبأي ترتيب
-
-| الترتيب | الملف | لمن | متى |
-|---|---|---|---|
-| 1 | `01-الصوت-والنبرة.md` | كل من يكتب كلمة في الأكاديمية | قبل كتابة أي سطر |
-| 2 | `02-أنواع-المحتوى.md` | من يخطط أو ينتج | قبل أول درس |
-| 3 | `الدروس/README.md` ثم `الدروس/الدرس-01.md` | كاتب الدرس | قبل كتابة درسك الأول |
-| 4 | `الدروس/القالب.md` | كاتب الدرس | عند بدء كل درس |
-| 5 | `03-خط-الإنتاج.md` | من ينتج الأصول | بعد اعتماد نص الدرس |
-| 6 | `04-بوابات-الجودة.md` | كل من يراجع قبل النشر | قبل كل نشر |
-| 7 | `الدروس/قائمة-التحقق.md` | كاتب الدرس ومراجعه | آخر خطوة قبل التسليم |
-| 8 | `الوحدات/README.md` والقالب والخريطة | من يخطط فصلًا | عند بدء فصل جديد |
-
-### ما لم يُبنَ بعد في المنتج
-لا تسجيل دخول، ولا حساب متدرب، ولا دفع. الملفات تصف ما يجب أن يفعله المنتج، وما يحتاج إلى شيء غير موجود يُنفَّذ يدويًا ويُقال ذلك في موضعه.
-
-### ما تغيّر عن خطة الـ91 درسًا
-الخطة قالت ثلاثة أصول لكل درس. صارت أربعة بعد قرارك: صفحة وصورة وفيديو ومقطع قصير.
+1. The learning loop is built before payment.
+2. Arabic is the original; logical CSS properties from the first line.
+3. Content is data, validated by Zod. Never raw HTML, never executable MDX.
+4. Permissions live in one `can()`, called from the service layer. The UI hides
+   buttons; it never decides.
+5. Prices are copied and the old one retired, never edited in place.
+6. Access comes from `entitlements` alone, written by webhooks, never from a
+   browser redirect after payment.
+7. Every screen has four states: loading, empty, error, done.
+8. No third-party tracking. Numbers are computed from our own database.

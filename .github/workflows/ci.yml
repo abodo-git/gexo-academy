@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gexo_academy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/gexo_academy
+      DATABASE_URL_EXTERNAL: "1"
+      BETTER_AUTH_SECRET: ci-secret-that-is-long-enough-for-the-schema-32
+      BETTER_AUTH_URL: http://127.0.0.1:3100
+      DEV_OUTBOX: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Lint and format
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test
+      - name: Migrations against a real Postgres
+        run: npm run db:migrate
+      - name: Schema and migrations agree
+        run: |
+          npx drizzle-kit generate
+          git diff --exit-code drizzle/ || (echo 'drizzle/ is behind src/db/schema.ts: commit the generated migration' && exit 1)
+      - name: Seed
+        run: npm run db:seed
+      - name: Build
+        run: npm run build
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+      - name: End to end, accessibility and RTL screenshots
+        run: npm run test:e2e
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtl-screenshots
+          path: test-results/shots
+          if-no-files-found: ignore

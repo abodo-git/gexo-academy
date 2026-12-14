@@ -1,0 +1,140 @@
+# Decisions
+
+Every departure from the spec's defaults, with the reason. The spec lives in
+`docs/academy-builder/`; a line here is a recorded change, which is what the spec
+allows, not an override.
+
+## Phase 0
+
+### Brand, language, stack
+Brand is Gexo Academy (header, metadata). Arabic is the original: the default tree
+is `/ar`, `dir="rtl"` comes from the route segment, and the bare domain redirects
+to `/ar`. English exists as a full message catalogue and a route, so a translator
+writes `messages/en.json` and nothing else.
+
+Versions came from `npm view` on 14 December 2026 under ref 02's rule (newest
+stable published at least 14 days earlier), not from memory: next 16.4.6, react
+19.1.10, typescript 7.0.2, tailwindcss 4.3.5, next-intl 4.16.2, drizzle-orm
+0.45.4, drizzle-kit 0.31.11, postgres 3.4.10, better-auth 1.7.29, zod 4.6.7,
+vitest 5.1.2, @playwright/test 1.65.1, @axe-core/playwright 4.14.1,
+@biomejs/biome 2.6.9, @electric-sql/pglite 0.6.1, @electric-sql/pglite-socket
+0.3.1. `playwright-core` is pinned to 1.65.1 by an npm override because the axe
+adapter pulled a second copy and the two type sets disagreed inside `next build`.
+
+### The database sits behind a socket, and why
+This machine has the Postgres client tools and no server binary. The first attempt
+put the embedded Postgres (PGlite) inside the Next server, and it failed at
+runtime with "PGlite failed to initialize properly" once bundled, while working
+fine in a plain Node process. That is a constraint of the environment, not a
+preference, and it is why a shim sits between the app and a database that is right
+there:
+
+- `npm run db:server` starts a real Postgres wire-protocol server on
+  127.0.0.1:5433 (embedded Postgres behind `@electric-sql/pglite-socket`).
+- The application imports nothing from PGlite. It connects with `postgres`, the
+  same driver production will use, to `DATABASE_URL`.
+- Migrations are plain SQL in `drizzle/`, applied by `scripts/migrate.ts`.
+
+What PGlite cannot prove, and where the gap closes: extension behaviour,
+concurrency and pooling under load, anything version-specific between Postgres 14
+and the embedded build, and the hosted provider's network. CI closes it:
+`.github/workflows/ci.yml` runs a `postgres:14` service container, applies the same
+migrations to it, and fails if `drizzle-kit generate` produces a file that is not
+committed, which is what schema and migrations drifting apart looks like. The
+development shim is never the only place a migration is proven.
+
+Consequence: the local shim serves one client at a time, so the pool defaults to
+`max: 1` (`DATABASE_POOL_MAX` raises it). Production sets it higher. A larger pool
+against the shim produced ECONNRESET and a 500 on the signed-in page, found by the
+E2E gate.
+
+### Locale routing without middleware
+The spec does not require middleware. next-intl normally infers the request locale
+from one; without it the locale is passed explicitly. Rather than add a
+`middleware.ts` whose file convention changed in Next 16, every server component
+asks for its locale from the route segment (`getTranslations({ locale, namespace })`,
+`getMessages({ locale })`), and the root redirect lives in `next.config.ts`. Locale
+detection is off: a visitor lands in Arabic, which is what "Arabic is the original"
+means in practice.
+
+### The header is cached with the layout
+Signing out left the sign-out button on screen, because the header renders in the
+layout and the client router cache kept it. The sign-out action calls
+`revalidatePath('/', 'layout')` before redirecting. Found by the E2E gate, not by
+reading the code.
+
+### Fonts
+Body is IBM Plex Sans Arabic (400/600/700, copied from
+`@fontsource/ibm-plex-sans-arabic` into `src/fonts/`), headings are Amiri (400/700,
+carried over). Both self-hosted through `next/font/local`; no request leaves the
+page for a font. The pair is the user's to overturn; nothing else depends on it.
+
+### Recorded as deferred, which is a decision
+- **Hosting and preview deploys.** No credential for any provider, so phase 0
+  ships CI gates only. When the account exists the deploy step joins the same
+  workflow; until then nobody is pretending it is wired.
+- **Production email provider.** Resend, Postmark or SES, decided with the user in
+  phase 5 because it is his account. Until then the magic link is written to
+  `.dev/outbox.jsonl` and read through `/api/dev/outbox`, which answers 404 outside
+  development.
+
+### Carried forward as rules from the audit
+- **Progress lives on the server from the first line.** The previous build kept it
+  in `localStorage`; that version is not ported even temporarily, because a
+  temporary client store is what becomes permanent. Phase 0 stores no learner
+  state at all.
+- **Prices are rows with `valid_from`/`valid_to`, never an in-place edit.** The
+  previous panel edited `amountMinor` in place. Its validation rules (integer minor
+  units, annual cheaper than twelve months, a diff shown before saving) are worth
+  keeping when phase 5 builds the price rows.
+
+## Phase 1 decisions, taken but not implemented
+
+### The lesson linter is a function, not a script
+`docs/academy-builder/LINTER-NOTES.md` records what is wrong with the supplied
+`lint_lesson_md.py`. The contract:
+- Zod is the schema and `lintLesson` builds on it; one source of truth.
+- Unknown block types are rejected by the registry, not by a regex.
+- Every check must be able to fail, and each one gets a file that proves it does.
+- No early return that skips the general checks: one error never hides another.
+- One bad file never stops a batch, and every file gets a report line.
+- The supplied CLI becomes a thin wrapper over the function; the original stays in
+  the spec folder next to the note.
+- The 57-case corpus in `tests/fixtures/lint-corpus/` is the linter's own suite.
+  `run_corpus.py` is green and stays as a regression test; `run_corpus.py --target`
+  is the ordered fix list and must not be rewritten to match the code.
+
+### The LMD format, from `lmd-format-proposals.md`
+- There are **20 blocks, not 23**: 9 textual and 11 interactive. Six have syntax in
+  ref 05, three can be plain markdown with a fixed conversion rule, eleven have none.
+- The first version ships **16**. Out, with reasons: `hotspot` (an author cannot
+  place coordinates without a preview, and a plausible lesson with the wrong hotspot
+  is the worst thing this product could ship), `compare`, `diagram` (no sanitiser
+  specified), `code-playground` (the only block that executes code).
+- `proof.accept` becomes `accept="xlsx,csv,ods" maxMB=10`, required whenever
+  `kind=file`: the gap that let a lesson ask for a spreadsheet and accept a PNG.
+- `step.id` is an importer concern, not a format one: optional `{#step-create}`,
+  else a hash of the title on first import, matched on re-import by id, then title,
+  then position. A surviving step is never renumbered.
+- `- [ ]` is resolved by scope, not by new syntax: checklist inside `:::checklist`,
+  options inside `:::quiz-inline`, criteria inside `:::proof`, and anywhere else is
+  an error. That last clause matters because today it passes silently.
+- Multi-answer questions change the schema, not the syntax: `answer` becomes
+  `answers: number[]`.
+- `review: auto` is legal only where the platform judges without reading content:
+  `classification`, `link`, and `file` (type and size only, and only with `accept`).
+  Never for `screenshot`, `recording`, `setting`, `message` or `text`. All three
+  sample lessons therefore use `manual`.
+- Nesting is one level, `:::` outer and `::::` inner. An unknown directive is an
+  error, not a warning.
+- The five follow-on edits to ref 05 are made in `docs/academy-builder/` in the same
+  commit that implements them, and noted here. A spec that drifts from the code is
+  the same fault as a user-facing line that describes behaviour the code no longer
+  has.
+
+### What was kept from the previous build
+The four editorial guides moved to `docs/editorial/`: they say what the spec says
+and carry before/after examples the spec does not. The 91-lesson map and lesson
+files moved to `docs/content-plan/` as planning material, not app data. The
+contrast-checked token values became `src/design/tokens.css`. Everything else was
+deleted; `docs/audit.md` says what and why.

@@ -88,7 +88,16 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   // milliseconds - so the machine is busy, not the rule broken. docs/decisions.md records it.
   // The mobile skip that used to sit here is gone: desktop owns this test, so mobile never runs
   // it and there is nothing to skip.
+  //
+  // This test has failed first and passed on retry three runs running. A timeout that says only
+  // "Test timeout" is a guess, so each phase now prints what it cost, and the log names the phase
+  // that ate the minute. Alone the whole test is 5.3s; in company it has taken over a minute.
+  test.setTimeout(150_000);
+  const t0 = Date.now();
+  const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
+
   await context.addCookies(await signIn(browser, OWNER));
+  mark('signed in');
 
   // The work is not finished yet: no ticks, so nothing to earn a completion with.
   await clearTicks(page);
@@ -100,12 +109,14 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
 
   // The queue lists it, and opening it shows what was sent.
+  mark('proof sent');
   await page.goto('/ar/review');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('مراجعة الإثباتات');
   // The queue can hold several proofs for the same lesson: one per person.
   await page.getByRole('link', { name: 'اكتب هدفك بجملة فيها رقم وموعد' }).first().click();
   await expect(page).toHaveURL(/\/ar\/review\/[0-9a-f-]{36}$/);
   await expect(page.getByText('أرسل عشرة طلبات عمل قبل آخر الشهر.')).toBeVisible();
+  mark('queue opened');
 
   // Mobile owns the full run; desktop keeps contrast, which is the part that varies with width.
   const axe =
@@ -118,6 +129,7 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
     fullPage: true,
     animations: 'disabled',
   });
+  mark('axe and shot');
 
   // A redo with no reason is refused: a learner told "again" learns nothing.
   await page.getByRole('button', { name: 'أعده' }).click();
@@ -132,16 +144,19 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await page.goto(LESSON);
   await expect(page.getByText('مقبول')).toBeVisible();
   await expect(page.getByText('اكتمل الدرس')).toHaveCount(0);
+  mark('accepted');
 
   // Now the steps: the last tick is the door that has to notice an accepted proof.
   await clickUntilNone(page, 'أنجزت هذه الخطوة');
   await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
+  mark('steps ticked');
   await expect(page.getByText('اكتمل الدرس')).toBeVisible();
   await page.screenshot({
     path: 'test-results/shots/lesson-completed.png',
     fullPage: true,
     animations: 'disabled',
   });
+  mark('completed shot');
 
   // The catalogue says so too: a finished lesson is marked where it is chosen from,
   // and the badge comes from the same row the lesson page reads.

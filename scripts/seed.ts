@@ -11,6 +11,9 @@ import { db } from '../src/lib/db.ts';
 const SAMPLE = [
   { id: 'sample-learner', name: 'Sample Learner', email: 'learner@sample.invalid', role: 'learner' as const },
   { id: 'sample-owner', name: 'Sample Owner', email: 'owner@sample.invalid', role: 'owner' as const },
+  // An editor is not a reviewer: the editor writes and reads drafts, and cannot accept a
+  // proof or publish. The file-access test needs a person with exactly that shape.
+  { id: 'sample-editor', name: 'Sample Editor', email: 'editor@sample.invalid', role: 'editor' as const },
 ];
 
 async function main(): Promise<void> {

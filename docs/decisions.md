@@ -366,3 +366,17 @@ right and the lesson stays unfinished forever. The order of the phases exists to
 loop closing at each step; breaking it here is what that order is for, and it is written
 down rather than left for the next reader to infer. Phase 3 keeps the rest of the
 dashboard: the editor, the publishing flow, roles, audit.
+
+### Phase 2's acceptance chain cannot run until phase 3 publishes a lesson
+`10-build-phases.md` asks for one test: "زائر ← تسجيل ← درس ← إثبات ← تحقّق ← التالي". It
+cannot be written today, and the reason is a fact rather than a gap in the tests: policy
+lets only content editors read a draft, and nothing is published, so a visitor who signs
+up sees an empty catalogue and no lesson to open. A test that signed someone up and then
+opened `start-01-six-tasks` would sit waiting for a file input that never renders - which
+is exactly what it did, for thirty seconds, until the timeout said so.
+
+Two things follow. The chain test belongs with the publish path in phase 3, and it is the
+acceptance criterion for both. And the file-access test uses an editor as the sender and
+the owner as the reviewer, because a proof's file must be readable by a second person who
+is not the one who sent it - the seed now has `editor@sample.invalid` for exactly that
+shape, since an editor reads drafts and cannot review.

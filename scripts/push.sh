@@ -23,6 +23,14 @@ cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || die "working tree is not clean; commit first, so the gate describes the tree that is pushed"
 [ -s "$TOKEN_FILE" ] || die "no GitHub token at $TOKEN_FILE"
 
+# A server left on the gate's port from an interrupted run would answer the gate's
+# requests, so the gate would test code it did not build. Measured: an aborted launch
+# left one behind and two builds wrote into .next at once.
+gate_port=${GATE_PORT:-3100}
+if command -v ss >/dev/null 2>&1 && ss -ltn 2>/dev/null | grep -q ":${gate_port} "; then
+  die "port ${gate_port} is already in use; something else is serving, so the gate would test it"
+fi
+
 head_sha=$(git rev-parse HEAD)
 printf 'gate: running on %s\n' "$head_sha"
 

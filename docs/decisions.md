@@ -405,3 +405,10 @@ it an invented violation to prove it catches one, then holds the real source to 
 The three doors - a tick, a submission, a review decision - all call `syncCompletion`,
 which sets the state in both directions: a lesson whose accepted proof is replaced and
 sent back for review is no longer finished.
+
+One more distinction worth keeping: `completed_at` is an event that happened, and an event
+is recorded rather than derived. The state follows the event. So the column stays, the
+calculation stays in one function, and the guard keeps it that way - including the same
+write spelled as `UPDATE ... SET state` or `INSERT INTO ... state`. A column named through
+a variable is the one shape the scanner cannot see, and it is named here rather than
+pretended away.

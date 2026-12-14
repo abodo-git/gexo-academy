@@ -18,6 +18,22 @@ const WRITER = 'src/modules/lessons/proofs.ts';
 
 const WRITE_BLOCK = /\.(set|values)\(\s*\{([\s\S]*?)\}\s*\)/g;
 const COMPLETION_FIELD = /^\s*(state|completedAt)\s*:/m;
+/** The same write spelled as SQL, looked for inside string literals only: a Drizzle
+ *  `.set({ state })` is code, and matching code here would flag the one legitimate writer
+ *  and every reader. A column named through a variable is the shape this cannot see, and
+ *  that one stays named in the decision record rather than pretended away. */
+const SQL_STATEMENT = /\b(?:UPDATE|INSERT\s+INTO)\b[^;]{0,500}/gi;
+const SQL_WRITES_COLUMN = /\b(?:state|completed_at)\b/i;
+const SQL_IS_A_WRITE = /\b(?:SET|VALUES)\b|\(/i;
+
+function writesTheColumnInSql(text: string): boolean {
+  for (const statement of text.matchAll(SQL_STATEMENT)) {
+    const sql = statement[0];
+    if (SQL_WRITES_COLUMN.test(sql) && SQL_IS_A_WRITE.test(sql)) return true;
+  }
+  return false;
+}
+const STRING_LITERAL = /'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g;
 
 export interface SourceFile {
   readonly path: string;
@@ -31,6 +47,9 @@ export function completionWritesOutsideSync(files: readonly SourceFile[]): strin
     for (const match of file.text.matchAll(WRITE_BLOCK)) {
       const block = match[2] ?? '';
       if (COMPLETION_FIELD.test(block)) offenders.push(`${file.path}: ${match[0].slice(0, 60)}`);
+    }
+    for (const literal of file.text.matchAll(STRING_LITERAL)) {
+      if (writesTheColumnInSql(literal[0])) offenders.push(`${file.path}: a raw SQL write to the column`);
     }
   }
   return offenders;

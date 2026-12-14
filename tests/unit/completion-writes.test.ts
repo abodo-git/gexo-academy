@@ -27,6 +27,14 @@ describe('the completion column', () => {
     expect(completionWritesOutsideSync(invented)).toHaveLength(2);
   });
 
+  it('catches the same write spelled as SQL', () => {
+    const invented = [
+      { path: 'src/somewhere/else.ts', text: 'db.execute("UPDATE progress SET state = completed")' },
+      { path: 'src/somewhere/else.ts', text: 'db.execute("INSERT INTO progress (state) VALUES ($1)")' },
+    ];
+    expect(completionWritesOutsideSync(invented)).toHaveLength(2);
+  });
+
   it('allows the one writer, and a read', () => {
     const fine = [
       { path: 'src/modules/lessons/proofs.ts', text: 'db.update(progress).set({ state: "completed" })' },

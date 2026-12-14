@@ -3,6 +3,7 @@ import { EmptyState } from '@/components/ui/states';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
 import { listPublishedTracks } from '@/modules/catalog/service';
+import { listResumeLessons } from '@/modules/lessons/progress';
 
 export default async function HomePage({ params }: { readonly params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -10,6 +11,7 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
   const t = await getTranslations({ locale, namespace: 'home' });
   const actor = await getActor();
   const tracks = await listPublishedTracks(actor);
+  const resume = await listResumeLessons(actor);
 
   const loop = [
     { key: 'loopRead', title: 'اقرأ' },
@@ -47,6 +49,26 @@ export default async function HomePage({ params }: { readonly params: Promise<{ 
           ))}
         </ol>
       </section>
+
+      {/* Only what the person left open. A visitor sees no block at all rather than an
+          empty one: "continue" with nothing to continue is noise. */}
+      {resume.length > 0 ? (
+        <section className="pt-4">
+          <h2 className="mb-3">{t('resumeTitle')}</h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {resume.map((lesson) => (
+              <li key={lesson.slug}>
+                <Link
+                  href={'/lessons/' + lesson.slug}
+                  className="text-[var(--accent)] underline-offset-4 hover:underline"
+                >
+                  {lesson.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="pt-4">
         <h2 className="mb-5">{t('tracksTitle')}</h2>

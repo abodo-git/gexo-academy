@@ -7,7 +7,7 @@
  * - a step is recorded by id, so inserting a step above a finished one does not move
  *   that person's tick onto a different step.
  */
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { lessons, progress } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
@@ -124,4 +124,37 @@ export async function listStartedLessons(actor: Actor | null): Promise<ReadonlyS
 export async function lessonIdForSlug(slug: string): Promise<string | null> {
   const rows = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.slug, slug)).limit(1);
   return rows[0]?.id ?? null;
+}
+
+/** A person's own lessons, for the two places that show them: the catalogue marks
+ *  every lesson, the home page offers the one they left open. */
+export async function progressByLesson(
+  actor: Actor | null,
+): Promise<ReadonlyMap<string, 'in_progress' | 'completed'>> {
+  if (!actor || !can(actor, 'progress:update')) return new Map();
+  const rows = await db
+    .select({ lessonId: progress.lessonId, state: progress.state })
+    .from(progress)
+    .where(eq(progress.userId, actor.id));
+  return new Map(rows.map((row) => [row.lessonId, row.state]));
+}
+
+export interface ResumeLesson {
+  readonly slug: string;
+  readonly title: string;
+}
+
+/** The lessons this person started and has not finished, newest first. A finished
+ *  lesson is not "resume", and a draft is not the learner's to resume. */
+export async function listResumeLessons(actor: Actor | null, limit = 3): Promise<readonly ResumeLesson[]> {
+  if (!actor || !can(actor, 'progress:update')) return [];
+  return db
+    .select({ slug: lessons.slug, title: lessons.title })
+    .from(progress)
+    .innerJoin(lessons, eq(lessons.id, progress.lessonId))
+    .where(
+      and(eq(progress.userId, actor.id), eq(progress.state, 'in_progress'), isNotNull(lessons.publishedAt)),
+    )
+    .orderBy(desc(progress.updatedAt))
+    .limit(limit);
 }

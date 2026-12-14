@@ -119,4 +119,10 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
   await expect(page.getByText('اكتمل الدرس')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/lesson-completed.png', fullPage: true });
+
+  // The catalogue says so too: a finished lesson is marked where it is chosen from,
+  // and the badge comes from the same row the lesson page reads.
+  await page.goto('/ar/lessons');
+  await expect(page.getByText('اكتمل', { exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/catalog-finished.png', fullPage: true });
 });

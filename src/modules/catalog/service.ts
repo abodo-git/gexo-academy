@@ -9,6 +9,7 @@ import type { Lesson } from '@/content/lesson/schema';
 import { chapters, lessons, lessonVersions, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { progressByLesson } from '@/modules/lessons/progress';
 
 export interface TrackSummary {
   readonly slug: string;
@@ -109,11 +110,15 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
 }
 
 export interface CatalogLesson {
+  /** The row id: progress is keyed on it, so the catalogue can say "finished". */
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly position: number;
   readonly published: boolean;
   readonly sample: boolean;
+  /** This reader's own state, and null for a lesson they have not started. */
+  readonly state: 'in_progress' | 'completed' | null;
 }
 
 export interface CatalogChapter {
@@ -144,6 +149,7 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
       chapterSlug: chapters.slug,
       chapterTitle: chapters.title,
       chapterPosition: chapters.position,
+      lessonId: lessons.id,
       lessonSlug: lessons.slug,
       lessonTitle: lessons.title,
       lessonPosition: lessons.position,
@@ -155,6 +161,8 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
     .innerJoin(chapters, eq(chapters.trackId, tracks.id))
     .leftJoin(lessons, eq(lessons.chapterId, chapters.id))
     .orderBy(tracks.position, chapters.position, lessons.position);
+
+  const states = await progressByLesson(actor);
 
   const byTrack = new Map<
     string,
@@ -180,17 +188,19 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
       };
       track.chapters.set(row.chapterSlug, chapter);
     }
-    if (!row.lessonSlug || !row.lessonTitle) continue;
+    if (!row.lessonId || !row.lessonSlug || !row.lessonTitle) continue;
 
     const published = row.lessonPublishedAt !== null;
     const access = row.lessonAccess === 'paid' ? 'paid' : 'free';
     if (!can(actor, 'lesson:read', { kind: 'lesson', access, published })) continue;
     chapter.lessons.push({
+      id: row.lessonId,
       slug: row.lessonSlug,
       title: row.lessonTitle,
       position: row.lessonPosition ?? 0,
       published,
       sample: row.lessonSample === true,
+      state: states.get(row.lessonId) ?? null,
     });
   }
 

@@ -48,6 +48,16 @@ export default async function CatalogPage({ params }: { readonly params: Promise
                           {t('draft')}
                         </span>
                       )}
+                      {lesson.state === 'completed' ? (
+                        <span className="rounded-[var(--radius-sm)] bg-[var(--ok)] px-2 py-0.5 text-[length:var(--fs-xs)] font-semibold text-[var(--surface)]">
+                          {t('finished')}
+                        </span>
+                      ) : null}
+                      {lesson.state === 'in_progress' ? (
+                        <span className="rounded-[var(--radius-sm)] border border-[var(--line-strong)] px-2 py-0.5 text-[length:var(--fs-xs)] text-[var(--ink-muted)]">
+                          {t('started')}
+                        </span>
+                      ) : null}
                       {lesson.sample ? (
                         <span className="rounded-[var(--radius-sm)] border border-dashed border-[var(--warn-ink)] px-2 py-0.5 text-[length:var(--fs-xs)] text-[var(--warn-ink)]">
                           {t('sample')}

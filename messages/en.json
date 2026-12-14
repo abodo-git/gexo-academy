@@ -23,7 +23,8 @@
     "tracksTitle": "Tracks",
     "tracksEmptyTitle": "No published track yet",
     "tracksEmptyBody": "Tracks appear here once their lessons are reviewed. Until then we show nothing we have not checked.",
-    "tracksLoading": "Loading tracks"
+    "tracksLoading": "Loading tracks",
+    "resumeTitle": "Pick up where you left off"
   },
   "states": {
     "loading": "Loading",
@@ -128,7 +129,9 @@
     "emptyTitle": "No lesson is available to you yet",
     "emptyBody": "Only published lessons appear here. If you know a lesson exists, it is either a draft or you are not one of its reviewers.",
     "draft": "Draft",
-    "sample": "Sample lesson"
+    "sample": "Sample lesson",
+    "finished": "Finished",
+    "started": "Open"
   },
   "review": {
     "title": "Proof review",

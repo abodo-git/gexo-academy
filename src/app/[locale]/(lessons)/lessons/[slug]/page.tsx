@@ -177,6 +177,9 @@ export default async function LessonPage({
           {submitted ? (
             <p className="mt-2 mb-0 text-[length:var(--fs-sm)] font-semibold text-[var(--ink)]">
               {t('proofStatus')}: {t('status_' + submitted.status)}
+              {submitted.feedback ? (
+                <span className="ms-2 font-normal text-[var(--ink-muted)]">«{submitted.feedback}»</span>
+              ) : null}
             </p>
           ) : null}
           {proofNotice ? (
@@ -199,6 +202,15 @@ export default async function LessonPage({
             ))}
           </ul>
 
+          {/* A new proof replaces the old one and sends the lesson back to the queue.
+              That is the right offer after a redo and a real cost after an accept, so the
+              learner is told which one they are looking at rather than finding the form
+              gone or the decision silently undone. */}
+          {actor && submitted && (submitted.status === 'accepted' || submitted.status === 'auto_ok') ? (
+            <p className="mt-4 mb-0 rounded-[var(--radius-sm)] border border-dashed border-[var(--line-strong)] p-3 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+              {t('proofReplaces')}
+            </p>
+          ) : null}
           {actor ? (
             <form action={submitProofAction} className="mt-4 flex flex-col gap-3">
               <input type="hidden" name="slug" value={lesson.slug} />

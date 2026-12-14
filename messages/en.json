@@ -119,7 +119,8 @@
     "notice_file-size": "The file is larger than the limit.",
     "notice_file-empty": "The file is empty.",
     "notice_link-failed": "The link did not open. Check that it works and starts with https.",
-    "completedBadge": "Lesson complete"
+    "completedBadge": "Lesson complete",
+    "proofReplaces": "Sending a new proof replaces this one and puts the lesson back in the review queue."
   },
   "catalog": {
     "title": "Lessons",

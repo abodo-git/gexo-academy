@@ -119,7 +119,8 @@
     "notice_file-size": "الملف أكبر من الحد المسموح.",
     "notice_file-empty": "الملف فارغ.",
     "notice_link-failed": "الرابط لم يفتح. تأكد أنه يعمل وأنه يبدأ بـ https.",
-    "completedBadge": "اكتمل الدرس"
+    "completedBadge": "اكتمل الدرس",
+    "proofReplaces": "إرسال إثبات جديد يستبدل هذا الإثبات ويرجع الدرس إلى قائمة المراجعة."
   },
   "catalog": {
     "title": "الدروس",

@@ -118,7 +118,8 @@ npm run push
 ```
 
 That is the whole procedure: it refuses a dirty tree, runs `npm run gate`, and only
-then pushes to `main`. The gate and the push are one command so that "I pushed it"
+then pushes to `main`. It reads a token from the file named by `GITHUB_TOKEN_FILE`, or
+from `~/.config/gexo/github-token`. The gate and the push are one command so that "I pushed it"
 means the gate ran. `npm run hooks` points git at `.githooks/`, which runs the same
 gate before any push typed by hand. The hook is untested here: this machine forces
 `core.hooksPath=/dev/null` through the environment for the agent's own commands, so

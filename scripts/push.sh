@@ -8,7 +8,9 @@ set -euo pipefail
 
 BRANCH=main
 REMOTE=github.com/abodo-git/gexo-academy.git
-TOKEN_FILE=${GITHUB_TOKEN_FILE:-/home/sandbox/.vault/github-token-abodo-git-cf9c87/password}
+# A file holding a GitHub token with push access. Set GITHUB_TOKEN_FILE, or put the
+# token in ~/.config/gexo/github-token. Nothing here names a machine-specific path.
+TOKEN_FILE=${GITHUB_TOKEN_FILE:-$HOME/.config/gexo/github-token}
 
 die() {
   printf 'push refused: %s\n' "$1" >&2

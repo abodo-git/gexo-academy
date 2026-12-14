@@ -28,6 +28,11 @@ const FIXTURE_TITLE = LESSON_TITLE;
  *  `finally`, because the failure mode this replaces was a spec that failed before its own
  *  restore step and left a lesson published for every spec that ran after it. */
 async function restoreFixture(browser: Browser): Promise<void> {
+  // Its own budget: the failure this replaces was a restore that started at 239s of a 240s test
+  // and was reported as the test's failure. A hook that runs out of someone else's clock cannot
+  // say what went wrong.
+  test.setTimeout(90_000);
+  const started = Date.now();
   const owner = await browser.newContext();
   try {
     await signIn(owner, OWNER);
@@ -41,6 +46,7 @@ async function restoreFixture(browser: Browser): Promise<void> {
     }
   } finally {
     await owner.close();
+    console.log(`[restore] ${Date.now() - started}ms`);
   }
 }
 
@@ -57,6 +63,8 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
   // Three sign-ins and a full publish cycle: under a gate that runs the whole suite the
   // same steps take twice as long, and a timeout that fits alone fails in company.
   test.setTimeout(240_000);
+  const t0 = Date.now();
+  const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
   try {
     // 1. A visitor: the direct link does not exist, and the catalogue says so.
     const visitor = await browser.newContext();
@@ -66,6 +74,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
     await expect(visitorPage.getByText(LESSON_TITLE)).toHaveCount(0);
 
+    mark('visitor done');
     // 2. An editor: the tree is theirs, the publish switch is not.
     const editor = await browser.newContext();
     await signIn(editor, EDITOR);
@@ -82,6 +91,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     const lessonId = await row.getAttribute('data-lesson-id');
     expect(lessonId).toMatch(/^[0-9a-f-]{36}$/);
 
+    mark('editor page done');
     // 3. The same editor posts the form directly, the way a determined person would.
     const refused = await editor.request.post('/api/editor/publish', {
       form: { id: lessonId ?? '', intent: 'publish', locale: 'ar' },
@@ -92,9 +102,11 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     expect(refusalPage?.status()).toBe(200);
     await expect(editorPage.getByText('لم يُنفَّذ: دورك لا ينشر.')).toBeVisible();
 
+    mark('editor refusal done');
     // 4. Still not public: the visitor's page has not changed.
     expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
 
+    mark('visitor still 404');
     // 5. The owner publishes, and the visitor's page is the proof.
     const owner = await browser.newContext();
     await signIn(owner, OWNER);
@@ -104,6 +116,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await ownerRow.getByRole('button', { name: 'انشر' }).click();
     await expect(ownerPage).toHaveURL(/done=publish/);
     await expect(ownerPage.getByText('نُشر الدرس.')).toBeVisible();
+    mark('owner published');
 
     expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(200);
     await expect(visitorPage.getByRole('heading', { name: LESSON_TITLE })).toBeVisible();

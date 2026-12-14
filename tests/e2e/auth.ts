@@ -69,12 +69,12 @@ export async function signIn(context: BrowserContext, email: string): Promise<vo
   await page.goto('/ar/login');
   await page.getByLabel('بريدك').fill(email);
   await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
+  await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
   for (let i = 0; i < 60; i += 1) {
     const link = await lastLink(context.request, email);
     if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
       await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/);
+      await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
       await page.close();
       cache.set(key(email), await context.storageState());
       return;

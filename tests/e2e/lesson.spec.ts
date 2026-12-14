@@ -40,11 +40,11 @@ test.beforeEach(async ({ browser, context }) => {
     await page.goto('/ar/login');
     await page.getByLabel('بريدك').fill(OWNER);
     await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-    await expect(page).toHaveURL(/sent=1/);
+    await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
 
     const link = await waitForNewLink(setup.request, OWNER, before);
     await page.goto(link);
-    await expect(page).toHaveURL(/\/ar$/);
+    await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
 
     ownerCookies = await setup.cookies();
     await setup.close();

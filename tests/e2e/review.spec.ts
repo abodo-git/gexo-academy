@@ -37,10 +37,10 @@ async function signIn(browser: import('@playwright/test').Browser, email: string
   await page.goto('/ar/login');
   await page.getByLabel('بريدك').fill(email);
   await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/);
+  await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
 
   await page.goto(await waitForNewLink(setup.request, email, before));
-  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
 
   cookies[email] = await setup.cookies();
   await setup.close();

@@ -62,6 +62,9 @@ try {
   // The importer writes rows, so it is checked where rows exist.
   const imported = await run('npx', ['tsx', 'scripts/import-check.ts']);
   if (imported !== 0) throw new Error('the importer check failed');
+  // The lesson pages render the catalogue, so the gate has to have one.
+  const lessons = await run('npx', ['tsx', 'scripts/import-lessons.ts', 'content/lessons']);
+  if (lessons !== 0) throw new Error('importing content/lessons failed');
   const code = await run('npx', ['playwright', 'test', ...extra]);
   stop();
   process.exit(code);

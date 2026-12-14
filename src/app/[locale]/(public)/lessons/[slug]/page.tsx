@@ -1,0 +1,143 @@
+import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { cache } from 'react';
+import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
+import { getActor } from '@/lib/session';
+import { getLessonForReading } from '@/modules/catalog/service';
+
+/** A read-only lesson: what a learner reads, rendered from the stored version.
+ *  Nothing here edits or grades; the page shows what the catalogue holds, and
+ *  refuses to show what the policy would refuse. */
+/**
+ * One lookup per request, shared by the metadata and the page, so the refusal is
+ * decided once and the title never comes from a lesson the page did not render.
+ */
+const loadLesson = cache(async (slug: string) => {
+  const actor = await getActor();
+  return getLessonForReading(actor, slug);
+});
+
+export async function generateMetadata({
+  params,
+}: {
+  readonly params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { slug } = await params;
+  const lesson = await loadLesson(slug);
+  if (!lesson) notFound();
+  return { title: lesson.title, description: lesson.summary };
+}
+
+export default async function LessonPage({
+  params,
+}: {
+  readonly params: Promise<{ locale: string; slug: string }>;
+}) {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: 'lesson' });
+  const lesson = await loadLesson(slug);
+
+  // No row, or a row this reader may not read: the same answer, so a draft's
+  // existence is not revealed to someone who may not see it.
+  if (!lesson) notFound();
+
+  const labels: BlockLabels = {
+    unknownBlock: t('unknownBlock'),
+    malformedBlock: t('malformedBlock'),
+    embedRefused: t('embedRefused'),
+    imageMissing: t('imageMissing'),
+    videoMissing: t('videoMissing'),
+    answerKey: t('answerKey'),
+  };
+
+  const { content } = lesson;
+
+  return (
+    <article className="flex flex-col gap-8">
+      <header className="border-b border-[var(--line)] pb-6">
+        <p className="m-0 text-[length:var(--fs-xs)] font-semibold text-[var(--ink-faint)]">
+          {lesson.trackTitle} / {lesson.chapterTitle}
+        </p>
+        <h1 className="mt-2 mb-0 text-[length:var(--fs-h1)]">{lesson.title}</h1>
+        <p className="mt-3 mb-0 max-w-[52ch] text-[length:var(--fs-lg)] text-[var(--ink-muted)]">
+          {lesson.summary}
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {lesson.sample ? (
+            <span className="rounded-[var(--radius-sm)] border border-dashed border-[var(--warn-ink)] px-2 py-1 text-[length:var(--fs-xs)] text-[var(--warn-ink)]">
+              {t('sampleBadge')}
+            </span>
+          ) : null}
+          {lesson.published ? null : (
+            <span className="rounded-[var(--radius-sm)] border border-dashed border-[var(--line-strong)] px-2 py-1 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
+              {t('draftBadge')}
+            </span>
+          )}
+        </div>
+      </header>
+
+      <section aria-labelledby="read">
+        <h2 id="read" className="mb-3 text-[length:var(--fs-h2)]">
+          {t('sectionRead')}
+        </h2>
+        <BlockList blocks={content.read.blocks} labels={labels} />
+        <BlockList blocks={[content.read.nowAction]} labels={labels} />
+      </section>
+
+      <section aria-labelledby="do">
+        <h2 id="do" className="mb-3 text-[length:var(--fs-h2)]">
+          {t('sectionDo')}
+        </h2>
+        <ol className="m-0 flex list-none flex-col gap-4 p-0">
+          {content.do.steps.map((step, index) => (
+            <li
+              key={step.id ?? index}
+              className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4"
+            >
+              <p className="m-0 text-[length:var(--fs-h3)] font-bold text-[var(--ink)]">
+                {index + 1}. {step.title}
+              </p>
+              <BlockList blocks={step.blocks} labels={labels} />
+              {step.hint ? <BlockList blocks={step.hint} labels={labels} /> : null}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="prove">
+        <h2 id="prove" className="mb-3 text-[length:var(--fs-h2)]">
+          {t('sectionProve')}
+        </h2>
+        <div className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
+          <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink-faint)]">
+            {t('proofKind')}: {t('kind_' + content.prove.kind)} — {t('review_' + content.prove.review)}
+          </p>
+          <p className="mt-2 mb-0 text-[var(--ink)]">{content.prove.prompt}</p>
+          <ul className="mt-3 mb-0 flex list-none flex-col gap-2 p-0">
+            {content.prove.checklist.map((item, index) => (
+              <li
+                key={index}
+                className="flex items-start gap-2 text-[length:var(--fs-sm)] text-[var(--ink-muted)]"
+              >
+                <input type="checkbox" disabled aria-label={item} className="mt-1" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="check">
+        <h2 id="check" className="mb-3 text-[length:var(--fs-h2)]">
+          {t('sectionCheck')}
+        </h2>
+        <ul className="m-0 flex list-disc flex-col gap-2 ps-6 text-[var(--ink)]">
+          {content.check.criteria.map((criterion, index) => (
+            <li key={index}>{criterion}</li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  );
+}

@@ -34,7 +34,13 @@ export interface Actor {
 
 export type Resource =
   | { readonly kind: 'none' }
-  | { readonly kind: 'lesson'; readonly access: 'free' | 'paid'; readonly entitled?: boolean }
+  | {
+      readonly kind: 'lesson';
+      readonly access: 'free' | 'paid';
+      readonly entitled?: boolean;
+      /** False for a draft: only people who edit content may read one. */
+      readonly published?: boolean;
+    }
   | { readonly kind: 'profile'; readonly ownerId: string };
 
 type MatrixAction = Exclude<Action, 'catalog:read' | 'lesson:read' | 'profile:read' | 'profile:update'>;
@@ -49,6 +55,9 @@ const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
   'role:manage': ['owner'],
 };
 
+/** People who may read a draft: the same people who may create a lesson. */
+const CONTENT_EDITORS: readonly Role[] = ROLE_MATRIX['lesson:create'];
+
 /** People who may act on another person's profile. */
 const PROFILE_SUPPORT: readonly Role[] = ['support', 'admin', 'owner'];
 
@@ -62,6 +71,11 @@ export function can(actor: Actor | null, action: Action, resource: Resource = { 
 
   if (action === 'lesson:read') {
     if (resource.kind !== 'lesson') return false;
+    // A draft is not a lesson yet: an editor reads it to check the import, nobody
+    // else reads it at all.
+    if (resource.published === false) {
+      return actor !== null && CONTENT_EDITORS.some((role) => effectiveRoles(actor).includes(role));
+    }
     if (resource.access === 'free') return true;
     return actor !== null && resource.entitled === true;
   }

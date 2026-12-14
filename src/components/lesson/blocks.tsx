@@ -1,0 +1,266 @@
+/**
+ * The block renderer: the one place a stored block becomes something a reader sees.
+ *
+ * Three rules it keeps, all of them about not going quiet:
+ * - a block the registry does not know is shown as a visible notice with its name,
+ *   never skipped. A renderer that skips what it does not recognise turns a missing
+ *   block into a lesson that quietly teaches less than it says.
+ * - a block whose data does not match its own schema fails loudly, rather than
+ *   degrading into a paragraph of raw JSON.
+ * - `embed-sim` is checked against the same allowlist the linter uses, imported from
+ *   the same module, so there is no second list to drift.
+ */
+import type { ReactNode } from 'react';
+import { isTrustedEmbedHost } from '@/config/embeds';
+import { type Block, SHIPPED_BLOCKS } from '@/content/blocks/registry';
+
+export interface BlockLabels {
+  readonly unknownBlock: string;
+  readonly malformedBlock: string;
+  readonly embedRefused: string;
+  readonly imageMissing: string;
+  readonly videoMissing: string;
+  readonly answerKey: string;
+}
+
+function Notice({
+  tone,
+  title,
+  detail,
+}: {
+  readonly tone: 'bad' | 'warn';
+  readonly title: string;
+  readonly detail: string;
+}) {
+  const color = tone === 'bad' ? 'var(--bad)' : 'var(--warn-ink)';
+  return (
+    <div
+      role="alert"
+      className="my-3 rounded-[var(--radius)] border border-dashed px-4 py-3"
+      style={{ borderColor: color }}
+    >
+      <p className="m-0 text-[length:var(--fs-sm)] font-bold" style={{ color }}>
+        {title}
+      </p>
+      <p className="m-0 mt-1 text-[length:var(--fs-xs)] text-[var(--ink-muted)]">{detail}</p>
+    </div>
+  );
+}
+
+export function BlockView({
+  block,
+  labels,
+}: {
+  readonly block: Block;
+  readonly labels: BlockLabels;
+}): ReactNode {
+  const name = (block as { type: string }).type;
+  const schema = (
+    SHIPPED_BLOCKS as Record<string, { safeParse: (value: unknown) => { success: boolean; data?: unknown } }>
+  )[name];
+
+  if (!schema) {
+    return <Notice tone="bad" title={labels.unknownBlock} detail={name} />;
+  }
+
+  const parsed = schema.safeParse(block);
+  if (!parsed.success || !parsed.data) {
+    return <Notice tone="bad" title={labels.malformedBlock} detail={name} />;
+  }
+
+  const data = parsed.data as Block;
+  switch (data.type) {
+    case 'paragraph':
+      return <p className="my-3 text-[length:var(--fs-base)] text-[var(--ink)]">{data.text}</p>;
+    case 'heading':
+      return data.level === 2 ? (
+        <h2 className="mt-6 mb-2 text-[length:var(--fs-h2)]">{data.text}</h2>
+      ) : (
+        <h3 className="mt-5 mb-2 text-[length:var(--fs-h3)]">{data.text}</h3>
+      );
+    case 'list':
+      return data.ordered ? (
+        <ol className="my-3 flex list-decimal flex-col gap-2 ps-6 text-[var(--ink)]">
+          {data.items.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ol>
+      ) : (
+        <ul className="my-3 flex list-disc flex-col gap-2 ps-6 text-[var(--ink)]">
+          {data.items.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      );
+    case 'callout':
+      return (
+        <div className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface-alt)] px-4 py-3">
+          <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink)]">{data.text}</p>
+        </div>
+      );
+    case 'image':
+      return (
+        <figure className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
+          <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink)]">{data.alt}</p>
+          <figcaption className="mt-1 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
+            {labels.imageMissing}
+            {data.caption ? ' — ' + data.caption : ''}
+          </figcaption>
+        </figure>
+      );
+    case 'video':
+      return (
+        <div className="my-4 rounded-[var(--radius)] border border-dashed border-[var(--line-strong)] px-4 py-3">
+          <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+            {labels.videoMissing}: {data.provider}/{data.id}
+          </p>
+        </div>
+      );
+    case 'code':
+      return (
+        <pre
+          dir="ltr"
+          className="my-4 overflow-x-auto rounded-[var(--radius)] bg-[var(--surface-alt)] p-4 text-[length:var(--fs-sm)]"
+        >
+          <code>{data.code}</code>
+        </pre>
+      );
+    case 'table':
+      return (
+        <div className="my-4 overflow-x-auto">
+          <table className="w-full border-collapse text-[length:var(--fs-sm)]">
+            <thead>
+              <tr>
+                {data.headers.map((header, index) => (
+                  <th key={index} className="border-b border-[var(--line-strong)] p-2 text-start">
+                    {header}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => (
+                    <td key={cellIndex} className="border-b border-[var(--line)] p-2">
+                      {cell}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'now':
+      return (
+        <div className="my-4 rounded-[var(--radius)] border-2 border-[var(--accent)] bg-[var(--accent-soft)] px-4 py-3">
+          <p className="m-0 text-[length:var(--fs-base)] font-bold text-[var(--ink)]">{data.action}</p>
+        </div>
+      );
+    case 'quiz-inline':
+      return (
+        <div className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
+          <p className="m-0 font-bold text-[var(--ink)]">{data.question}</p>
+          <ul className="my-2 flex list-none flex-col gap-1.5 p-0">
+            {data.options.map((option, index) => (
+              <li key={index} className="text-[length:var(--fs-sm)] text-[var(--ink)]">
+                {data.answers.includes(index) ? '◉ ' : '○ '}
+                {option}
+              </li>
+            ))}
+          </ul>
+          <p className="m-0 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">{labels.answerKey}</p>
+          {data.explanation ? (
+            <p className="m-0 mt-2 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{data.explanation}</p>
+          ) : null}
+        </div>
+      );
+    case 'flashcards':
+      return (
+        <div className="my-4 flex flex-col gap-2">
+          {data.cards.map((card, index) => (
+            <details
+              key={index}
+              className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-3"
+            >
+              <summary className="cursor-pointer font-bold text-[var(--ink)]">{card.front}</summary>
+              <p className="m-0 mt-2 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{card.back}</p>
+            </details>
+          ))}
+        </div>
+      );
+    case 'match':
+      return (
+        <ul className="my-4 flex list-none flex-col gap-1.5 p-0">
+          {data.pairs.map((pair, index) => (
+            <li key={index} className="grid grid-cols-2 gap-3 text-[length:var(--fs-sm)]">
+              <span className="text-[var(--ink)]">{pair.left}</span>
+              <span className="text-[var(--ink-muted)]">{pair.right}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    case 'order':
+      return (
+        <ol className="my-4 flex list-decimal flex-col gap-2 ps-6 text-[var(--ink)]">
+          {data.correctOrder.map((position) => (
+            <li key={position}>{data.items[position]}</li>
+          ))}
+        </ol>
+      );
+    case 'reveal':
+      return (
+        <details className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-3">
+          <summary className="cursor-pointer font-bold text-[var(--ink)]">{data.label}</summary>
+          <div className="mt-2">
+            {data.blocks.map((nested, index) => (
+              <BlockView key={index} block={nested as Block} labels={labels} />
+            ))}
+          </div>
+        </details>
+      );
+    case 'checklist':
+      return (
+        <ul className="my-3 flex list-none flex-col gap-2 p-0">
+          {data.items.map((item, index) => (
+            <li key={index} className="flex items-start gap-2 text-[length:var(--fs-sm)] text-[var(--ink)]">
+              <input type="checkbox" disabled aria-label={item} className="mt-1" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      );
+    case 'embed-sim':
+      return isTrustedEmbedHost(data.src) ? (
+        <iframe
+          src={data.src}
+          title={data.src}
+          className="my-4 w-full rounded-[var(--radius)] border border-[var(--line)]"
+          style={{ blockSize: data.height ?? 400 }}
+          sandbox="allow-scripts allow-same-origin"
+          loading="lazy"
+        />
+      ) : (
+        <Notice tone="bad" title={labels.embedRefused} detail={data.src} />
+      );
+    default:
+      return <Notice tone="bad" title={labels.unknownBlock} detail={name} />;
+  }
+}
+
+export function BlockList({
+  blocks,
+  labels,
+}: {
+  readonly blocks: readonly Block[];
+  readonly labels: BlockLabels;
+}) {
+  return (
+    <>
+      {blocks.map((block, index) => (
+        <BlockView key={index} block={block} labels={labels} />
+      ))}
+    </>
+  );
+}

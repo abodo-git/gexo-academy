@@ -73,5 +73,31 @@
   "a11y": {
     "skipToContent": "تجاوز إلى المحتوى",
     "mainNav": "التنقل الرئيسي"
+  },
+  "lesson": {
+    "sectionRead": "اقرأ",
+    "sectionDo": "نفّذ",
+    "sectionProve": "أثبت",
+    "sectionCheck": "تحقّق",
+    "sampleBadge": "درس نموذجي",
+    "draftBadge": "مسودة",
+    "proofKind": "نوع الإثبات",
+    "unknownBlock": "كتلة غير معروفة",
+    "malformedBlock": "كتلة بياناتها غير صحيحة",
+    "embedRefused": "تضمين مرفوض: النطاق خارج القائمة المعتمدة",
+    "imageMissing": "الصورة غير مخزّنة بعد",
+    "videoMissing": "الفيديو غير مخزّن بعد",
+    "answerKey": "الإجابة الصحيحة معلّمة للعرض فقط",
+    "kind_file": "ملف",
+    "kind_setting": "إعداد",
+    "kind_message": "رسالة",
+    "kind_recording": "تسجيل",
+    "kind_classification": "تصنيف",
+    "kind_screenshot": "لقطة شاشة",
+    "kind_link": "رابط",
+    "kind_text": "نص",
+    "review_self": "يراجعه المتعلّم",
+    "review_auto": "تحقّق آلي",
+    "review_manual": "مراجعة بشرية"
   }
 }

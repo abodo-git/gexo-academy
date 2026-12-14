@@ -1,0 +1,17 @@
+import { expect, test } from '@playwright/test';
+
+/** A draft lesson is not readable by an anonymous visitor. This runs without a
+ *  session on purpose, so it has its own file: the owner's file signs in once. */
+
+test('a draft lesson is not readable by an anonymous visitor', async ({ page }) => {
+  await page.goto('/ar/lessons/start-01-six-tasks');
+
+  // The refusal is the point: no lesson content reaches the page.
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('جرّب ست مهام قبل أن تتعلم');
+  await expect(page.getByText('نفّذ المهام الست')).toHaveCount(0);
+  await expect(page.getByText('This page could not be found')).toBeVisible();
+
+  // Known gap, recorded in docs/decisions.md: the refusal answers 200, not 404.
+  // Asserted so that fixing it is a deliberate change to this line.
+  expect((await page.request.get('/ar/lessons/start-01-six-tasks')).status()).toBe(200);
+});

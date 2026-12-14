@@ -171,6 +171,19 @@ Three imperative verbs were added to the linter's default list - نفّذ، ضع
 because the user's own lesson text uses them. That is the same rule as the hype list:
 a word enters a default because the content uses it, never because a test does.
 
+### A refused lesson answers 200, not 404 (open)
+`notFound()` inside `[locale]/lessons/[slug]` renders the not-found UI but the response
+status stays 200, so a draft or an unknown slug is a soft 404. The content is right -
+nothing from the lesson reaches the page, and the e2e test asserts that - and the
+status is wrong, which matters for crawlers and for anyone reading logs.
+
+Tried and did not fix it: `notFound()` in `generateMetadata` as well as the page, and
+`export const dynamic = 'force-dynamic'` on the locale layout (both reverted). The next
+thing to check is the intl middleware's rewrite, since a rewritten request is the
+obvious place a status gets replaced, and the fallback is a route handler that answers
+404 before any page renders. Until then the test asserts the 200 rather than pretending
+otherwise: fixing it should require changing that line.
+
 ### A gate run must be idempotent
 Running the gate twice must leave the same tree. `next build` rewrites
 `next-env.d.ts`, Biome then asked for that generated file to be formatted, so every

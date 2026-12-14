@@ -24,7 +24,9 @@ export default defineConfig({
   webServer: {
     command: `npx next start -p ${PORT}`,
     url: `${baseURL}/ar`,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a server: a leftover process from an earlier run serves the
+    // previous build, so the gate would test code that is not in the tree.
+    reuseExistingServer: false,
     timeout: 120_000,
     env: { DEV_OUTBOX: '1' },
   },

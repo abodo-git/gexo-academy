@@ -73,5 +73,31 @@
   "a11y": {
     "skipToContent": "Skip to content",
     "mainNav": "Main navigation"
+  },
+  "lesson": {
+    "sectionRead": "Read",
+    "sectionDo": "Do",
+    "sectionProve": "Prove",
+    "sectionCheck": "Check",
+    "sampleBadge": "Sample lesson",
+    "draftBadge": "Draft",
+    "proofKind": "Proof kind",
+    "unknownBlock": "Unknown block",
+    "malformedBlock": "Block data does not match its schema",
+    "embedRefused": "Embed refused: host is not on the allowlist",
+    "imageMissing": "Image not stored yet",
+    "videoMissing": "Video not stored yet",
+    "answerKey": "Correct answers are marked for preview only",
+    "kind_file": "File",
+    "kind_setting": "Setting",
+    "kind_message": "Message",
+    "kind_recording": "Recording",
+    "kind_classification": "Classification",
+    "kind_screenshot": "Screenshot",
+    "kind_link": "Link",
+    "kind_text": "Text",
+    "review_self": "the learner checks it",
+    "review_auto": "checked automatically",
+    "review_manual": "a person reviews it"
   }
 }

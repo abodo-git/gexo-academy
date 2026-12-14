@@ -54,11 +54,19 @@ const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
   // Everyone signed in keeps their own progress; an anonymous visitor has none to keep.
   'progress:update': ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'],
   'proof:submit': ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'],
-  'proof:review': ['reviewer', 'admin', 'owner'],
+  // The table in `references/07` gives an editor the right to review proofs as well as write
+  // them, and the matrix was missing that role. `tests/unit/role-matrix.test.ts` now compares
+  // this table with the specification row by row, so the next divergence fails there.
+  'proof:review': ['reviewer', 'editor', 'admin', 'owner'],
   'price:manage': ['owner'],
   'admin:access': ['support', 'reviewer', 'editor', 'admin', 'owner'],
   'role:manage': ['owner'],
 };
+
+/** The roles the table gives one action, for the guard that compares it with the specification. */
+export function rolesForAction(action: MatrixAction): readonly Role[] {
+  return ROLE_MATRIX[action];
+}
 
 /** People who may read a draft: the same people who may create a lesson. */
 const CONTENT_EDITORS: readonly Role[] = ROLE_MATRIX['lesson:create'];

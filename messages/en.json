@@ -229,5 +229,21 @@
     "restore": "Restore an earlier version",
     "restoredNotice": "An earlier version is in the editor. Nothing was saved: read it, then press \"Save a version\".",
     "refused_missing-revision": "Not done: that revision is gone."
+  },
+  "roles": {
+    "title": "Roles",
+    "lead": "Who holds which role. Changing a role changes everything that person may do.",
+    "empty": "Nobody holds a role yet.",
+    "grant": "Grant {role}",
+    "revoke": "Revoke {role}",
+    "done_granted": "Role granted.",
+    "done_revoked": "Role revoked.",
+    "done_not-allowed": "Not done: managing roles is not your role.",
+    "done_last-owner": "Not done: the last owner cannot be demoted.",
+    "done_unknown-role": "Not done: unknown role.",
+    "done_missing": "Not done: no such person.",
+    "emailLabel": "Person’s email",
+    "roleLabel": "Role",
+    "grantSubmit": "Grant the role"
   }
 }

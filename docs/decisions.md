@@ -638,3 +638,23 @@ save uses, and writes nothing. The person reads the old text and presses save if
 button that silently rewrote the draft would be a change nobody asked for and nobody could see.
 The spec proves it on the page: after a restore, a fresh session shows the lesson exactly as it
 was, the version count unchanged, and the revision list still at ten.
+
+## Roles: the specification's table is the authority, and it found a bug
+
+`tests/unit/role-matrix.test.ts` reads the permissions table in `references/07-admin-dashboard.md`
+and compares it with `ROLE_MATRIX` row by row, through the same `rolesForAction` the app uses. It
+failed the first time it ran: the table gives `editor` the right to review proofs, and the matrix
+did not. The table won. Fed the old matrix again it fails naming the row, so the guard bites.
+
+Rows the code does not implement yet are listed in the test with a reason (Q&A and ratings are
+phase 6, subscriptions and payments phase 5, the audit log is the next slice) rather than skipped
+silently: a row that leaves that list has to appear in the mapping, and one that is in neither
+fails the test.
+
+Two writers of `user_roles` existed for one commit. The guard caught it, and the write path now
+lives where it already was - `src/modules/users/service.ts`, which had `assignRole` - extended with
+`revokeRole` and `rolesOf`; `src/modules/admin/roles.ts` asks it and never writes. The owner's page
+is `/ar/admin/roles`, a 404 for everyone else, and it grants by the address a person signs in with.
+
+Added on purpose, not in the specification: the last owner cannot be demoted. A product whose only
+owner can demote themselves has no way back in from the app.

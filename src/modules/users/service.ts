@@ -2,7 +2,7 @@
  * The users service. Every function checks can() before it reads or writes, so a
  * new route cannot reach around a permission by calling the database directly.
  */
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { profiles, userRoles } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can, effectiveRoles, type Role } from '@/lib/policy';
@@ -68,6 +68,23 @@ export async function assignRole(actor: Actor | null, userId: string, role: Role
     .insert(userRoles)
     .values({ userId, role, grantedBy: actor?.id ?? null })
     .onConflictDoNothing();
+}
+
+/** Take one role away, and keep the last owner. A product whose only owner can demote themselves
+ *  has no way back in from the app, which is worse than any wrong grant the table can hold. */
+export async function revokeRole(actor: Actor | null, userId: string, role: Role): Promise<void> {
+  if (!can(actor, 'role:manage')) throw new ForbiddenError('role:manage');
+  if (role === 'owner') {
+    const owners = await db.select({ id: userRoles.id }).from(userRoles).where(eq(userRoles.role, 'owner'));
+    if (owners.length <= 1) throw new ForbiddenError('role:last-owner');
+  }
+  await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+}
+
+/** The roles one person holds, read back after a change. */
+export async function rolesOf(userId: string): Promise<readonly Role[]> {
+  const rows = await db.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, userId));
+  return rows.map((row) => row.role);
 }
 
 export function describeActor(actor: Actor | null): string {

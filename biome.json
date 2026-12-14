@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.next", "!**/drizzle/meta", "!**/test-results", "!**/docs"]
+    "includes": ["**", "!**/.next", "!**/drizzle/meta", "!**/test-results", "!**/docs", "!**/tests/fixtures"]
   },
   "formatter": {
     "enabled": true,

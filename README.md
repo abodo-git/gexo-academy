@@ -13,16 +13,16 @@ Phase 0, the foundation: the app, the database, sign-in, the permission function
 the design tokens, the base components, and the gates that prove it. There is no
 course yet. The home page says so in its empty state rather than inventing one.
 
-| Phase | State |
-|---|---|
-| 0 Foundation | built, gates green locally, CI written and not yet run on GitHub |
-| 1 Content core | not started |
-| 2 Learning loop | not started |
-| 3 Admin and editor | not started |
-| 4 Interactive blocks and quizzes | not started |
-| 5 Commerce | not started |
-| 6 Community and ratings | not started |
-| 7 Polish and launch | not started |
+| Phase                            | State                                                            |
+| -------------------------------- | ---------------------------------------------------------------- |
+| 0 Foundation                     | built, gates green locally, CI written and not yet run on GitHub |
+| 1 Content core                   | not started                                                      |
+| 2 Learning loop                  | not started                                                      |
+| 3 Admin and editor               | not started                                                      |
+| 4 Interactive blocks and quizzes | not started                                                      |
+| 5 Commerce                       | not started                                                      |
+| 6 Community and ratings          | not started                                                      |
+| 7 Polish and launch              | not started                                                      |
 
 ## Running it
 
@@ -46,13 +46,13 @@ it cannot prove: `docs/decisions.md`.
 
 `npm run gate` runs them in order. Each one runs, none is described:
 
-| Gate | Command | What it proves |
-|---|---|---|
-| Types | `npm run typecheck` | `tsc --noEmit`, strict, no `any` escaped |
-| Lint and format | `npm run lint` | Biome 2, recommended rules plus `noExplicitAny` and `noNonNullAssertion` |
-| Unit | `npm run test` | Vitest: `can()` for every role and resource, and the environment contract |
-| Build | `npm run build` | the production build, which type-checks the app again |
-| End to end | `npm run test:e2e` | starts the database, migrates, seeds, then Playwright on two viewports: RTL, no horizontal overflow, axe with nothing serious or critical, the four states, magic-link sign-in and sign-out, English left-to-right |
+| Gate            | Command             | What it proves                                                                                                                                                                                                     |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types           | `npm run typecheck` | `tsc --noEmit`, strict, no `any` escaped                                                                                                                                                                           |
+| Lint and format | `npm run lint`      | Biome 2, recommended rules plus `noExplicitAny` and `noNonNullAssertion`                                                                                                                                           |
+| Unit            | `npm run test`      | Vitest: `can()` for every role and resource, and the environment contract                                                                                                                                          |
+| Build           | `npm run build`     | the production build, which type-checks the app again                                                                                                                                                              |
+| End to end      | `npm run test:e2e`  | starts the database, migrates, seeds, then Playwright on two viewports: RTL, no horizontal overflow, axe with nothing serious or critical, the four states, magic-link sign-in and sign-out, English left-to-right |
 
 CI adds two things a laptop cannot: the same migrations applied to a real
 `postgres:14` service container, and a drift gate that fails if `drizzle-kit

@@ -27,6 +27,22 @@ function run(command: string, args: string[]): Promise<number> {
   });
 }
 
+/** Is something already answering on this port? A database left by an interrupted run
+ *  is not a database this gate can trust: migrations would run into it, the importer
+ *  check would compare against rows nobody can see, and a test would fail for a reason
+ *  that has nothing to do with the tree. Two runs of this script died that way, so the
+ *  gate now refuses to start on a busy port and says which one. */
+function portIsOpen(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.connect({ port, host: '127.0.0.1' });
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once('error', () => resolve(false));
+  });
+}
+
 function waitForPort(port: number, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   return new Promise((resolve, reject) => {
@@ -44,6 +60,13 @@ function waitForPort(port: number, timeoutMs: number): Promise<void> {
     };
     attempt();
   });
+}
+
+if (await portIsOpen(PORT)) {
+  console.error(
+    `port ${PORT} is already answering: a database from an interrupted run is still up. Stop it, then run the gate again.`,
+  );
+  process.exit(1);
 }
 
 rmSync(PGLITE_DIR, { recursive: true, force: true });

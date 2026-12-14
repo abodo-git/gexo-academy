@@ -5,9 +5,9 @@ import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
 import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
-import { getLessonForReading, nextLessonAfter } from '@/modules/catalog/service';
+import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { getProgress } from '@/modules/lessons/progress';
-import { getProof } from '@/modules/lessons/proofs';
+import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
 import { markStepAction, submitProofAction } from './actions';
 
 /** A read-only lesson: what a learner reads, rendered from the stored version.
@@ -67,6 +67,11 @@ export default async function LessonPage({
     .join(',');
 
   const next = await nextLessonAfter(actor, lesson.slug);
+  // What a reviewer marked as missing, and where it can be fixed. Read only when the
+  // proof was sent back: a list of refusals under an accepted proof would be a ghost.
+  const proofNow = await getProof(actor, lesson.id);
+  const missing = proofNow?.status === 'redo' ? await getMissingCriteria(actor, lesson.id) : [];
+  const fixes = missing.length > 0 ? await lessonsSharingSkills(actor, lesson.id) : [];
   const progress = await getProgress(actor, lesson.id);
   const submitted = await getProof(actor, lesson.id);
 
@@ -224,6 +229,40 @@ export default async function LessonPage({
               {t('proofReplaces')}
             </p>
           ) : null}
+          {missing.length > 0 ? (
+            <div className="mt-4 rounded-[var(--radius-sm)] border border-[var(--warn-ink)] p-3">
+              <p className="m-0 font-semibold text-[var(--warn-ink)]">{t('missingTitle')}</p>
+              <ul className="mt-2 mb-0 flex list-disc flex-col gap-1 ps-6 text-[var(--ink)]">
+                {missing.map((criterion) => (
+                  <li key={criterion}>{criterion}</li>
+                ))}
+              </ul>
+              {fixes.length > 0 ? (
+                <>
+                  <p className="mt-3 mb-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+                    {t('missingFixes')}
+                  </p>
+                  <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                    {fixes.map((fix) => (
+                      <li key={fix.slug}>
+                        <Link
+                          href={'/lessons/' + fix.slug}
+                          className="text-[var(--accent)] underline-offset-4 hover:underline"
+                        >
+                          {fix.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="mt-3 mb-0 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+                  {t('missingNoFix')}
+                </p>
+              )}
+            </div>
+          ) : null}
+
           {actor ? (
             <form action={submitProofAction} className="mt-4 flex flex-col gap-3">
               <input type="hidden" name="slug" value={lesson.slug} />

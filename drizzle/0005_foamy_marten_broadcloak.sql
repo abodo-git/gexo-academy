@@ -1,0 +1,1 @@
+ALTER TABLE "proofs" ADD COLUMN "missing_criteria" jsonb DEFAULT '[]'::jsonb NOT NULL;

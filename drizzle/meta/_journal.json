@@ -36,6 +36,13 @@
       "when": 1797242644612,
       "tag": "0004_chubby_starjammers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797251002790,
+      "tag": "0005_foamy_marten_broadcloak",
+      "breakpoints": true
     }
   ]
 }

@@ -94,6 +94,19 @@ export default async function ProofReviewPage({
             className="rounded-[var(--radius-sm)] border border-[var(--line-strong)] bg-[var(--surface)] p-3"
           />
           <p className="text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{t('feedbackHint')}</p>
+
+          {proof.checklist.length > 0 ? (
+            <fieldset className="flex flex-col gap-2 rounded-[var(--radius-sm)] border border-[var(--line)] p-3">
+              <legend className="px-1 font-semibold">{t('criteriaTitle')}</legend>
+              <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{t('criteriaHint')}</p>
+              {proof.checklist.map((criterion) => (
+                <label key={criterion} className="flex items-start gap-2 text-[var(--ink)]">
+                  <input type="checkbox" name="missing" value={criterion} className="mt-1" />
+                  <span>{criterion}</span>
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"

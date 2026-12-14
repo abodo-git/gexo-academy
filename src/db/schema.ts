@@ -297,6 +297,10 @@ export const proofs = pgTable(
     status: proofStatus('status').notNull().default('submitted'),
     reviewerId: text('reviewer_id'),
     feedback: text('feedback'),
+    /** The checklist items a reviewer marked as missing, kept as the words they read.
+     *  Text rather than indexes: an index moves when a lesson is edited, and the learner
+     *  must read what was actually refused. */
+    missingCriteria: jsonb('missing_criteria').notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

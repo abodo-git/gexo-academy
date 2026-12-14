@@ -107,3 +107,15 @@ export function initialStatus(
 export function reviewProblem(decision: 'accept' | 'redo', feedback: string): ProofProblem | null {
   return decision === 'redo' && feedback.trim().length === 0 ? 'feedback-missing' : null;
 }
+
+/**
+ * Which of the lesson's criteria a reviewer may mark as missing.
+ *
+ * Only criteria that exist in the lesson: a crafted request cannot make a learner read a
+ * sentence the lesson never carried. Duplicates collapse, and the order is the lesson's,
+ * so two reviews of the same proof read the same way.
+ */
+export function validMissingCriteria(checklist: readonly string[], chosen: readonly string[]): string[] {
+  const picked = new Set(chosen);
+  return checklist.filter((criterion) => picked.has(criterion));
+}

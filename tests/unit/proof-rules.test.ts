@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson } from '@/content/lesson/schema';
-import { fileProblem, initialStatus, reviewProblem } from '@/modules/lessons/proof-rules';
+import {
+  fileProblem,
+  initialStatus,
+  reviewProblem,
+  validMissingCriteria,
+} from '@/modules/lessons/proof-rules';
 
 type Proof = Lesson['prove'];
 
@@ -90,5 +95,24 @@ describe('a person deciding', () => {
 
   it('allows a redo that says what to change', () => {
     expect(reviewProblem('redo', 'الجملة بلا موعد')).toBeNull();
+  });
+});
+
+describe('the criteria a reviewer may mark missing', () => {
+  const checklist = ['فيها فعل يفهمه غيرك', 'فيها رقم', 'فيها موعد بتاريخ'];
+
+  it('keeps the lesson order, whatever order the form sent', () => {
+    expect(validMissingCriteria(checklist, ['فيها موعد بتاريخ', 'فيها رقم'])).toEqual([
+      'فيها رقم',
+      'فيها موعد بتاريخ',
+    ]);
+  });
+
+  it('refuses a sentence the lesson never carried', () => {
+    expect(validMissingCriteria(checklist, ['شيء لم يكتبه أحد'])).toEqual([]);
+  });
+
+  it('drops duplicates', () => {
+    expect(validMissingCriteria(checklist, ['فيها رقم', 'فيها رقم'])).toEqual(['فيها رقم']);
   });
 });

@@ -27,7 +27,20 @@ export async function reviewProofAction(formData: FormData): Promise<void> {
   const actor = await getActor();
   if (!actor) redirect('/' + parsed.data.locale + '/login');
 
-  const result = await reviewProof(actor, parsed.data.id, parsed.data.decision, parsed.data.feedback ?? '');
+  // The criteria arrive as the lesson's own sentences; the service keeps only the ones
+  // that lesson actually carries.
+  const missing = formData
+    .getAll('missing')
+    .map((value) => String(value))
+    .slice(0, 6);
+
+  const result = await reviewProof(
+    actor,
+    parsed.data.id,
+    parsed.data.decision,
+    parsed.data.feedback ?? '',
+    missing,
+  );
   revalidatePath('/review');
   revalidatePath('/lessons');
 

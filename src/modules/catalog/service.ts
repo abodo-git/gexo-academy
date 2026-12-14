@@ -4,9 +4,9 @@
  * Every read here asks `can()` first, so a page cannot show something the policy
  * would refuse: the page calls the service, and the service refuses.
  */
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import type { Lesson } from '@/content/lesson/schema';
-import { chapters, lessons, lessonVersions, tracks } from '@/db/schema';
+import { chapters, lessonSkills, lessons, lessonVersions, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
 import { progressByLesson } from '@/modules/lessons/progress';
@@ -233,4 +233,56 @@ export async function nextLessonAfter(actor: Actor | null, slug: string): Promis
   if (index === -1) return null;
   const next = flat[index + 1];
   return next ? { slug: next.slug, title: next.title } : null;
+}
+
+/**
+ * Lessons that teach the same skills as this one, so a refused criterion can point
+ * somewhere instead of leaving the learner to guess.
+ *
+ * Same policy as the catalogue: a lesson the reader may not open is not offered. When
+ * there is nothing to offer the page says so in words - "no other lesson covers this yet"
+ * is a useful answer, and an empty list under a heading is not.
+ */
+export async function lessonsSharingSkills(
+  actor: Actor | null,
+  lessonId: string,
+  limit = 3,
+): Promise<readonly NextLesson[]> {
+  const mine = await db
+    .select({ skillId: lessonSkills.skillId })
+    .from(lessonSkills)
+    .where(eq(lessonSkills.lessonId, lessonId));
+  if (mine.length === 0) return [];
+
+  const rows = await db
+    .select({
+      slug: lessons.slug,
+      title: lessons.title,
+      publishedAt: lessons.publishedAt,
+      access: lessons.access,
+    })
+    .from(lessonSkills)
+    .innerJoin(lessons, eq(lessons.id, lessonSkills.lessonId))
+    .where(
+      and(
+        inArray(
+          lessonSkills.skillId,
+          mine.map((row) => row.skillId),
+        ),
+        ne(lessonSkills.lessonId, lessonId),
+      ),
+    )
+    .orderBy(lessons.position)
+    .limit(limit * 3);
+
+  return rows
+    .filter((row) =>
+      can(actor, 'lesson:read', {
+        kind: 'lesson',
+        access: row.access === 'paid' ? 'paid' : 'free',
+        published: row.publishedAt !== null,
+      }),
+    )
+    .slice(0, limit)
+    .map((row) => ({ slug: row.slug, title: row.title }));
 }

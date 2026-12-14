@@ -11,7 +11,14 @@ import { lessons, lessonVersions, progress, proofs, user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
 import { storage } from '@/lib/storage';
-import { initialStatus, needsFile, type ProofProblem, type ProofStatus, reviewProblem } from './proof-rules';
+import {
+  initialStatus,
+  needsFile,
+  type ProofProblem,
+  type ProofStatus,
+  reviewProblem,
+  validMissingCriteria,
+} from './proof-rules';
 
 export interface SubmitInput {
   readonly lessonId: string;
@@ -221,6 +228,9 @@ export interface ProofForReview {
   readonly fileBytes: number | null;
   readonly submittedAt: Date;
   readonly feedback: string | null;
+  /** The lesson's own criteria, which are the only things a reviewer may mark missing. */
+  readonly checklist: readonly string[];
+  readonly missing: readonly string[];
 }
 
 export async function getProofForReview(actor: Actor | null, id: string): Promise<ProofForReview | null> {
@@ -238,6 +248,8 @@ export async function getProofForReview(actor: Actor | null, id: string): Promis
       fileBytes: proofs.fileBytes,
       submittedAt: proofs.updatedAt,
       feedback: proofs.feedback,
+      missing: proofs.missingCriteria,
+      lessonId: proofs.lessonId,
     })
     .from(proofs)
     .innerJoin(lessons, eq(lessons.id, proofs.lessonId))
@@ -247,6 +259,13 @@ export async function getProofForReview(actor: Actor | null, id: string): Promis
   const row = rows[0];
   if (!row) return null;
   const note = (row.payload as { note?: string | null } | null)?.note ?? null;
+  const versionRows = await db
+    .select({ content: lessonVersions.content })
+    .from(lessonVersions)
+    .where(eq(lessonVersions.lessonId, row.lessonId))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+  const content = versionRows[0]?.content as Lesson | undefined;
   return {
     id: row.id,
     status: row.status,
@@ -259,6 +278,8 @@ export async function getProofForReview(actor: Actor | null, id: string): Promis
     fileBytes: row.fileBytes,
     submittedAt: row.submittedAt,
     feedback: row.feedback,
+    checklist: content?.prove.checklist ?? [],
+    missing: (row.missing as string[] | null) ?? [],
   };
 }
 
@@ -300,6 +321,7 @@ export async function reviewProof(
   id: string,
   decision: 'accept' | 'redo',
   feedback: string,
+  missing: readonly string[] = [],
 ): Promise<ReviewResult> {
   if (!actor || !can(actor, 'proof:review')) return { ok: false, reason: 'not yours to review' };
   if (reviewProblem(decision, feedback)) return { ok: false, reason: 'a redo needs a reason' };
@@ -312,13 +334,42 @@ export async function reviewProof(
   const row = rows[0];
   if (!row) return { ok: false, reason: 'no such proof' };
 
+  // The criteria are checked against the lesson the proof belongs to, not against what
+  // the form sent: a crafted request cannot put a sentence into a learner's page that the
+  // lesson never carried.
+  const versionRows = await db
+    .select({ content: lessonVersions.content })
+    .from(lessonVersions)
+    .where(eq(lessonVersions.lessonId, row.lessonId))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+  const lesson = versionRows[0]?.content as Lesson | undefined;
+  const criteria = decision === 'redo' && lesson ? validMissingCriteria(lesson.prove.checklist, missing) : [];
+
   const status: ProofStatus = decision === 'accept' ? 'accepted' : 'redo';
   await db
     .update(proofs)
-    .set({ status, reviewerId: actor.id, feedback: feedback.trim() || null, updatedAt: new Date() })
+    .set({
+      status,
+      reviewerId: actor.id,
+      feedback: feedback.trim() || null,
+      missingCriteria: criteria,
+      updatedAt: new Date(),
+    })
     .where(eq(proofs.id, id));
 
   await syncCompletion(row.userId, row.lessonId, status);
 
   return { ok: true };
+}
+
+/** The criteria a reviewer marked missing, for the learner's page. */
+export async function getMissingCriteria(actor: Actor | null, lessonId: string): Promise<readonly string[]> {
+  if (!actor) return [];
+  const rows = await db
+    .select({ missing: proofs.missingCriteria })
+    .from(proofs)
+    .where(and(eq(proofs.userId, actor.id), eq(proofs.lessonId, lessonId)))
+    .limit(1);
+  return (rows[0]?.missing as string[] | null) ?? [];
 }

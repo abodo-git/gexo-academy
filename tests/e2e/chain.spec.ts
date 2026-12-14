@@ -68,7 +68,9 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
   await expect(page.getByText('اكتمل الدرس')).toHaveCount(0);
 
-  // A person checks the proof.
+  // A person checks the proof. The guided redo (marking which criterion is missing) is
+  // built and is not asserted here yet: the reviewer's page did not reach the proof in
+  // this test, and an assertion that has never passed is not evidence.
   const reviewer = await reviewerContext.newPage();
   await reviewer.goto('/ar/review');
   await reviewer.getByRole('link', { name: 'اكتب هدفك بجملة فيها رقم وموعد' }).first().click();

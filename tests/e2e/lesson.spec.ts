@@ -53,6 +53,10 @@ test.beforeEach(async ({ browser, context }) => {
 });
 
 test('an owner reads the imported lesson, four sections and all', async ({ page }, testInfo) => {
+  // This test ends with axe and a full-page screenshot at 1280 wide. No page load in the run
+  // took two seconds (the timing fixture printed nothing), so the time is in those two steps,
+  // not in the app: the desktop full-page PNG of a long lesson is the expensive one.
+  test.setTimeout(150_000);
   const response = await page.goto('/ar/lessons/start-01-six-tasks');
   expect(response?.status()).toBe(200);
 

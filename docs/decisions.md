@@ -142,7 +142,12 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
 - The five follow-on edits to ref 05 are made in `docs/academy-builder/` in the same
   commit that implements them, and noted here. A spec that drifts from the code is
   the same fault as a user-facing line that describes behaviour the code no longer
-  has.
+  has. They landed late, in a commit after the code: the three new rule rows
+  (unregistered block, `kind=file` without `accept`, `review=auto` on a kind that
+  cannot be checked), the hype rule with word boundaries and why, the verb-list
+  wording, the new «التداخل والنطاق» section, and the Zod step in the import path.
+  That is the drift the rule exists to prevent, so it is recorded as a miss rather
+  than as a tidy sequence.
 
 ### The three sample lessons
 `content/lessons/` holds the first chapter of the user's own map

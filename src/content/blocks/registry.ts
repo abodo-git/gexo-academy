@@ -4,6 +4,7 @@
  * legal: the linter, the importer, the editor and the renderer all ask this file.
  */
 import { z } from 'zod';
+import { EMBED_REFUSAL_HINT } from '@/config/embeds';
 import {
   Callout,
   Checklist,
@@ -112,4 +113,9 @@ export function refusalReason(name: string): string {
     return 'block "' + name + '" is not in the first version: ' + OUT_OF_SCOPE[name];
   }
   return 'block "' + name + '" is not registered. Allowed: ' + BLOCK_NAMES.join(', ');
+}
+
+/** Why a host is refused, and the one route that can change it. */
+export function embedRefusalReason(src: string): string {
+  return 'embed-sim source "' + src + '" is not on the embed allowlist: ' + EMBED_REFUSAL_HINT;
 }

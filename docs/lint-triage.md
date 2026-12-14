@@ -14,7 +14,7 @@ reason).
 
 | case | rule | verdict |
 |---|---|---|
-| `A18-embed-evil-domain` | embed-sim domain allowlist | **fix**, by another mechanism: `embed-sim` is not one of the 16 blocks shipping in v1, so the registry rejects the block outright. The verdict is the error the case wants; the rule that produces it is "unknown block", not a domain allowlist. The case's rule text should say so; I will not edit it, so it is recorded here instead. |
+| `A18-embed-evil-domain` | embed-sim domain allowlist | **fix**: `embed-sim` does ship in v1 (9 textual + 7 interactive = 16; the four that do not ship are hotspot, compare, diagram and code-playground), so the block exists and its `src` domain is checked against the allowlist. The allowlist is a linter parameter like the hype list, and an empty allowlist rejects every embed. |
 | `A19-video-no-captions` | every video needs captions or a text alternative | **fix + spec edit**: `video.captionsUrl` required unless a transcript block follows. Flagged for the user below. |
 | `B1-step-title-noun` | step title starts with an imperative | **fix** as a warning, per 05's own parenthetical (الفعل الأمر: تحذير), over an expandable verb list. |
 | `B2-step-title-past-verb` | same | **fix** as a warning, same heuristic. |
@@ -80,8 +80,9 @@ rejected by a rule 05 does not contain.
 ## What is not happening
 
 - No case file is edited and no expectation changed to match the code.
-- `hotspot`, `compare`, `diagram` and `code-playground` are not implemented in v1,
-  so a case using them fails as an unknown block. That is the registry working.
+- `hotspot`, `compare`, `diagram` and `code-playground` are not implemented in v1, so
+  a case using them fails as an unknown block. That is the registry working. The
+  other seven interactive blocks ship, embed-sim included.
 - The supplied `lint_lesson_md.py` is not patched. It stays in
   `docs/academy-builder/scripts/` with `LINTER-NOTES.md` beside it and becomes a
   thin wrapper over `lintLesson` once that exists.

@@ -122,7 +122,8 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   // لوحتي gathers the three facts: what is open, how far, what was sent.
   await page.goto('/ar/me');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('لوحتي');
-  await expect(page.getByText('أكملت 1 من 4.')).toBeVisible();
+  // Arabic-Indic digits, like the dates on the same page: one numbering system per page.
+  await expect(page.getByText('أكملت ١ من ٤.')).toBeVisible();
   await expect(page.getByText('مقبول')).toBeVisible();
   await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true });
 

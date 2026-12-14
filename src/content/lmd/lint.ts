@@ -29,18 +29,10 @@ export interface LintOptions {
   readonly imperativeVerbs?: readonly string[];
 }
 
-const DEFAULT_HYPE = [
-  'مذهل',
-  'سر',
-  'حصريًا',
-  'سحري',
-  'رائع',
-  'رائعة',
-  'استثنائي',
-  'استثنائية',
-  'الأفضل في العالم',
-  'مضمون 100%',
-];
+// Ref 05 names three examples and calls the list configurable; the old script's
+// list adds four more, one of which was broken (a trailing space inside the word).
+// Nothing here comes from a test case.
+const DEFAULT_HYPE = ['مذهل', 'خارق', 'سر', 'حصريًا', 'حصريا', 'لا يصدق', 'ثورة'];
 const DEFAULT_VERBS = [
   'افتح',
   'أنشئ',

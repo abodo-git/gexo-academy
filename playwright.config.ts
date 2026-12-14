@@ -18,6 +18,12 @@ export default defineConfig({
   use: {
     baseURL,
     channel: 'chrome',
+    // One core in this box: the server, the database and the browser compete for it, and every
+    // extra renderer process makes each navigation slower (measured: 0.13s at the start of a
+    // project, 6.4s near its end). One renderer and no GPU keeps the browser inside its share.
+    launchOptions: {
+      args: ['--renderer-process-limit=1', '--disable-gpu', '--disable-dev-shm-usage'],
+    },
     locale: 'ar-EG',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

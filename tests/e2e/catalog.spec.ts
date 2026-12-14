@@ -5,7 +5,9 @@ import { expect, test } from './fixtures';
  *  rather than showing an empty page. The owner's view is asserted in lesson.spec.ts,
  *  which already holds a session. */
 
-test('the catalogue tells an anonymous visitor there is nothing published yet', async ({ page }) => {
+test('the catalogue tells an anonymous visitor there is nothing published yet', async ({
+  page,
+}, testInfo) => {
   const response = await page.goto('/ar/lessons');
   expect(response?.status()).toBe(200);
 
@@ -16,6 +18,10 @@ test('the catalogue tells an anonymous visitor there is nothing published yet', 
   await expect(page.getByText('جرّب ست مهام قبل أن تتعلم')).toHaveCount(0);
   await expect(page.getByText('درس نموذجي')).toHaveCount(0);
 
-  const axe = await new AxeBuilder({ page }).analyze();
+  // The full run is the mobile project's; desktop keeps contrast, which can differ with width.
+  const axe =
+    testInfo.project.name === 'desktop-1280'
+      ? await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+      : await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
 });

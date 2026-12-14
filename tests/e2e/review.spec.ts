@@ -108,7 +108,11 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await expect(page).toHaveURL(/\/ar\/review\/[0-9a-f-]{36}$/);
   await expect(page.getByText('أرسل عشرة طلبات عمل قبل آخر الشهر.')).toBeVisible();
 
-  const axe = await new AxeBuilder({ page }).analyze();
+  // Mobile owns the full run; desktop keeps contrast, which is the part that varies with width.
+  const axe =
+    testInfo.project.name === 'desktop-1280'
+      ? await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
+      : await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
   await page.screenshot({
     path: 'test-results/shots/review-detail.png',

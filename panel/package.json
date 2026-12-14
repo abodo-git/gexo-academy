@@ -1,7 +1,0 @@
-{
-  "name": "gexo-academy-panel",
-  "version": "0.2.0",
-  "private": true,
-  "type": "module",
-  "description": "لوحة إنتاج Gexo Academy. تُثبَّت وتُبنى وتُشغَّل من جذر المستودع: npm install، ثم npm run build، ثم npm start. لا أوامر خاصة بهذا المجلد."
-}

@@ -1,6 +1,0 @@
-{
-  "name": "gexo-academy-site",
-  "version": "0.2.0",
-  "private": true,
-  "description": "موقع Gexo Academy للزوار. يُبنى إلى site/public ويقدّمه الخادم الواحد في جذر المستودع على /. لا خادم خاص بهذا المجلد."
-}

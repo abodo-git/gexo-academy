@@ -72,13 +72,21 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   // reader is looking at is the one marked.
   const rail = page.getByRole('navigation', { name: 'أقسام الدرس' });
   await expect(rail.getByRole('link')).toHaveCount(4);
-  // Four anchors, one per section, and the reader starts in «اقرأ». The rail following the
-  // scroll is not asserted yet: the state did not change under the test, and an assertion
-  // that passes for the wrong reason is worse than a named gap.
+  // Four anchors, one per section, and the reader starts in «اقرأ».
   for (const href of ['#read', '#do', '#prove', '#check']) {
     await expect(rail.locator(`a[href="${href}"]`)).toHaveCount(1);
   }
   await expect(rail.getByRole('link', { name: /اقرأ/ })).toHaveAttribute('aria-current', 'step');
+
+  // A click moves the marker at once. This is the assertion that can only pass if the
+  // component hydrated: a rail driven by the scroll alone looks identical on the server
+  // and says nothing about whether the browser took over.
+  await rail.getByRole('link', { name: /أثبت/ }).click();
+  await expect(rail.getByRole('link', { name: /أثبت/ })).toHaveAttribute('aria-current', 'step');
+
+  // And it follows the page: at the bottom the reader is in «تحقّق».
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(rail.getByRole('link', { name: /تحقّق/ })).toHaveAttribute('aria-current', 'step');
 
   // The lesson ends with the way on: the next lesson in the order the catalogue shows.
   const next = page.getByRole('link', { name: /التالي/ });

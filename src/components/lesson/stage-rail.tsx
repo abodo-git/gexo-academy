@@ -70,6 +70,7 @@ export function StageRail({ labels }: { readonly labels: Readonly<Record<string,
           <a
             key={stage.id}
             href={`#${stage.id}`}
+            onClick={() => setActive(stage.id)}
             aria-current={current ? 'step' : undefined}
             className="flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 py-1 text-[length:var(--fs-sm)] no-underline"
             style={{

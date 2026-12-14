@@ -376,3 +376,38 @@ export async function getMissingCriteria(actor: Actor | null, lessonId: string):
     .limit(1);
   return (rows[0]?.missing as string[] | null) ?? [];
 }
+
+export interface MyProof {
+  readonly lessonSlug: string;
+  readonly lessonTitle: string;
+  readonly status: ProofStatus;
+  readonly feedback: string | null;
+  readonly missing: readonly string[];
+  readonly updatedAt: Date;
+}
+
+/** A person's own proofs, newest first: what they sent, what came back, and why. */
+export async function listMyProofs(actor: Actor | null): Promise<readonly MyProof[]> {
+  if (!actor || !can(actor, 'proof:submit')) return [];
+  const rows = await db
+    .select({
+      lessonSlug: lessons.slug,
+      lessonTitle: lessons.title,
+      status: proofs.status,
+      feedback: proofs.feedback,
+      missing: proofs.missingCriteria,
+      updatedAt: proofs.updatedAt,
+    })
+    .from(proofs)
+    .innerJoin(lessons, eq(lessons.id, proofs.lessonId))
+    .where(eq(proofs.userId, actor.id))
+    .orderBy(desc(proofs.updatedAt));
+  return rows.map((row) => ({
+    lessonSlug: row.lessonSlug,
+    lessonTitle: row.lessonTitle,
+    status: row.status,
+    feedback: row.feedback,
+    missing: (row.missing as string[] | null) ?? [],
+    updatedAt: row.updatedAt,
+  }));
+}

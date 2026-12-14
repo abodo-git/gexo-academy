@@ -9,7 +9,8 @@
     "design": "Design system",
     "login": "Sign in",
     "logout": "Sign out",
-    "review": "Review"
+    "review": "Review",
+    "me": "My page"
   },
   "home": {
     "eyebrow": "Skills academy",
@@ -158,5 +159,18 @@
     "done_redo": "Proof sent back to the learner.",
     "criteriaTitle": "Missing criteria",
     "criteriaHint": "Mark what is missing; the learner reads it by name, not as free text."
+  },
+  "me": {
+    "title": "My page",
+    "lead": "What you started, how far you got, and what you sent.",
+    "resumeTitle": "Continue",
+    "resumeEmpty": "Nothing open",
+    "resumeEmptyBody": "You have not started a lesson. Begin from the map.",
+    "progressTitle": "Progress",
+    "progressCount": "You have finished {done} of {total}.",
+    "started": "Open",
+    "proofsTitle": "My proofs",
+    "proofsEmpty": "No proof sent yet",
+    "proofsEmptyBody": "The proof is what carries you past a lesson."
   }
 }

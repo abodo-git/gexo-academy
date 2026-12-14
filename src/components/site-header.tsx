@@ -24,6 +24,11 @@ export async function SiteHeader({ locale }: { readonly locale: string }) {
           <Link href="/lessons" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('map')}
           </Link>
+          {actor ? (
+            <Link href="/me" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
+              {t('me')}
+            </Link>
+          ) : null}
           {/* The queue is a reviewer's page. Hiding the link is a courtesy; the page
               itself answers 404 to anyone else. */}
           {can(actor, 'proof:review') ? (

@@ -9,7 +9,8 @@
     "design": "نظام التصميم",
     "login": "دخول",
     "logout": "خروج",
-    "review": "المراجعة"
+    "review": "المراجعة",
+    "me": "لوحتي"
   },
   "home": {
     "eyebrow": "أكاديمية مهارات",
@@ -158,5 +159,18 @@
     "done_redo": "أُعيد الإثبات إلى المتعلّم.",
     "criteriaTitle": "المعايير الناقصة",
     "criteriaHint": "حدّد ما ينقص؛ يصل إلى المتعلّم بالاسم لا كنصّ حرّ."
+  },
+  "me": {
+    "title": "لوحتي",
+    "lead": "ما بدأته، وأين وصلت، وما أرسلته.",
+    "resumeTitle": "تابع",
+    "resumeEmpty": "لا شيء مفتوح",
+    "resumeEmptyBody": "لم تبدأ درسًا بعد. ابدأ من الخريطة.",
+    "progressTitle": "تقدّم",
+    "progressCount": "أكملت {done} من {total}.",
+    "started": "مفتوح",
+    "proofsTitle": "إثباتاتي",
+    "proofsEmpty": "لم ترسل إثباتًا بعد",
+    "proofsEmptyBody": "الإثبات هو ما يجعلك تتجاوز الدرس."
   }
 }

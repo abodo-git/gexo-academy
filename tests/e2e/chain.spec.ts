@@ -52,6 +52,11 @@ async function clickUntilNone(page: import('@playwright/test').Page, name: strin
   }
 }
 
+test('a visitor gets 404 from my page, because there is nothing of theirs to show', async ({ request }) => {
+  const response = await request.get('/ar/me');
+  expect(response.status()).toBe(404);
+});
+
 test('sign in, do a lesson, prove it, have it checked, and walk on to the next', async ({ browser }) => {
   const learner = await browser.newContext();
   const reviewerContext = await browser.newContext();
@@ -114,6 +119,14 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   await expect(page.getByText('مقبول')).toBeVisible();
   await expect(page.getByText('اكتمل الدرس')).toBeVisible();
 
+  // لوحتي gathers the three facts: what is open, how far, what was sent.
+  await page.goto('/ar/me');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('لوحتي');
+  await expect(page.getByText('أكملت 1 من 4.')).toBeVisible();
+  await expect(page.getByText('مقبول')).toBeVisible();
+  await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true });
+
+  await page.goto('/ar/lessons/start-02-goal-sentence');
   await page.getByRole('link', { name: /التالي/ }).click();
   await expect(page).toHaveURL(/start-03-calendar-sessions/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ضع ثلاث جلسات تعلم في تقويمك');

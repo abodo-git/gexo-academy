@@ -5,7 +5,11 @@ import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
 /** Who may read a stored proof file: anonymous and another learner get 404, the person
- *  who sent it and a reviewer get the bytes. Synthetic fixture bytes only. */
+ *  who sent it and a reviewer get the bytes. Synthetic fixture bytes only.
+ *
+ *  The lesson is the gate's own fixture, not a real one: a proof on a real lesson depends on
+ *  what every earlier spec did to that lesson, and the queue entry then fails to appear for a
+ *  reason that has nothing to do with who may read a file. */
 
 const OWNER = 'owner@sample.invalid';
 const EDITOR = 'editor@sample.invalid';
@@ -38,7 +42,7 @@ test('a proof file is readable by the person who sent it and a reviewer, and by 
   await signIn(stranger, LEARNER);
 
   const page = await sender.newPage();
-  await page.goto('/ar/lessons/start-01-six-tasks');
+  await page.goto('/ar/lessons/zz-publish-fixture');
   await page.setInputFiles('input[type=file]', {
     name: 'answers.txt',
     mimeType: 'text/plain',
@@ -49,7 +53,7 @@ test('a proof file is readable by the person who sent it and a reviewer, and by 
 
   const reviewer = await owner.newPage();
   await reviewer.goto('/ar/review');
-  await reviewer.getByRole('link', { name: 'جرّب ست مهام قبل أن تتعلم' }).click();
+  await reviewer.getByRole('link', { name: 'درس العيّنة للنشر' }).click();
   const fileHref = await reviewer.getByRole('link', { name: 'افتح الملف' }).getAttribute('href');
   expect(fileHref).toBeTruthy();
   const filePath = fileHref as string;
@@ -65,7 +69,7 @@ test('a proof file is readable by the person who sent it and a reviewer, and by 
   expect((await owner.request.get(filePath)).status()).toBe(200);
 
   const before = await storedFiles();
-  await page.goto('/ar/lessons/start-01-six-tasks');
+  await page.goto('/ar/lessons/zz-publish-fixture');
   await page.setInputFiles('input[type=file]', {
     name: 'answers-2.txt',
     mimeType: 'text/plain',

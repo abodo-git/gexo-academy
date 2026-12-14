@@ -20,6 +20,9 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 type State = Awaited<ReturnType<BrowserContext['storageState']>>;
 
 const cache = new Map<string, State>();
+/** Which cached sessions have already been proved to work. The probe is worth its cost once
+ *  per person per project, not once per use: ten page loads were five minutes of the gate. */
+const verified = new Set<string>();
 
 /** Where the count lands, and how to read it: `wc -l /tmp/e2e-magic-links.log`. */
 export const MAGIC_LINK_LOG = '/tmp/e2e-magic-links.log';
@@ -38,6 +41,10 @@ async function lastLink(request: BrowserContext['request'], email: string): Prom
 
 export async function signIn(context: BrowserContext, email: string): Promise<void> {
   const cached = cache.get(key(email));
+  if (cached && verified.has(key(email))) {
+    await context.addCookies(cached.cookies);
+    return;
+  }
   if (cached) {
     // A cached session is verified, not assumed: a cookie that does not take leaves the page
     // signed out, and a spec then fails somewhere unrelated - the reviewer's queue is empty
@@ -48,7 +55,10 @@ export async function signIn(context: BrowserContext, email: string): Promise<vo
     await probe.goto('/ar');
     const signedIn = await probe.getByRole('button', { name: 'خروج' }).count();
     await probe.close();
-    if (signedIn > 0) return;
+    if (signedIn > 0) {
+      verified.add(key(email));
+      return;
+    }
     cache.delete(key(email));
   }
 

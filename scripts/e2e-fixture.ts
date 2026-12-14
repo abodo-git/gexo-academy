@@ -55,9 +55,9 @@ sample: true
 
 ## أثبت
 
-:::proof{kind=text review=manual}
-أرسل السطر الذي غيّرته.
-- [ ] السطر مكتوب كما تركته
+:::proof{kind=file accept=".txt" maxMB=2 review=manual}
+أرسل ملفًا واحدًا كما تركته.
+- [ ] الملف مفتوح ويُقرأ
 - [ ] الحالة بعد الحفظ مسودّة
 
 ## تحقّق

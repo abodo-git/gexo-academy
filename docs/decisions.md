@@ -460,3 +460,10 @@ go - a content gap, not a code one. `start-04-goal-check.md` is a second sample 
 It makes the pointer work, it makes the e2e assert the transition - the sentence gone, the
 link present - and it is honest about what it is: a marked placeholder, not written
 content.
+
+### Running one spec does not build, and a stale build answers 404 for a route that exists
+`npm run test:e2e` starts the database, migrates, seeds and imports, then runs Playwright
+against `next start` - and `next start` serves whatever is in `.next`. The gate builds
+first; a single spec run does not. A page added since the last build answers with the
+framework's 404, which reads exactly like a policy refusal and sends the reader hunting in
+the wrong file. `npm run build` before running one spec by hand.

@@ -131,7 +131,8 @@
     "draft": "مسودة",
     "sample": "درس نموذجي",
     "finished": "اكتمل",
-    "started": "مفتوح"
+    "started": "مفتوح",
+    "chapterDrafts": "لم يُنشر منها شيء بعد"
   },
   "review": {
     "title": "مراجعة الإثباتات",

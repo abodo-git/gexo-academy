@@ -94,6 +94,10 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
   // Two of the three are samples, and the catalogue is where a person decides what to open.
   await expect(page.getByText('درس نموذجي', { exact: true })).toHaveCount(2);
 
+  // Nothing is published yet, so the card says it once instead of on all three rows.
+  await expect(page.getByText('لم يُنشر منها شيء بعد')).toBeVisible();
+  await expect(page.getByText('مسودة', { exact: true })).toHaveCount(0);
+
   // The link is the way in: it opens the lesson it names.
   await page.getByRole('link', { name: /جرّب ست مهام/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('جرّب ست مهام قبل أن تتعلم');

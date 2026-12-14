@@ -131,7 +131,8 @@
     "draft": "Draft",
     "sample": "Sample lesson",
     "finished": "Finished",
-    "started": "Open"
+    "started": "Open",
+    "chapterDrafts": "None of these is published yet"
   },
   "review": {
     "title": "Proof review",

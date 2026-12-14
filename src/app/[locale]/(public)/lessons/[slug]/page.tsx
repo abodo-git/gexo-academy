@@ -53,11 +53,23 @@ export default async function LessonPage({
 
   const { content } = lesson;
 
+  // The breadcrumb is a path, not a list: the chapter's position number belongs where
+  // chapters are enumerated, and a leading «0» in a path reads as a typo. When the
+  // chapter carries the track's own name - the intro chapter does - one crumb is
+  // enough, because a path that repeats itself is noise.
+  const withoutNumber = (title: string): string =>
+    title.replace(/^[0-9\u0660-\u0669]+(?:\.[0-9\u0660-\u0669]+)?\s+/, '').trim();
+  const chapterCrumb = withoutNumber(lesson.chapterTitle);
+  const trail =
+    chapterCrumb && chapterCrumb !== lesson.trackTitle
+      ? [lesson.trackTitle, chapterCrumb]
+      : [lesson.trackTitle];
+
   return (
     <article className="flex flex-col gap-8">
       <header className="border-b border-[var(--line)] pb-6">
         <p className="m-0 text-[length:var(--fs-xs)] font-semibold text-[var(--ink-faint)]">
-          {lesson.trackTitle} / {lesson.chapterTitle}
+          {trail.join(' / ')}
         </p>
         <h1 className="mt-2 mb-0 text-[length:var(--fs-h1)]">{lesson.title}</h1>
         <p className="mt-3 mb-0 max-w-[52ch] text-[length:var(--fs-lg)] text-[var(--ink-muted)]">

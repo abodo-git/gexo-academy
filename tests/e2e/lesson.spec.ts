@@ -64,6 +64,9 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   await expect(page.getByText('نفّذ المهام الست')).toBeVisible();
   await expect(page.getByText('أنجزتها إذا أرسلت إجاباتك.')).toBeVisible();
   await expect(page.getByText('مسودة')).toBeVisible();
+  // A path, not a list: no chapter position number, and no crumb repeated.
+  await expect(page.getByText('0 ابدأ من هنا')).toHaveCount(0);
+  await expect(page.getByText('ابدأ من هنا / ابدأ من هنا')).toHaveCount(0);
 
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

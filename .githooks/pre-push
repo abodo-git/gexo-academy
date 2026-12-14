@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Every push runs the gate, including one typed by hand. scripts/push.sh passes
+# --no-verify because it has just run the same gate on the same tree.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+printf 'pre-push: running the gate on %s\n' "$(git rev-parse --short HEAD)"
+npm run gate

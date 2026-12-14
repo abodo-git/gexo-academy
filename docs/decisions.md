@@ -144,6 +144,23 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
   the same fault as a user-facing line that describes behaviour the code no longer
   has.
 
+### How a change reaches main
+`npm run push` is the only path: it refuses a dirty tree, runs the gate, and pushes
+only if the gate exits zero. The gate and the push are one command because two
+failures of this kind came from a person chaining two commands with the wrong
+separator, and care is what failed both times, not knowledge. A `pre-push` hook in
+`.githooks/` runs the same gate for pushes typed by hand; `npm run hooks` installs it,
+and a clone that has not run it has no hook, which is why the script is the path the
+README names.
+
+A related fault, worth its own line because it is more common than being wrong: the
+`review=auto` table sat in `lmd-format-proposals.md` and was correct for weeks while
+nothing depended on it. A correct answer in a proposals document is an answer nothing
+depends on. What moved it into the format was the status distinction (`auto_ok` is not
+`accepted`), because that is the part a reader can act on. The next correct-but-unused
+table will look just as convincing, so the test for a table is who breaks when it is
+wrong, not whether it is right.
+
 ### Where the linter's vocabulary comes from
 The hype list is the union of what ref 05 names (مذهل، سر، حصريًا) and what the old
 script's constant held (خارق، لا يصدق، ثورة), with «سر» written without the trailing

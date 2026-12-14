@@ -81,17 +81,31 @@ printed is the step to report.
 
 `npm run gate` runs them in order. Each one runs, none is described:
 
-| Gate            | Command             | What it proves                                                                                                                                                                                                     |
-| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Types           | `npm run typecheck` | `tsc --noEmit`, strict, no `any` escaped                                                                                                                                                                           |
-| Lint and format | `npm run lint`      | Biome 2, recommended rules plus `noExplicitAny` and `noNonNullAssertion`                                                                                                                                           |
-| Unit            | `npm run test`      | Vitest: `can()` for every role and resource, and the environment contract                                                                                                                                          |
-| Build           | `npm run build`     | the production build, which type-checks the app again                                                                                                                                                              |
-| End to end      | `npm run test:e2e`  | starts the database, migrates, seeds, then Playwright on two viewports: RTL, no horizontal overflow, axe with nothing serious or critical, the four states, magic-link sign-in and sign-out, English left-to-right |
+| Gate            | Command               | What it proves                                                                                                                                                                                                     |
+| --------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types           | `npm run typecheck`   | `tsc --noEmit`, strict, no `any` escaped                                                                                                                                                                           |
+| Lint and format | `npm run lint`        | Biome 2, recommended rules plus `noExplicitAny` and `noNonNullAssertion`                                                                                                                                           |
+| Unit            | `npm run test`        | Vitest: `can()` for every role and resource, and the environment contract                                                                                                                                          |
+| Build           | `npm run build`       | the production build, which type-checks the app again                                                                                                                                                              |
+| End to end      | `npm run test:e2e`    | starts the database, migrates, seeds, then Playwright on two viewports: RTL, no horizontal overflow, axe with nothing serious or critical, the four states, magic-link sign-in and sign-out, English left-to-right |
+| Corpus          | `npm run lint:corpus` | the linter against all 63 corpus cases, compared with what ref 05 requires: 0 mismatches, and every case that names findings must actually report them                                                             |
+| Drift           | `npm run db:drift`    | `drizzle-kit generate` produces nothing, so the schema and the migrations agree                                                                                                                                    |
 
 CI adds two things a laptop cannot: the same migrations applied to a real
 `postgres:14` service container, and a drift gate that fails if `drizzle-kit
 generate` produces a migration that is not committed.
+
+### Pushing
+
+```
+npm run push
+```
+
+That is the whole procedure: it refuses a dirty tree, runs `npm run gate`, and only
+then pushes to `main`. The gate and the push are one command so that "I pushed it"
+means the gate ran. `npm run hooks` points git at `.githooks/`, which runs the same
+gate before any push typed by hand; a clone that has not run it has no hook, so
+`npm run push` is the path to prefer.
 
 ## Where things are
 

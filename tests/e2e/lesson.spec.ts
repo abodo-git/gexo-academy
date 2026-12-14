@@ -182,27 +182,40 @@ test('a step marked done survives a reload, because it is on the server', async 
 });
 
 test('a proof goes in, is stored, and says who will look at it', async ({ page }, testInfo) => {
-  await page.goto('/ar/lessons/start-01-six-tasks');
+  // Named steps: when this test reaches its timeout, the report says which step ate the
+  // minute. A timeout without a step name is a guess, and this file has produced enough of
+  // those.
+  await test.step('open the lesson', async () => {
+    await page.goto('/ar/lessons/start-01-six-tasks');
+  });
 
   // The lesson's proof is a file with review=manual: it must end up waiting for a person.
-  await page.getByLabel('الملف').setInputFiles({
-    name: 'answers.txt',
-    mimeType: 'text/plain',
-    buffer: Buffer.from('six answers'),
+  await test.step('fill and send the proof', async () => {
+    await page.getByLabel('الملف').setInputFiles({
+      name: 'answers.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('six answers'),
+    });
+    await page.getByLabel('ملاحظة مع الإثبات').fill('ست إجابات في الملف.');
+    await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
   });
-  await page.getByLabel('ملاحظة مع الإثبات').fill('ست إجابات في الملف.');
-  await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
 
-  await expect(page.getByText('وصل الإثبات.')).toBeVisible();
-  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  await test.step('the page says it is waiting for a person', async () => {
+    await expect(page.getByText('وصل الإثبات.')).toBeVisible();
+    await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  });
 
-  await page.reload();
-  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  await test.step('it survives a reload', async () => {
+    await page.reload();
+    await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  });
 
-  await page.screenshot({
-    path: `test-results/shots/proof-${testInfo.project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
+  await test.step('screenshot for the record', async () => {
+    await page.screenshot({
+      path: `test-results/shots/proof-${testInfo.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
   });
 });
 

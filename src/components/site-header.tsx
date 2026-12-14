@@ -20,6 +20,9 @@ export async function SiteHeader({ locale }: { readonly locale: string }) {
           <Link href="/" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('home')}
           </Link>
+          <Link href="/lessons" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
+            {t('map')}
+          </Link>
           <Link href="/design" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('design')}
           </Link>

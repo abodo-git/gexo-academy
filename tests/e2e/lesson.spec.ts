@@ -79,6 +79,33 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   await page.screenshot({ path: `test-results/shots/lesson-${testInfo.project.name}.png`, fullPage: true });
 });
 
+test('the catalogue lists the three lessons with their state', async ({ page }, testInfo) => {
+  const response = await page.goto('/ar/lessons');
+  expect(response?.status()).toBe(200);
+
+  await expect(page.getByRole('heading', { level: 2, name: 'ابدأ من هنا' })).toBeVisible();
+  for (const title of [
+    'جرّب ست مهام قبل أن تتعلم',
+    'اكتب هدفك بجملة فيها رقم وموعد',
+    'ضع ثلاث جلسات تعلم في تقويمك',
+  ]) {
+    await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
+  }
+  // Two of the three are samples, and the catalogue is where a person decides what to open.
+  await expect(page.getByText('درس نموذجي', { exact: true })).toHaveCount(2);
+
+  // The link is the way in: it opens the lesson it names.
+  await page.getByRole('link', { name: /جرّب ست مهام/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('جرّب ست مهام قبل أن تتعلم');
+
+  await page.goBack();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.screenshot({ path: `test-results/shots/catalog-${testInfo.project.name}.png`, fullPage: true });
+});
+
 test('a sample lesson says so on the page', async ({ page }) => {
   const response = await page.goto('/ar/lessons/start-02-goal-sentence');
   expect(response?.status()).toBe(200);

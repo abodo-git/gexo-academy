@@ -9,20 +9,24 @@ English is prepared through `next-intl` and lives in `messages/en.json`.
 
 ## What exists today
 
-Phase 0, the foundation: the app, the database, sign-in, the permission function,
-the design tokens, the base components, and the gates that prove it. There is no
-course yet. The home page says so in its empty state rather than inventing one.
+Phases 0 and 1: the app, the database, sign-in, the permission function, the design
+tokens, the base components, and the gates that prove them; then the content core - the
+lesson format and its linter, the import path with stable step ids, and the screens that
+show a lesson and the catalogue. The three lessons in `content/lessons/` are drafts:
+lesson 1 is the user's own text, lessons 2 and 3 are marked `sample: true`. Nothing is
+published, so the home page still says so in its empty state rather than inventing a
+course.
 
-| Phase                            | State                                                            |
-| -------------------------------- | ---------------------------------------------------------------- |
-| 0 Foundation                     | built, gates green locally, CI written and not yet run on GitHub |
-| 1 Content core                   | not started                                                      |
-| 2 Learning loop                  | not started                                                      |
-| 3 Admin and editor               | not started                                                      |
-| 4 Interactive blocks and quizzes | not started                                                      |
-| 5 Commerce                       | not started                                                      |
-| 6 Community and ratings          | not started                                                      |
-| 7 Polish and launch              | not started                                                      |
+| Phase                            | State                                                             |
+| -------------------------------- | ----------------------------------------------------------------- |
+| 0 Foundation                     | built, gates green locally, CI written and not yet run on GitHub  |
+| 1 Content core                   | built: linter, corpus, importer, catalogue, read-only lesson page |
+| 2 Learning loop                  | not started                                                       |
+| 3 Admin and editor               | not started                                                       |
+| 4 Interactive blocks and quizzes | not started                                                       |
+| 5 Commerce                       | not started                                                       |
+| 6 Community and ratings          | not started                                                       |
+| 7 Polish and launch              | not started                                                       |
 
 ## Running it
 

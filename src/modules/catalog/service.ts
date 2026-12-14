@@ -104,3 +104,98 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
     content,
   };
 }
+
+export interface CatalogLesson {
+  readonly slug: string;
+  readonly title: string;
+  readonly position: number;
+  readonly published: boolean;
+  readonly sample: boolean;
+}
+
+export interface CatalogChapter {
+  readonly slug: string;
+  readonly title: string;
+  readonly position: number;
+  readonly lessons: readonly CatalogLesson[];
+}
+
+export interface CatalogTrack {
+  readonly slug: string;
+  readonly title: string;
+  readonly chapters: readonly CatalogChapter[];
+}
+
+/**
+ * The catalogue as a reader may see it: every lesson the policy allows, grouped the
+ * way it is stored. An anonymous visitor gets published lessons only; an editor also
+ * gets the drafts, marked, because a draft nobody can find is a draft nobody checks.
+ */
+export async function listCatalog(actor: Actor | null): Promise<readonly CatalogTrack[]> {
+  if (!can(actor, 'catalog:read')) return [];
+
+  const rows = await db
+    .select({
+      trackSlug: tracks.slug,
+      trackTitle: tracks.title,
+      chapterSlug: chapters.slug,
+      chapterTitle: chapters.title,
+      chapterPosition: chapters.position,
+      lessonSlug: lessons.slug,
+      lessonTitle: lessons.title,
+      lessonPosition: lessons.position,
+      lessonAccess: lessons.access,
+      lessonSample: lessons.sample,
+      lessonPublishedAt: lessons.publishedAt,
+    })
+    .from(tracks)
+    .innerJoin(chapters, eq(chapters.trackId, tracks.id))
+    .leftJoin(lessons, eq(lessons.chapterId, chapters.id))
+    .orderBy(tracks.position, chapters.position, lessons.position);
+
+  const byTrack = new Map<
+    string,
+    {
+      title: string;
+      chapters: Map<string, { slug: string; title: string; position: number; lessons: CatalogLesson[] }>;
+    }
+  >();
+
+  for (const row of rows) {
+    let track = byTrack.get(row.trackSlug);
+    if (!track) {
+      track = { title: row.trackTitle, chapters: new Map() };
+      byTrack.set(row.trackSlug, track);
+    }
+    let chapter = track.chapters.get(row.chapterSlug);
+    if (!chapter) {
+      chapter = {
+        slug: row.chapterSlug,
+        title: row.chapterTitle,
+        position: row.chapterPosition,
+        lessons: [],
+      };
+      track.chapters.set(row.chapterSlug, chapter);
+    }
+    if (!row.lessonSlug || !row.lessonTitle) continue;
+
+    const published = row.lessonPublishedAt !== null;
+    const access = row.lessonAccess === 'paid' ? 'paid' : 'free';
+    if (!can(actor, 'lesson:read', { kind: 'lesson', access, published })) continue;
+    chapter.lessons.push({
+      slug: row.lessonSlug,
+      title: row.lessonTitle,
+      position: row.lessonPosition ?? 0,
+      published,
+      sample: row.lessonSample === true,
+    });
+  }
+
+  return [...byTrack.entries()]
+    .map(([slug, track]) => ({
+      slug,
+      title: track.title,
+      chapters: [...track.chapters.values()].filter((chapter) => chapter.lessons.length > 0),
+    }))
+    .filter((track) => track.chapters.length > 0);
+}

@@ -99,5 +99,13 @@
     "review_self": "the learner checks it",
     "review_auto": "checked automatically",
     "review_manual": "a person reviews it"
+  },
+  "catalog": {
+    "title": "Lessons",
+    "lead": "Every lesson you can open, in the order the map keeps them.",
+    "emptyTitle": "No lesson is available to you yet",
+    "emptyBody": "Only published lessons appear here. If you know a lesson exists, it is either a draft or you are not one of its reviewers.",
+    "draft": "Draft",
+    "sample": "Sample lesson"
   }
 }

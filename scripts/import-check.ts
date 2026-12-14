@@ -41,6 +41,48 @@ if (problems.length === 0 && built.frontmatter && built.lesson) {
   console.log('import check: ' + firstIds.length + ' steps, ids stable across two imports');
 }
 
+// The check proves the write path; it is not content. Leaving its rows behind put a
+// fixture lesson called «نظّم ملفاتك» in the catalogue under a track called «tools»,
+// which is exactly the kind of thing a person sees and cannot explain.
+if (built.frontmatter) {
+  const { eq } = await import('drizzle-orm');
+  const schema = await import('../src/db/schema.ts');
+  const { db } = await import('../src/lib/db.ts');
+  const slug = built.frontmatter.id;
+  const found = await db
+    .select({ id: schema.lessons.id })
+    .from(schema.lessons)
+    .where(eq(schema.lessons.slug, slug));
+  for (const row of found) {
+    await db.delete(schema.lessonVersions).where(eq(schema.lessonVersions.lessonId, row.id));
+    await db.delete(schema.lessonSkills).where(eq(schema.lessonSkills.lessonId, row.id));
+    await db.delete(schema.lessons).where(eq(schema.lessons.id, row.id));
+  }
+  await db.delete(schema.skills).where(eq(schema.skills.slug, built.frontmatter.skills[0] ?? ''));
+  const chapters = await db
+    .select({ id: schema.chapters.id })
+    .from(schema.chapters)
+    .where(eq(schema.chapters.slug, built.frontmatter.chapter));
+  for (const chapter of chapters) {
+    const remaining = await db
+      .select({ id: schema.lessons.id })
+      .from(schema.lessons)
+      .where(eq(schema.lessons.chapterId, chapter.id));
+    if (remaining.length === 0) await db.delete(schema.chapters).where(eq(schema.chapters.id, chapter.id));
+  }
+  const tracks = await db
+    .select({ id: schema.tracks.id })
+    .from(schema.tracks)
+    .where(eq(schema.tracks.slug, built.frontmatter.track));
+  for (const track of tracks) {
+    const remaining = await db
+      .select({ id: schema.chapters.id })
+      .from(schema.chapters)
+      .where(eq(schema.chapters.trackId, track.id));
+    if (remaining.length === 0) await db.delete(schema.tracks).where(eq(schema.tracks.id, track.id));
+  }
+}
+
 if (problems.length > 0) {
   for (const problem of problems) console.error('FAILED  ' + problem);
   process.exit(1);

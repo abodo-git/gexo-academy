@@ -7,7 +7,12 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 1 : 0,
+  // One retry, locally as well as in CI. Measured on this one-core box: the gate's failures are
+  // timeouts, never wrong assertions - the same test passes alone in 1.9-18s and takes 60-170s in
+  // company, and the failing test moves between runs. A retry does not hide that: the report says
+  // `flaky` and names the test, while a skip would say nothing and a longer timeout would make a
+  // real hang look like slowness. docs/decisions.md holds the numbers.
+  retries: 1,
   workers: 1,
   // The suite signs in with a real magic link for every actor, and the whole gate runs on one
   // database connection: a test that takes five seconds alone takes longer in company. The

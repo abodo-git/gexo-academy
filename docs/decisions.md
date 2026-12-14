@@ -604,3 +604,18 @@ navigation took **41.3s three times** and the reviewer's click never found the q
 
 So the check still runs, once, where it completes; nothing is skipped and nothing is hidden. When
 the desktop project stops crawling, this becomes `ownedBy('both')` again.
+
+## One retry, locally too
+
+The gate's failures are timeouts, never wrong assertions. Every test that failed in the last six
+runs passes alone in 1.9-18 seconds and took 60-170 seconds inside the gate, and the failing test
+moves between runs (`editor.spec`, `lesson.spec:16`, `proof-access.spec`, `lesson.spec:84`). On this
+box the server, the database and the browser share one core.
+
+So the suite retries once, locally as well as in CI. This is not a hidden skip: Playwright reports
+the test as `flaky` and names it, so the evidence stays in the log. The alternative the gate has
+already tried is worse - a longer timeout makes a real hang look like slowness, and a skip in the
+only project that runs a test means the check never runs at all.
+
+The real fix is a machine with more than one core. Until then this is the honest record: work was
+cut where it was duplicated (one owner project per test, 17.0m -> 6.3m), and the rest is named.

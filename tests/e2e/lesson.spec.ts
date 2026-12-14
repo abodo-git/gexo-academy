@@ -70,14 +70,18 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   );
   expect(overflow).toBeLessThanOrEqual(0);
 
+  const tAxe = Date.now();
   const axe = await new AxeBuilder({ page }).analyze();
+  console.log(`[mark] axe ${Date.now() - tAxe}ms (${testInfo.project.name})`);
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
 
+  const tShot = Date.now();
   await page.screenshot({
     path: `test-results/shots/lesson-${testInfo.project.name}.png`,
     fullPage: true,
     animations: 'disabled',
   });
+  console.log(`[mark] shot ${Date.now() - tShot}ms (${testInfo.project.name})`);
 });
 
 test('the catalogue lists the three lessons with their state', async ({ page }, testInfo) => {

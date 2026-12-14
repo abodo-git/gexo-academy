@@ -6,13 +6,35 @@
  * it was. This wraps every context a spec opens and prints any document response slower than
  * SLOW_PAGE_MS, so the slowest request in a run can be read off the log instead of guessed.
  */
+import { appendFileSync } from 'node:fs';
 import { type Browser, test as base, expect, type Page } from '@playwright/test';
 
 export { expect };
 
 const SLOW_PAGE_MS = Number(process.env.SLOW_PAGE_MS ?? 2000);
 
+/** Every navigation, with the time Playwright waited for it.
+ *
+ * The `[slow-page]` line below measures the document response, which stays in milliseconds
+ * while a navigation takes ten seconds: the wait is the load event, not the network. The trace
+ * of a failing desktop test showed 63.0s, 60.0s, 12.8s, 12.3s, 11.5s for the same kind of
+ * step, and the numbers grew as the project went on - so the growth is what is being measured
+ * here, in a file, one line per navigation. */
+export const NAV_LOG = '/tmp/e2e-nav.log';
+
+function timeNavigations(page: Page): void {
+  const original = page.goto.bind(page);
+  const patched = async (...args: Parameters<Page['goto']>) => {
+    const started = Date.now();
+    const response = await original(...args);
+    appendFileSync(NAV_LOG, `${Date.now() - started} ${String(args[0])}\n`);
+    return response;
+  };
+  (page as unknown as { goto: typeof patched }).goto = patched;
+}
+
 function watch(page: Page): void {
+  timeNavigations(page);
   page.on('requestfinished', (request) => {
     if (request.resourceType() !== 'document') return;
     const timing = request.timing();

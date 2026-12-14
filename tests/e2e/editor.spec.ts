@@ -28,10 +28,9 @@ const FIXTURE_TITLE = LESSON_TITLE;
  *  `finally`, because the failure mode this replaces was a spec that failed before its own
  *  restore step and left a lesson published for every spec that ran after it. */
 async function restoreFixture(browser: Browser): Promise<void> {
-  // Its own budget: the failure this replaces was a restore that started at 239s of a 240s test
-  // and was reported as the test's failure. A hook that runs out of someone else's clock cannot
-  // say what went wrong.
-  test.setTimeout(90_000);
+  // No `test.setTimeout` here: in this runner a hook spends the test's own budget, so lowering it
+  // inside a hook lowers the test. Measured: it turned a 61s body into a 90s timeout. The net is
+  // kept cheap instead - the body unpublishes its own lesson, and this runs only if it did not.
   const started = Date.now();
   const owner = await browser.newContext();
   try {
@@ -65,6 +64,8 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
   test.setTimeout(240_000);
   const t0 = Date.now();
   const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
+  // The test puts the fixture back itself; the net below only has to run when it could not.
+  let needsRestore = true;
   try {
     // 1. A visitor: the direct link does not exist, and the catalogue says so.
     const visitor = await browser.newContext();
@@ -133,11 +134,13 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await expect(backRow.getByTestId('editor-state')).toHaveText('منشور');
     await backRow.getByRole('button', { name: 'أوقف النشر' }).click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
+    needsRestore = false;
 
     expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
     await visitorPage.goto('/ar/lessons');
     await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
   } finally {
-    await restoreFixture(browser);
+    if (needsRestore) await restoreFixture(browser);
+    mark('restored');
   }
 });

@@ -90,7 +90,6 @@
     "embedRefused": "تضمين مرفوض: النطاق خارج القائمة المعتمدة",
     "imageMissing": "الصورة غير مخزّنة بعد",
     "videoMissing": "الفيديو غير مخزّن بعد",
-    "answerKey": "الإجابة الصحيحة معلّمة للعرض فقط",
     "kind_file": "ملف",
     "kind_setting": "إعداد",
     "kind_message": "رسالة",
@@ -127,7 +126,11 @@
     "railLabel": "أقسام الدرس",
     "missingTitle": "ما ينقص",
     "missingFixes": "دروس تعالج المهارة نفسها",
-    "missingNoFix": "لا درس آخر في الأكاديمية يعالج هذا بعد."
+    "missingNoFix": "لا درس آخر في الأكاديمية يعالج هذا بعد.",
+    "quizCheck": "تحقّق",
+    "quizRight": "صحيح.",
+    "quizWrong": "ليس صحيحًا.",
+    "quizChooseFirst": "اختر إجابة أولًا."
   },
   "catalog": {
     "title": "الدروس",

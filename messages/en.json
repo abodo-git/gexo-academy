@@ -90,7 +90,6 @@
     "embedRefused": "Embed refused: host is not on the allowlist",
     "imageMissing": "Image not stored yet",
     "videoMissing": "Video not stored yet",
-    "answerKey": "Correct answers are marked for preview only",
     "kind_file": "File",
     "kind_setting": "Setting",
     "kind_message": "Message",
@@ -127,7 +126,11 @@
     "railLabel": "Lesson stages",
     "missingTitle": "What is missing",
     "missingFixes": "Lessons on the same skill",
-    "missingNoFix": "No other lesson in the academy covers this yet."
+    "missingNoFix": "No other lesson in the academy covers this yet.",
+    "quizCheck": "Check",
+    "quizRight": "Correct.",
+    "quizWrong": "Not correct.",
+    "quizChooseFirst": "Choose an answer first."
   },
   "catalog": {
     "title": "Lessons",

@@ -675,3 +675,25 @@ The matrix guard gained `audit:read` (admin, owner) and lost the `عرض سجل�
 PENDING list in the same commit, because a row that stays in PENDING after it is built is the guard
 lying about the product. That closes the permissions table of phase 3: every row is either mapped
 to an action or named as a later phase with its reason.
+
+## Phase 4, first slice: the quiz key left the page, and Arabic answers are compared as a person would
+
+`quiz-inline` rendered its answer key into the HTML (`data.answers.includes(index) ? '◉ ' : '○ '`),
+so the correct option was in the client payload before the learner submitted - exactly what phase
+4's acceptance forbids. Marking moved to the server: `/api/lesson/check` takes the slug, which quiz,
+and the options chosen, and answers right or wrong with the explanation. The page is given the
+question and the options and nothing else.
+
+The spec proves it on the payload, not the pixels: it reads the lesson page's own HTML and asserts
+`"answers"` and the explanation text are absent, then answers wrong and right and reads the
+server's verdict. A hidden button would pass a screenshot and fail this.
+
+Two things this found: the label «الإجابة الصحيحة معلّمة» had no reader left and was removed from
+the messages rather than left shipping to the browser, and `markQuiz` first joined on
+`lessons.current_version_id`, which a draft does not have - so every quiz in a draft answered 404.
+It now marks against the published version when there is one and the newest draft otherwise.
+
+`src/content/lmd/normalise.ts` is the second slice's groundwork: tashkeel, alef forms, taa marbuta,
+alef maqsura, tatweel and spacing, with a unit test for each case the specification names. It is
+wired into short-answer marking when the question bank lands, and it deliberately leaves digits
+alone so 3 and ٣ are compared where numbers are compared.

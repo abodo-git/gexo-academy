@@ -11,6 +11,7 @@
  *   the same module, so there is no second list to drift.
  */
 import type { ReactNode } from 'react';
+import { QuizBlock } from '@/components/lesson/quiz-block';
 import { isTrustedEmbedHost } from '@/config/embeds';
 import { type Block, SHIPPED_BLOCKS } from '@/content/blocks/registry';
 
@@ -20,7 +21,10 @@ export interface BlockLabels {
   readonly embedRefused: string;
   readonly imageMissing: string;
   readonly videoMissing: string;
-  readonly answerKey: string;
+  readonly quizCheck: string;
+  readonly quizRight: string;
+  readonly quizWrong: string;
+  readonly quizChooseFirst: string;
 }
 
 function Notice({
@@ -50,9 +54,14 @@ function Notice({
 export function BlockView({
   block,
   labels,
+  slug,
+  index,
 }: {
   readonly block: Block;
   readonly labels: BlockLabels;
+  /** Where the block lives, so a quiz can ask the server to mark it. */
+  readonly slug?: string;
+  readonly index?: number;
 }): ReactNode {
   const name = (block as { type: string }).type;
   const schema = (
@@ -159,22 +168,24 @@ export function BlockView({
         </div>
       );
     case 'quiz-inline':
+      // The options and the question, and nothing else: the key stays on the server until the
+      // learner submits. A quiz rendered without its place cannot be marked, so it says so.
+      if (slug === undefined || index === undefined) {
+        return <Notice tone="warn" title={name} detail={labels.malformedBlock} />;
+      }
       return (
-        <div className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
-          <p className="m-0 font-bold text-[var(--ink)]">{data.question}</p>
-          <ul className="my-2 flex list-none flex-col gap-1.5 p-0">
-            {data.options.map((option, index) => (
-              <li key={index} className="text-[length:var(--fs-sm)] text-[var(--ink)]">
-                {data.answers.includes(index) ? '◉ ' : '○ '}
-                {option}
-              </li>
-            ))}
-          </ul>
-          <p className="m-0 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">{labels.answerKey}</p>
-          {data.explanation ? (
-            <p className="m-0 mt-2 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">{data.explanation}</p>
-          ) : null}
-        </div>
+        <QuizBlock
+          slug={slug}
+          index={index}
+          question={data.question}
+          options={data.options}
+          labels={{
+            check: labels.quizCheck,
+            right: labels.quizRight,
+            wrong: labels.quizWrong,
+            chooseFirst: labels.quizChooseFirst,
+          }}
+        />
       );
     case 'flashcards':
       return (
@@ -252,15 +263,22 @@ export function BlockView({
 export function BlockList({
   blocks,
   labels,
+  slug,
 }: {
   readonly blocks: readonly Block[];
   readonly labels: BlockLabels;
+  readonly slug?: string;
 }) {
+  // The index counts quizzes, not blocks: the server finds the quiz by its position among the
+  // quizzes of the version, which is the same order this list renders them in.
+  let quizAt = 0;
   return (
     <>
-      {blocks.map((block, index) => (
-        <BlockView key={index} block={block} labels={labels} />
-      ))}
+      {blocks.map((block, index) => {
+        const isQuiz = (block as { type: string }).type === 'quiz-inline';
+        const quizIndex = isQuiz ? quizAt++ : undefined;
+        return <BlockView key={index} block={block} labels={labels} slug={slug} index={quizIndex} />;
+      })}
     </>
   );
 }

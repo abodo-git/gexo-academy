@@ -57,7 +57,10 @@ export default async function LessonPage({
     embedRefused: t('embedRefused'),
     imageMissing: t('imageMissing'),
     videoMissing: t('videoMissing'),
-    answerKey: t('answerKey'),
+    quizCheck: t('quizCheck'),
+    quizRight: t('quizRight'),
+    quizWrong: t('quizWrong'),
+    quizChooseFirst: t('quizChooseFirst'),
   };
 
   const { content } = lesson;
@@ -149,8 +152,8 @@ export default async function LessonPage({
         <h2 id="read" className="mb-3 text-[length:var(--fs-h2)]">
           {t('sectionRead')}
         </h2>
-        <BlockList blocks={content.read.blocks} labels={labels} />
-        <BlockList blocks={[content.read.nowAction]} labels={labels} />
+        <BlockList blocks={content.read.blocks} labels={labels} slug={lesson.slug} />
+        <BlockList blocks={[content.read.nowAction]} labels={labels} slug={lesson.slug} />
       </section>
 
       <section aria-labelledby="do">

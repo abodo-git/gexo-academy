@@ -171,7 +171,19 @@ if (lessonRow[0]) {
       explanation: 'الصحيح هو الثاني، وهذا التفسير لا يصل إلا بعد التسليم.',
     })
     .onConflictDoNothing();
-  console.log('fixture: one question on zz-revision-fixture');
+  // A short answer, so the gate proves the Arabic normaliser over the wire and not only in a unit
+  // test: the accepted spelling is 'مدرسة' and the learner types 'مدرسه'.
+  await db
+    .insert(questions)
+    .values({
+      lessonId: lessonRow[0].id,
+      position: 2,
+      kind: 'short',
+      prompt: 'اكتب الكلمة التي تعني school بالعربية.',
+      payload: { kind: 'short', accepted: ['مدرسة'] },
+    })
+    .onConflictDoNothing();
+  console.log('fixture: two questions on zz-revision-fixture');
 }
 
 process.exit(0);

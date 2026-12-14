@@ -713,3 +713,10 @@ normaliser are the same code on both paths.
 Two mistakes this caught, both mine: the first spec posted to `/api/lesson/answer`, which does not
 exist - the resource is `/api/lesson/questions` with two methods - and the fixture's question insert
 had to run after both lessons were imported, not before.
+
+## The normaliser is proved over the wire, not only in a unit test
+
+The fixture carries a short-answer question whose accepted spelling is `مدرسة`, and `bank.spec`
+types `مدرسه` into the page and expects the server to mark it right. The unit test proves the
+function; this proves the path a learner takes, including the client's own digit conversion for
+numeric answers.

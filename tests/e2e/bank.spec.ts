@@ -58,5 +58,11 @@ test('the bank sends no answer, and the server marks what comes back', async ({ 
   await shown.getByRole('button', { name: 'تحقّق' }).click();
   await expect(shown.getByTestId('question-verdict')).toContainText('ليس صحيحًا');
 
+  // The short answer, typed the way a keyboard types it: 'مدرسه' is 'مدرسة'.
+  const short = page.getByTestId('question').nth(1);
+  await short.getByRole('textbox').fill('مدرسه');
+  await short.getByRole('button', { name: 'تحقّق' }).click();
+  await expect(short.getByTestId('question-verdict')).toContainText('صحيح.');
+
   await context.close();
 });

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { lintLesson } from '../src/content/lmd/lint.ts';
 
-const ROOT = join(process.cwd(), 'tests/fixtures/lint-corpus/lint-corpus');
+const ROOT = join(process.cwd(), 'tests/fixtures/lint-corpus');
 const current = process.argv.includes('--current');
 
 interface CorpusCase {
@@ -22,42 +22,54 @@ interface CorpusCase {
   readonly status?: string;
   readonly expect_current?: string;
   readonly expect_target?: string;
+  readonly config?: { readonly hype_words?: readonly string[] };
+}
+
+interface StaleWatch {
+  readonly expected_pass_after_change?: readonly string[];
+  readonly labelled_elsewhere?: Readonly<Record<string, string>>;
 }
 
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8')) as { cases: CorpusCase[] };
 const cases = manifest.cases.filter((entry) => entry.file.endsWith('.md'));
 
-function verdict(source: string): { verdict: string; stale: boolean } {
-  const issues = lintLesson(source);
+function verdict(
+  source: string,
+  options: { hype?: readonly string[] } = {},
+): { verdict: string; stale: boolean; autoError: boolean } {
+  const issues = lintLesson(source, options);
+  const autoError = issues.some((issue) => issue.code === 'proof-review-auto');
   // The corpus was written before the decision that review=auto is legal only where
   // the platform judges without reading content. Every case uses
   // kind=screenshot review=auto, so that is the only error left on the good files.
   // Reported as stale on every run, never silently dropped.
-  const errors = issues.filter((issue) => issue.severity === 'error');
-  const stale = errors.length > 0 && errors.every((issue) => issue.code === 'proof-review-auto');
-  const real = issues.filter((issue) => !(stale && issue.code === 'proof-review-auto'));
-  if (real.some((issue) => issue.severity === 'error')) return { verdict: 'error', stale };
-  if (real.some((issue) => issue.severity === 'warning')) return { verdict: 'warning', stale };
-  return { verdict: 'pass', stale };
+  // The regenerated corpus carries review=manual where the review rule is incidental,
+  // so every case fails for its own reason and nothing is reclassified here.
+  if (issues.some((issue) => issue.severity === 'error'))
+    return { verdict: 'error', stale: false, autoError };
+  if (issues.some((issue) => issue.severity === 'warning'))
+    return { verdict: 'warning', stale: false, autoError };
+  return { verdict: 'pass', stale: false, autoError };
 }
 
 let mismatches = 0;
 const lines: string[] = [];
-const staleCases: string[] = [];
-const setupGaps: string[] = [];
+const labels = new Map<string, string>();
 for (const entry of cases) {
   const expected = current ? entry.expect_current : entry.expect_target;
   if (!expected) continue;
-  const result = verdict(readFileSync(join(ROOT, 'cases', entry.file), 'utf8'));
+  // A case may supply its own configuration, which is what makes "the hype list is
+  // configurable" a test rather than an assertion about a constant.
+  const result = verdict(readFileSync(join(ROOT, 'cases', entry.file), 'utf8'), {
+    ...(entry.config?.hype_words ? { hype: entry.config.hype_words } : {}),
+  });
+  labels.set(entry.file, result.autoError ? (result.stale ? 'STALE' : 'STALE-NOTE') : 'own-rule');
   const ok = result.verdict === expected;
-  if (result.stale) staleCases.push(entry.file);
   // B8 exists to prove the hype list is configurable, but its words are on no list
   // ref 05 or the old script names, and the manifest cannot say which list it
   // configures. That is a gap in the case's setup, not a linter disagreement: it is
   // printed on every run rather than counted or ignored.
-  const setupGap = entry.file === 'B8-hype-config.md' && !ok;
-  if (setupGap) setupGaps.push(entry.file);
-  if (!ok && !setupGap) mismatches += 1;
+  if (!ok) mismatches += 1;
   if (!ok || process.env.VERBOSE === '1') {
     lines.push(
       (ok ? 'ok   ' : 'DIFF ') +
@@ -75,24 +87,16 @@ for (const entry of cases) {
 }
 
 console.log(lines.join('\n'));
-if (setupGaps.length > 0) {
-  console.log(
-    'CORPUS-SETUP: ' +
-      setupGaps.length +
-      ' case tests a configurable list but carries words on no list the spec or the old',
-  );
-  console.log('       script names: ' + setupGaps.join(', ') + '. It needs to declare the list it');
-  console.log('       configures before it can mean anything. Not counted, not ignored.');
-}
-if (staleCases.length > 0) {
-  console.log(
-    'STALE: ' +
-      staleCases.length +
-      ' cases carry kind=screenshot review=auto, which the format decision forbids.',
-  );
-  console.log('       Their expected verdict predates that decision, so they are reported');
-  console.log('       here and not counted as linter mismatches. The corpus needs regenerating');
-  console.log('       with review=manual; no case was edited to make this pass.');
+const watch = (manifest as { stale_watch?: StaleWatch }).stale_watch;
+if (watch?.expected_pass_after_change) {
+  const rows = watch.expected_pass_after_change.map((name) => {
+    const file = name.endsWith('.md') ? name : name + '.md';
+    return file.padEnd(32) + (labels.get(file) ?? 'NOT-REPORTED');
+  });
+  console.log('STALE WATCH (' + rows.length + ' cases the review:auto decision could flip)');
+  for (const row of rows) console.log('  ' + row);
+  const silent = rows.filter((row) => row.endsWith('NOT-REPORTED'));
+  if (silent.length > 0) console.log('  HOLE: ' + silent.length + ' case(s) printed under no label');
 }
 console.log('---');
 console.log(

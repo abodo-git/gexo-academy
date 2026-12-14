@@ -1,0 +1,1898 @@
+{
+ "linter": "scripts/lint_lesson_md.py",
+ "count": 59,
+ "decisions": [
+  {
+   "id": "D-01",
+   "date": "2026-12-14",
+   "decision": "review:auto is legal only for classification, link, and file with an accept list",
+   "source": "confirmed by main; implemented by the rebuild agent",
+   "effect": "53 cases carried review=auto as incidental scaffolding; content changed to review=manual"
+  },
+  {
+   "id": "D-02",
+   "date": "2026-12-14",
+   "decision": "the hype vocabulary is the union of 05's named words and the shipped HYPE constant; nothing enters it from a corpus case",
+   "source": "confirmed by main; rebuild agent reverted the widened default",
+   "effect": "B8 no longer relies on رائعة/استثنائية being in the default; it declares its own list"
+  },
+  {
+   "id": "D-03",
+   "date": "2026-12-14",
+   "decision": "a case that proves configurability must declare the configuration it supplies",
+   "source": "main, 2026-12-14",
+   "effect": "B8 gains a config block; the runner applies it only in --target mode"
+  },
+  {
+   "id": "D-04",
+   "date": "2026-12-14",
+   "decision": "a check that passes on the exact input a person writes is a defect class worth more than one case",
+   "source": "main, 2026-12-14",
+   "effect": "G3 added beside G1"
+  }
+ ],
+ "open_tests": [
+  {
+   "id": "T-01",
+   "needs": "the linter must accept a configured hype vocabulary",
+   "how": "cases/B8-hype-config.md with config.argv, applied by the runner in --target mode",
+   "status": "waiting on the rebuild agent to confirm the flag name; the manifest declares --hype-words"
+  },
+  {
+   "id": "T-02",
+   "needs": "kind=file without accept must be rejected",
+   "how": "not yet written; the other half of the accept decision, no case exists",
+   "status": "open"
+  },
+  {
+   "id": "T-03",
+   "needs": "review:auto legality per proof kind",
+   "how": "H1 covers screenshot; classification/link/file+accept are legal and need positive cases so a future change cannot reject them by accident",
+   "status": "open"
+  }
+ ],
+ "stale_watch": {
+  "question": "which cases a review:auto decision stales, and under which label the observer reports them",
+  "expected_pass_after_change": [
+   "00-baseline",
+   "A18-embed-evil-domain",
+   "A19-video-no-captions",
+   "A2-summary-300",
+   "B1-step-title-noun",
+   "B2-step-title-past-verb",
+   "B3-proof-empty-prompt",
+   "B5-img-no-alt-do",
+   "B6-img-no-alt-prove",
+   "C1-proof-kind-suffix",
+   "C2-now-prefix",
+   "C3-now-empty",
+   "C4-proof-prefix",
+   "C5-unknown-block",
+   "C6-checklist-over-6",
+   "C7-checklist-item-200",
+   "C9-html-img-no-alt",
+   "E2-types-not-validated",
+   "F4-checklist-before-directive",
+   "F6-summary-arabic-300",
+   "F7-read-only-now",
+   "F8b-good",
+   "G1-hype-end-of-line"
+  ],
+  "labelled_elsewhere": {
+   "00-baseline": "baseline",
+   "F8b-good": "baseline",
+   "A2-summary-300": "boundary-ok (must stay clean)",
+   "F6-summary-arabic-300": "boundary-ok (must stay clean)",
+   "B8-hype-config": "config"
+  },
+  "note": "every case derives from one base template, so the proof line carried review=auto into all of them. These are the ones whose verdict would flip; the rest carried the same scaffolding without a verdict change. Diff this list against the STALE block to find any case the observer does not report."
+ },
+ "cases": [
+  {
+   "id": "00-baseline",
+   "file": "00-baseline.md",
+   "group": "base",
+   "attacks": "the clean baseline",
+   "rule": "none - must stay clean",
+   "source": "-",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "baseline",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A1-summary-301",
+   "file": "A1-summary-301.md",
+   "group": "A",
+   "attacks": "summary of 301 chars",
+   "rule": "summary exists and <=300 chars",
+   "source": "05 rule 1",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: summary أطول من 300 حرف"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A2-summary-300",
+   "file": "A2-summary-300.md",
+   "group": "A",
+   "attacks": "summary of exactly 300 chars",
+   "rule": "boundary: 300 is legal",
+   "source": "05 rule 1",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A3-now-missing",
+   "file": "A3-now-missing.md",
+   "group": "A",
+   "attacks": "no :::now block in read",
+   "rule": "now block required in read",
+   "source": "05 rule 2",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 13: كتلة :::now («افعل الآن») مفقودة في قسم اقرأ"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A4-now-late",
+   "file": "A4-now-late.md",
+   "group": "A",
+   "attacks": ":::now after 250 words",
+   "rule": "now within first ~200 words",
+   "source": "05 rule 2",
+   "expect_current": "warning",
+   "expect_target": "warning",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 18: كتلة now تأتي بعد 250 كلمة؛ الأفضل ضمن أول 200"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A5-read-1300",
+   "file": "A5-read-1300.md",
+   "group": "A",
+   "attacks": "read section 1303 words",
+   "rule": "read >1200 words warns",
+   "source": "05 rule 3",
+   "expect_current": "warning",
+   "expect_target": "warning",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 13: القراءة 1303 كلمة؛ يُفضَّل ألا تتجاوز 1200"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A6-read-1600",
+   "file": "A6-read-1600.md",
+   "group": "A",
+   "attacks": "read section 1603 words",
+   "rule": "read >8 min errors",
+   "source": "05 rule 3",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 13: القراءة 1603 كلمة (> 1520، أي أكثر من 8 دقائق)"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A7-five-steps",
+   "file": "A7-five-steps.md",
+   "group": "A",
+   "attacks": "five steps",
+   "rule": "1-4 steps",
+   "source": "05 rule 4",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 21: عدد الخطوات 5؛ المطلوب من 1 إلى 4"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A8-step-title-90",
+   "file": "A8-step-title-90.md",
+   "group": "A",
+   "attacks": "step title 90 chars",
+   "rule": "step title <=80 chars",
+   "source": "05 rule 4",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 23: عنوان الخطوة أطول من 80 حرفًا"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A9-no-proof",
+   "file": "A9-no-proof.md",
+   "group": "A",
+   "attacks": "no proof block",
+   "rule": "exactly one proof",
+   "source": "05 rule 5",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 26: المطلوب إثبات واحد بالضبط، وُجد 0"
+    ]
+   }
+  },
+  {
+   "id": "A10-two-proofs",
+   "file": "A10-two-proofs.md",
+   "group": "A",
+   "attacks": "a second '## أثبت' section",
+   "rule": "duplicate section must not be silently merged",
+   "source": "05 rule 5",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 2,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 32: المعايير 4؛ المطلوب ثلاثة بالضبط",
+     "[error] السطر 42: المعيار يجب أن يبدأ بـ «أنجزتها إذا»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A11-proof-kind-bogus",
+   "file": "A11-proof-kind-bogus.md",
+   "group": "A",
+   "attacks": "kind=pdf",
+   "rule": "kind from the enum",
+   "source": "05 rule 5",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 28: kind غير صالح أو مفقود في :::proof"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A12-img-no-alt-read",
+   "file": "A12-img-no-alt-read.md",
+   "group": "A",
+   "attacks": "image without alt in read",
+   "rule": "alt non-empty",
+   "source": "05 rule 7",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 19: صورة بلا نص بديل (alt)"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A13-utm",
+   "file": "A13-utm.md",
+   "group": "A",
+   "attacks": "utm_source link",
+   "rule": "no tracking links",
+   "source": "05 rule 8",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 19: رابط تتبّع (utm_/fbclid) غير مسموح"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A14-hype",
+   "file": "A14-hype.md",
+   "group": "A",
+   "attacks": "word مذهل",
+   "rule": "hype vocabulary warns",
+   "source": "05 rule 9",
+   "expect_current": "warning",
+   "expect_target": "warning",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 19: مفردة تهويل/مديح: «مذهل»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A15-crit-wrong-prefix",
+   "file": "A15-crit-wrong-prefix.md",
+   "group": "A",
+   "attacks": "criterion without أنجزتها إذا",
+   "rule": "prefix required",
+   "source": "05 rule 6",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 34: المعيار يجب أن يبدأ بـ «أنجزتها إذا»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A16-crit-count-4",
+   "file": "A16-crit-count-4.md",
+   "group": "A",
+   "attacks": "four criteria",
+   "rule": "exactly three",
+   "source": "05 rule 6",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 32: المعايير 4؛ المطلوب ثلاثة بالضبط"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A17-crit-170",
+   "file": "A17-crit-170.md",
+   "group": "A",
+   "attacks": "criterion 170 chars",
+   "rule": "criterion <=160 chars",
+   "source": "05 rule 6",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 34: المعيار أطول من 160 حرفًا"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A18-embed-evil-domain",
+   "file": "A18-embed-evil-domain.md",
+   "group": "A",
+   "attacks": "embed-sim from evil.example",
+   "rule": "domain allowlist enforced",
+   "source": "05 rule 8",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "A19-video-no-captions",
+   "file": "A19-video-no-captions.md",
+   "group": "A",
+   "attacks": "video with no captions",
+   "rule": "video needs captions or text alternative",
+   "source": "05 rule 7",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B1-step-title-noun",
+   "file": "B1-step-title-noun.md",
+   "group": "B",
+   "attacks": "step title starts with a noun",
+   "rule": "step title starts with an imperative",
+   "source": "05 rule 4",
+   "expect_current": "pass",
+   "expect_target": "warning",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B2-step-title-past-verb",
+   "file": "B2-step-title-past-verb.md",
+   "group": "B",
+   "attacks": "step title starts with a past-tense verb",
+   "rule": "step title starts with an imperative",
+   "source": "05 rule 4",
+   "expect_current": "pass",
+   "expect_target": "warning",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B3-proof-empty-prompt",
+   "file": "B3-proof-empty-prompt.md",
+   "group": "B",
+   "attacks": "proof with no prompt text",
+   "rule": "proof = kind + text + checklist",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B4-proof-review-bogus",
+   "file": "B4-proof-review-bogus.md",
+   "group": "B",
+   "attacks": "review=مراجع",
+   "rule": "review from the enum",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   }
+  },
+  {
+   "id": "B5-img-no-alt-do",
+   "file": "B5-img-no-alt-do.md",
+   "group": "B",
+   "attacks": "image without alt in do",
+   "rule": "alt non-empty anywhere",
+   "source": "05 rule 7",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B6-img-no-alt-prove",
+   "file": "B6-img-no-alt-prove.md",
+   "group": "B",
+   "attacks": "image without alt in prove",
+   "rule": "alt non-empty anywhere",
+   "source": "05 rule 7",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B7-hype-secret",
+   "file": "B7-hype-secret.md",
+   "group": "B",
+   "attacks": "word السر",
+   "rule": "hype vocabulary warns",
+   "source": "05 rule 9",
+   "expect_current": "warning",
+   "expect_target": "warning",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 19: مفردة تهويل/مديح: «سر»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "B8-hype-config",
+   "file": "B8-hype-config.md",
+   "group": "B",
+   "attacks": "wording outside the product default, with a vocabulary supplied by the case",
+   "rule": "the hype list is configurable",
+   "source": "05 rule 9",
+   "expect_current": "pass",
+   "expect_target": "warning",
+   "status": "config",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "config": {
+    "hype_words": [
+     "استثنائية",
+     "رائعة"
+    ],
+    "argv": [
+     "--hype-words",
+     "استثنائية,رائعة"
+    ],
+    "why": "this case proves the vocabulary is configurable, so it must supply the vocabulary. Neither word is in 05 or in the shipped HYPE constant, and neither may enter the product default.",
+    "applied_in": "target mode only",
+    "flag_status": "proposed",
+    "note": "the CLI is the product and the corpus is the contract: the flag name belongs to the build agent. config.argv is the only place it is written, so a different name is a one-string change here and nowhere else."
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-02",
+     "change": "content reverted to رائعة/استثنائية after briefly using حصريًا",
+     "was": "case expected the product default to contain رائعة and استثنائية (it was widened to suit the case)",
+     "now": "the case supplies its own vocabulary in the manifest; the product default stays 05's list",
+     "effect": "expect_current unchanged (pass: the default does not contain these words); expect_target warning now depends on the declared config"
+    },
+    {
+     "date": "2026-12-14",
+     "decision": "D-03",
+     "change": "added config block (hype_words + argv)",
+     "was": "no declared configuration, so the harness reported it as CORPUS-SETUP instead of counting it",
+     "now": "the case declares which vocabulary it configures, and the runner applies it in --target mode",
+     "effect": "tests the option, not the default"
+    }
+   ]
+  },
+  {
+   "id": "C1-proof-kind-suffix",
+   "file": "C1-proof-kind-suffix.md",
+   "group": "C",
+   "attacks": "kind=screenshot-bogus",
+   "rule": "kind matched exactly",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C2-now-prefix",
+   "file": "C2-now-prefix.md",
+   "group": "C",
+   "attacks": ":::nowhere instead of :::now",
+   "rule": "now block detected exactly",
+   "source": "05 rule 2",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C3-now-empty",
+   "file": "C3-now-empty.md",
+   "group": "C",
+   "attacks": ":::now with no content",
+   "rule": "now must contain a block",
+   "source": "05 rule 2",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C4-proof-prefix",
+   "file": "C4-proof-prefix.md",
+   "group": "C",
+   "attacks": ":::proofread instead of :::proof",
+   "rule": "proof detected exactly",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C5-unknown-block",
+   "file": "C5-unknown-block.md",
+   "group": "C",
+   "attacks": ":::evil-widget",
+   "rule": "only registered blocks allowed",
+   "source": "05 block registry",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C6-checklist-over-6",
+   "file": "C6-checklist-over-6.md",
+   "group": "C",
+   "attacks": "nine proof criteria",
+   "rule": "checklist <=6 items",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C7-checklist-item-200",
+   "file": "C7-checklist-item-200.md",
+   "group": "C",
+   "attacks": "one 200-char criterion",
+   "rule": "checklist item <=140 chars",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C8-missing-section-suppresses-global",
+   "file": "C8-missing-section-suppresses-global.md",
+   "group": "C",
+   "attacks": "no تحقق section plus utm link plus hype word",
+   "rule": "global checks run before any early return",
+   "source": "05 rules 8-9",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: قسم مفقود: «تحقق»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "C9-html-img-no-alt",
+   "file": "C9-html-img-no-alt.md",
+   "group": "C",
+   "attacks": "<img> tag without alt",
+   "rule": "alt non-empty",
+   "source": "05 rule 7",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "D1-access-bogus",
+   "file": "D1-access-bogus.md",
+   "group": "D",
+   "attacks": "access=premium",
+   "rule": "access enum",
+   "source": "not in 05 table",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "doc",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: access يجب أن يكون free أو paid"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "D2-missing-field",
+   "file": "D2-missing-field.md",
+   "group": "D",
+   "attacks": "frontmatter missing order",
+   "rule": "required frontmatter fields",
+   "source": "not in 05 table",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "doc",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: order"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "D3-sections-out-of-order",
+   "file": "D3-sections-out-of-order.md",
+   "group": "D",
+   "attacks": "do before read",
+   "rule": "section order",
+   "source": "not in 05 table",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "doc",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 18: ترتيب الأقسام يجب أن يكون: اقرأ، نفّذ، أثبت، تحقّق"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "D4-missing-section",
+   "file": "D4-missing-section.md",
+   "group": "D",
+   "attacks": "no تحقق section",
+   "rule": "all four sections present",
+   "source": "not in 05 table",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "doc",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: قسم مفقود: «تحقق»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "D5-no-frontmatter",
+   "file": "D5-no-frontmatter.md",
+   "group": "D",
+   "attacks": "no frontmatter",
+   "rule": "frontmatter required and closed",
+   "source": "not in 05 table",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "doc",
+   "observed": {
+    "exit_code": 1,
+    "errors": 10,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 1: الملف لا يبدأ بـ frontmatter (---)",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: id",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: title",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: track",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: chapter",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: order",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: minutes",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: access",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: skills",
+     "[error] السطر 1: الحقل المطلوب مفقود في frontmatter: summary"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "E1-empty-step-title",
+   "file": "E1-empty-step-title.md",
+   "group": "E",
+   "attacks": "step heading with no text",
+   "rule": "must report an error",
+   "source": "-",
+   "expect_current": "crash",
+   "expect_target": "error",
+   "status": "crash",
+   "observed": {
+    "exit_code": 1,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": true,
+    "exception": "IndexError: list index out of range",
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "E2-types-not-validated",
+   "file": "E2-types-not-validated.md",
+   "group": "E",
+   "attacks": "minutes: ست and skills as a bare value",
+   "rule": "frontmatter types validated",
+   "source": "-",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F1-two-proofs-same-section",
+   "file": "F1-two-proofs-same-section.md",
+   "group": "F",
+   "attacks": "two proofs in one أثبت section",
+   "rule": "exactly one proof",
+   "source": "05 rule 5",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 26: المطلوب إثبات واحد بالضبط، وُجد 2"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F2-empty-step-title",
+   "file": "F2-empty-step-title.md",
+   "group": "F",
+   "attacks": "step heading with no text (isolated)",
+   "rule": "must report an error",
+   "source": "-",
+   "expect_current": "crash",
+   "expect_target": "error",
+   "status": "crash",
+   "observed": {
+    "exit_code": 1,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": true,
+    "exception": "IndexError: list index out of range",
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F3-step-title-with-al",
+   "file": "F3-step-title-with-al.md",
+   "group": "F",
+   "attacks": "step title starts with ال",
+   "rule": "imperative heuristic can fire",
+   "source": "05 rule 4",
+   "expect_current": "warning",
+   "expect_target": "warning",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 23: عنوان الخطوة يبدو اسمًا؛ ابدأ بفعل أمر"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F4-checklist-before-directive",
+   "file": "F4-checklist-before-directive.md",
+   "group": "F",
+   "attacks": "proof criterion placed before the directive",
+   "rule": "criteria belong to the proof",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F5-proof-minimal",
+   "file": "F5-proof-minimal.md",
+   "group": "F",
+   "attacks": "proof with kind only",
+   "rule": "proof = kind + text + checklist + review",
+   "source": "05 rule 5",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   }
+  },
+  {
+   "id": "F6-summary-arabic-300",
+   "file": "F6-summary-arabic-300.md",
+   "group": "F",
+   "attacks": "300 Arabic chars in summary",
+   "rule": "boundary: 300 is legal",
+   "source": "05 rule 1",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "ok",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F7-read-only-now",
+   "file": "F7-read-only-now.md",
+   "group": "F",
+   "attacks": "read section containing only :::now",
+   "rule": "read.blocks min(1)",
+   "source": "05 schema",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F8a-crash",
+   "file": "F8a-crash.md",
+   "group": "F",
+   "attacks": "crash case used in the batch test",
+   "rule": "-",
+   "source": "-",
+   "expect_current": "crash",
+   "expect_target": "error",
+   "status": "crash",
+   "observed": {
+    "exit_code": 1,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": true,
+    "exception": "IndexError: list index out of range",
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F8b-good",
+   "file": "F8b-good.md",
+   "group": "F",
+   "attacks": "healthy file used in the batch test",
+   "rule": "-",
+   "source": "-",
+   "expect_current": "pass",
+   "expect_target": "pass",
+   "status": "baseline",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "F9-checkbox-x",
+   "file": "F9-checkbox-x.md",
+   "group": "F",
+   "attacks": "all proof criteria written as - [x]",
+   "rule": "proof checklist must be - [ ]",
+   "source": "05 rule 5",
+   "expect_current": "error",
+   "expect_target": "error",
+   "status": "ok",
+   "observed": {
+    "exit_code": 1,
+    "errors": 1,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[error] السطر 28: قائمة معايير الإثبات (- [ ]) مفقودة"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "G1-hype-end-of-line",
+   "file": "G1-hype-end-of-line.md",
+   "group": "G",
+   "attacks": "hype word at end of line",
+   "rule": "hype matched on word boundaries",
+   "source": "05 rule 9",
+   "expect_current": "pass",
+   "expect_target": "warning",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "G2-hype-false-positive",
+   "file": "G2-hype-false-positive.md",
+   "group": "G",
+   "attacks": "the innocent word تكسر",
+   "rule": "must not warn",
+   "source": "05 rule 9",
+   "expect_current": "warning",
+   "expect_target": "pass",
+   "status": "false-positive",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 1,
+    "crashed": false,
+    "exception": null,
+    "messages": [
+     "[warning] السطر 19: مفردة تهويل/مديح: «سر»"
+    ]
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": ":::proof review attribute: auto -> manual",
+     "was": "review=auto",
+     "now": "review=manual",
+     "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+     "effect": "observed output identical before and after; expect_current unchanged"
+    }
+   ]
+  },
+  {
+   "id": "G3-hype-before-punctuation",
+   "file": "G3-hype-before-punctuation.md",
+   "group": "G",
+   "attacks": "hype word followed by a comma",
+   "rule": "hype matched on word boundaries, not on a trailing space",
+   "source": "05 rule 9",
+   "expect_current": "pass",
+   "expect_target": "warning",
+   "status": "bypass",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-04",
+     "change": "new case",
+     "was": "G1 covered the defect class (a hype word at end of line never matches because the entry carries a trailing space) in one byte shape only",
+     "now": "the same class with punctuation after the word, the shape a person actually writes",
+     "effect": "new"
+    }
+   ]
+  },
+  {
+   "id": "H1-auto-on-screenshot",
+   "file": "H1-auto-on-screenshot.md",
+   "group": "H",
+   "attacks": "kind=screenshot with review=auto",
+   "rule": "review:auto only where the platform can decide without reading content",
+   "source": "decision D-01",
+   "expect_current": "pass",
+   "expect_target": "error",
+   "status": "gap",
+   "observed": {
+    "exit_code": 0,
+    "errors": 0,
+    "warnings": 0,
+    "crashed": false,
+    "exception": null,
+    "messages": []
+   },
+   "history": [
+    {
+     "date": "2026-12-14",
+     "decision": "D-01",
+     "change": "new case",
+     "was": "the review rule was only tested by accident, through 53 cases that carried review=auto for other reasons",
+     "now": "a case whose single defect is kind=screenshot with review=auto",
+     "effect": "new"
+    }
+   ]
+  }
+ ],
+ "batch": {
+  "id": "BATCH-crash-aborts-run",
+  "group": "F",
+  "files": [
+   "F8a-crash.md",
+   "F8b-good.md"
+  ],
+  "attacks": "a crashing file followed by a healthy one",
+  "rule": "every file gets its own success/failure line (05: bulk import report)",
+  "source": "05 import path",
+  "expect_current": "crash-aborts",
+  "expect_target": "both-reported",
+  "status": "crash",
+  "observed": null,
+  "history": []
+ }
+}

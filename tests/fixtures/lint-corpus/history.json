@@ -1,0 +1,644 @@
+{
+ "decisions": [
+  {
+   "id": "D-01",
+   "date": "2026-12-14",
+   "decision": "review:auto is legal only for classification, link, and file with an accept list",
+   "source": "confirmed by main; implemented by the rebuild agent",
+   "effect": "53 cases carried review=auto as incidental scaffolding; content changed to review=manual"
+  },
+  {
+   "id": "D-02",
+   "date": "2026-12-14",
+   "decision": "the hype vocabulary is the union of 05's named words and the shipped HYPE constant; nothing enters it from a corpus case",
+   "source": "confirmed by main; rebuild agent reverted the widened default",
+   "effect": "B8 no longer relies on رائعة/استثنائية being in the default; it declares its own list"
+  },
+  {
+   "id": "D-03",
+   "date": "2026-12-14",
+   "decision": "a case that proves configurability must declare the configuration it supplies",
+   "source": "main, 2026-12-14",
+   "effect": "B8 gains a config block; the runner applies it only in --target mode"
+  },
+  {
+   "id": "D-04",
+   "date": "2026-12-14",
+   "decision": "a check that passes on the exact input a person writes is a defect class worth more than one case",
+   "source": "main, 2026-12-14",
+   "effect": "G3 added beside G1"
+  }
+ ],
+ "cases": {
+  "00-baseline": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A1-summary-301": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A10-two-proofs": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A11-proof-kind-bogus": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A12-img-no-alt-read": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A13-utm": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A14-hype": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A15-crit-wrong-prefix": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A16-crit-count-4": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A17-crit-170": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A18-embed-evil-domain": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A19-video-no-captions": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A2-summary-300": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A3-now-missing": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A4-now-late": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A5-read-1300": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A6-read-1600": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A7-five-steps": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "A8-step-title-90": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B1-step-title-noun": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B2-step-title-past-verb": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B3-proof-empty-prompt": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B5-img-no-alt-do": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B6-img-no-alt-prove": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B7-hype-secret": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "B8-hype-config": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-02",
+    "change": "content reverted to رائعة/استثنائية after briefly using حصريًا",
+    "was": "case expected the product default to contain رائعة and استثنائية (it was widened to suit the case)",
+    "now": "the case supplies its own vocabulary in the manifest; the product default stays 05's list",
+    "effect": "expect_current unchanged (pass: the default does not contain these words); expect_target warning now depends on the declared config"
+   },
+   {
+    "date": "2026-12-14",
+    "decision": "D-03",
+    "change": "added config block (hype_words + argv)",
+    "was": "no declared configuration, so the harness reported it as CORPUS-SETUP instead of counting it",
+    "now": "the case declares which vocabulary it configures, and the runner applies it in --target mode",
+    "effect": "tests the option, not the default"
+   }
+  ],
+  "C1-proof-kind-suffix": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C2-now-prefix": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C3-now-empty": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C4-proof-prefix": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C5-unknown-block": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C6-checklist-over-6": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C7-checklist-item-200": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C8-missing-section-suppresses-global": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "C9-html-img-no-alt": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "D1-access-bogus": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "D2-missing-field": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "D3-sections-out-of-order": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "D4-missing-section": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "D5-no-frontmatter": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "E1-empty-step-title": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "E2-types-not-validated": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F1-two-proofs-same-section": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F2-empty-step-title": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F3-step-title-with-al": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F4-checklist-before-directive": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F6-summary-arabic-300": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F7-read-only-now": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F8a-crash": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F8b-good": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "F9-checkbox-x": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "G1-hype-end-of-line": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "G2-hype-false-positive": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": ":::proof review attribute: auto -> manual",
+    "was": "review=auto",
+    "now": "review=manual",
+    "why": "review:auto was incidental scaffolding, not the rule this case attacks; leaving it would make the case fail on the review rule instead of its own",
+    "effect": "observed output identical before and after; expect_current unchanged"
+   }
+  ],
+  "G3-hype-before-punctuation": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-04",
+    "change": "new case",
+    "was": "G1 covered the defect class (a hype word at end of line never matches because the entry carries a trailing space) in one byte shape only",
+    "now": "the same class with punctuation after the word, the shape a person actually writes",
+    "effect": "new"
+   }
+  ],
+  "H1-auto-on-screenshot": [
+   {
+    "date": "2026-12-14",
+    "decision": "D-01",
+    "change": "new case",
+    "was": "the review rule was only tested by accident, through 53 cases that carried review=auto for other reasons",
+    "now": "a case whose single defect is kind=screenshot with review=auto",
+    "effect": "new"
+   }
+  ]
+ }
+}

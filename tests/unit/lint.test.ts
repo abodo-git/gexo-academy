@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { lintFiles, lintLesson } from '@/content/lmd/lint';
 
-const CASES = join(process.cwd(), 'tests/fixtures/lint-corpus/lint-corpus/cases');
+const CASES = join(process.cwd(), 'tests/fixtures/lint-corpus/cases');
 const read = (name: string): string => readFileSync(join(CASES, name), 'utf8');
 const codes = (name: string, source?: string): string[] =>
   lintLesson(source ?? read(name)).map((issue) => issue.code);
@@ -41,20 +41,29 @@ describe('lintLesson: one error never hides another', () => {
 
 describe('lintLesson: the proof rules', () => {
   it('requires accept when the proof is a file', () => {
-    const source = read('00-baseline.md').replace(
-      ':::proof{kind=screenshot review=auto}',
-      ':::proof{kind=file review=manual}',
-    );
+    const source = read('00-baseline.md').replace(/:::proof\{[^}]*\}/, ':::proof{kind=file review=manual}');
     expect(codes('baseline', source)).toContain('proof-accept');
   });
 
   it('allows review=auto only where the platform judges without reading content', () => {
-    expect(codes('00-baseline.md')).toContain('proof-review-auto');
-    const link = read('00-baseline.md').replace(
+    const source = read('00-baseline.md').replace(
+      /:::proof\{[^}]*\}/,
       ':::proof{kind=screenshot review=auto}',
-      ':::proof{kind=link review=auto}',
     );
-    expect(codes('baseline', link)).not.toContain('proof-review-auto');
+    expect(codes('baseline', source)).toContain('proof-review-auto');
+  });
+
+  it('allows review=auto on the three kinds the platform can judge without reading', () => {
+    const base = read('00-baseline.md');
+    const kinds = [
+      { attrs: 'kind=classification review=auto', label: 'classification' },
+      { attrs: 'kind=link review=auto', label: 'link' },
+      { attrs: 'kind=file review=auto accept="xlsx,csv" maxMB=10', label: 'file with accept' },
+    ];
+    for (const kind of kinds) {
+      const source = base.replace(/:::proof\{[^}]*\}/, ':::proof{' + kind.attrs + '}');
+      expect(codes('baseline', source), kind.label).not.toContain('proof-review-auto');
+    }
   });
 
   it('refuses a ticked checklist in a proof', () => {

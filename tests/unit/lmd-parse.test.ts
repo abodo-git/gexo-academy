@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseLmd, sectionOf } from '@/content/lmd/parse';
 
-const CASES = join(process.cwd(), 'tests/fixtures/lint-corpus/lint-corpus/cases');
+const CASES = join(process.cwd(), 'tests/fixtures/lint-corpus/cases');
 const read = (name: string): string => readFileSync(join(CASES, name), 'utf8');
 
 describe('parseLmd', () => {

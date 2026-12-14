@@ -6,7 +6,18 @@
  * - the learner is the implicit default role, so `user_roles` is empty for most people;
  * - no secret is ever stored in a table; secrets are env only.
  */
-import { boolean, index, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 /** Auth library core tables. Table and column names are fixed by the library. */
 export const user = pgTable('user', {
@@ -108,4 +119,129 @@ export const userRoles = pgTable(
   ],
 );
 
-export const schema = { user, session, account, verification, profiles, userRoles };
+/** Catalogue statuses, one machine per table. published is the only one a learner sees. */
+export const contentStatus = pgEnum('content_status', ['draft', 'in_review', 'published', 'archived']);
+
+export const lessonAccess = pgEnum('lesson_access', ['free', 'paid']);
+
+export const tracks = pgTable(
+  'tracks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    summary: text('summary').notNull().default(''),
+    icon: text('icon'),
+    position: integer('position').notNull().default(0),
+    status: contentStatus('status').notNull().default('draft'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (table) => [uniqueIndex('tracks_slug_key').on(table.slug)],
+);
+
+export const chapters = pgTable(
+  'chapters',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    trackId: uuid('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    position: integer('position').notNull().default(0),
+    status: contentStatus('status').notNull().default('draft'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('chapters_track_slug_key').on(table.trackId, table.slug),
+    index('chapters_position_idx').on(table.trackId, table.position),
+  ],
+);
+
+export const skills = pgTable(
+  'skills',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+  },
+  (table) => [uniqueIndex('skills_slug_key').on(table.slug)],
+);
+
+export const lessons = pgTable(
+  'lessons',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    chapterId: uuid('chapter_id')
+      .notNull()
+      .references(() => chapters.id, { onDelete: 'cascade' }),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    summary: text('summary').notNull().default(''),
+    position: integer('position').notNull().default(0),
+    estMinutes: integer('est_minutes').notNull().default(0),
+    status: contentStatus('status').notNull().default('draft'),
+    access: lessonAccess('access').notNull().default('free'),
+    /** The version a learner reads. Replaced only when a new version is published. */
+    currentVersionId: uuid('current_version_id'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    scheduledAt: timestamp('scheduled_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('lessons_chapter_slug_key').on(table.chapterId, table.slug),
+    index('lessons_position_idx').on(table.chapterId, table.position),
+    index('lessons_status_idx').on(table.status, table.publishedAt),
+  ],
+);
+
+export const lessonVersions = pgTable(
+  'lesson_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** The Lesson object, validated by Zod before it gets here. */
+    content: jsonb('content').notNull(),
+    changeNote: text('change_note'),
+    createdBy: text('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lesson_versions_lesson_version_key').on(table.lessonId, table.version)],
+);
+
+export const lessonSkills = pgTable(
+  'lesson_skills',
+  {
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    skillId: uuid('skill_id')
+      .notNull()
+      .references(() => skills.id, { onDelete: 'cascade' }),
+  },
+  (table) => [uniqueIndex('lesson_skills_pair_key').on(table.lessonId, table.skillId)],
+);
+
+export const schema = {
+  user,
+  session,
+  account,
+  verification,
+  profiles,
+  userRoles,
+  tracks,
+  chapters,
+  skills,
+  lessons,
+  lessonVersions,
+  lessonSkills,
+};

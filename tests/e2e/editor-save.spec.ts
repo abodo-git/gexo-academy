@@ -90,3 +90,55 @@ test('a version saved in the editor is what a visitor reads once it is published
   await expect(editorPage).toHaveURL(/saved=1/);
   expect((await visitorPage.goto('/ar/lessons/' + LESSON))?.status()).toBe(404);
 });
+
+test('a title change is a change: it saves a version, and the visitor reads the new title', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const LESSON_WITH_TITLE = 'start-04-goal-check';
+  const NEW_TITLE = 'راجع هدفك، نسخة المحرّر';
+
+  const editor = await browser.newContext();
+  await signIn(editor, EDITOR);
+  const editorPage = await editor.newPage();
+  await editorPage.goto('/ar/editor/' + LESSON_WITH_TITLE);
+  const box = editorPage.getByLabel('نصّ الدرس (Markdown)');
+  const original = await box.inputValue();
+  expect(original).toContain('id: ' + LESSON_WITH_TITLE);
+
+  await box.fill(original.replace(/^title:.*$/m, 'title: ' + NEW_TITLE));
+  await editorPage.getByLabel('ما الذي تغيّر؟ (سطر واحد)').fill('عنوان جديد');
+  await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
+  await expect(editorPage).toHaveURL(/saved=1/);
+  // The title is part of the version, so this is a change, not "nothing changed".
+  await expect(editorPage.getByText('حُفظت نسخة جديدة.')).toBeVisible();
+
+  const owner = await browser.newContext();
+  await signIn(owner, OWNER);
+  const ownerPage = await owner.newPage();
+  await ownerPage.goto('/ar/editor');
+  const row = ownerPage.getByTestId('editor-row').filter({ hasText: NEW_TITLE });
+  await expect(row).toBeVisible();
+  await row.getByRole('button', { name: 'انشر' }).click();
+  await expect(ownerPage).toHaveURL(/done=publish/);
+
+  const visitor = await browser.newContext();
+  const visitorPage = await visitor.newPage();
+  expect((await visitorPage.goto('/ar/lessons/' + LESSON_WITH_TITLE))?.status()).toBe(200);
+  await expect(visitorPage.getByRole('heading', { name: NEW_TITLE })).toBeVisible();
+
+  // Back to how it was: unpublished, and the original title saved again.
+  await ownerPage.goto('/ar/editor');
+  await ownerPage
+    .getByTestId('editor-row')
+    .filter({ hasText: NEW_TITLE })
+    .getByRole('button', { name: 'أوقف النشر' })
+    .click();
+  await expect(ownerPage).toHaveURL(/done=unpublish/);
+
+  await editorPage.goto('/ar/editor/' + LESSON_WITH_TITLE);
+  await editorPage.getByLabel('نصّ الدرس (Markdown)').fill(original);
+  await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
+  await expect(editorPage).toHaveURL(/saved=1/);
+  expect((await visitorPage.goto('/ar/lessons/' + LESSON_WITH_TITLE))?.status()).toBe(404);
+});

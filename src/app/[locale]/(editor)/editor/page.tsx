@@ -62,7 +62,7 @@ export default async function EditorPage({
           >
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Link href={'/editor/' + lesson.slug} className="font-semibold text-[var(--ink)] no-underline">
-                {lesson.title}
+                {lesson.versionTitle ?? lesson.title}
               </Link>
               <span
                 data-testid="editor-state"
@@ -80,6 +80,11 @@ export default async function EditorPage({
               {lesson.trackTitle} · {lesson.chapterTitle} · {t('versions', { count: lesson.versions })} ·{' '}
               {format.format(lesson.updatedAt)}
             </p>
+            {lesson.published && lesson.versionTitle && lesson.versionTitle !== lesson.title ? (
+              <p className="mt-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+                {t('publishedTitle')}: {lesson.title}
+              </p>
+            ) : null}
             {notes.get(lesson.id) ? (
               <p className="mt-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
                 {t('lastChange')}: {notes.get(lesson.id)}

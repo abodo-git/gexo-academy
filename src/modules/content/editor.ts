@@ -16,7 +16,10 @@ import { isPublished } from './publication';
 export interface EditableLesson {
   readonly id: string;
   readonly slug: string;
+  /** The published title: the one a visitor read. */
   readonly title: string;
+  /** The title in the newest version, which may not be published yet. */
+  readonly versionTitle: string | null;
   readonly kind: 'lesson' | 'challenge';
   readonly status: 'draft' | 'in_review' | 'published' | 'archived';
   readonly published: boolean;
@@ -36,6 +39,14 @@ export async function listEditableLessons(actor: Actor | null): Promise<readonly
       id: lessons.id,
       slug: lessons.slug,
       title: lessons.title,
+      /** The newest version's title, when it has one: what the editor last wrote. */
+      versionTitle: sql<string | null>`(
+        select (${lessonVersions.content} ->> 'title')
+        from ${lessonVersions}
+        where ${lessonVersions.lessonId} = ${lessons.id}
+        order by ${lessonVersions.version} desc
+        limit 1
+      )`,
       kind: lessons.kind,
       status: lessons.status,
       publishedAt: lessons.publishedAt,
@@ -57,6 +68,7 @@ export async function listEditableLessons(actor: Actor | null): Promise<readonly
     id: row.id,
     slug: row.slug,
     title: row.title,
+    versionTitle: row.versionTitle,
     kind: row.kind,
     status: row.status,
     published: isPublished(row),

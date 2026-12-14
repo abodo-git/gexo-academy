@@ -141,7 +141,9 @@ export async function importLesson(
       .update(lessons)
       .set({
         chapterId,
-        title: frontmatter.title,
+        // No title here: `lessons.title` is the title a list shows without opening a
+        // version, and it is written by the publish path from the version being published.
+        // A draft's new title lives in its version, where a reader of the history finds it.
         summary: frontmatter.summary,
         position: frontmatter.order,
         estMinutes: frontmatter.minutes,

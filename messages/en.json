@@ -215,12 +215,13 @@
     "back": "Back to content",
     "stateLabel": "State",
     "sourceLabel": "The lesson text (Markdown)",
-    "sourceHint": "This text is the source: the same linter the importer runs checks it, and the lesson is built from it. Nothing is published from here.",
+    "sourceHint": "This text is the source: the same linter the importer runs checks it, and the lesson is built from it. The title is part of the version, and nothing is published from here.",
     "changeNote": "What changed? (one line)",
     "save": "Save a version",
     "savedVersion": "A new version was saved.",
-    "savedSame": "Nothing changed: the text matches the last version, so no extra version was written.",
+    "savedSame": "Nothing changed: the title and the text match the last version, so no extra version was written.",
     "lintTitle": "Not saved: the text has errors. What you wrote is still in the editor.",
-    "line": "line {line}:"
+    "line": "line {line}:",
+    "publishedTitle": "Published title"
   }
 }

@@ -117,6 +117,11 @@ export const Criterion = z.string().min(1).max(160);
 
 export const Lesson = z.object({
   schemaVersion: z.literal(1),
+  /** The title is part of what a learner reads, so it is part of the version.
+   *  `lessons.title` is the derived copy a list can show without opening a version, and it
+   *  is written only when a version is published. A version without its title could not
+   *  answer "what did the visitor see on Tuesday". */
+  title: z.string().min(1).max(120),
   summary: z.string().min(1).max(300),
   read: z.object({
     blocks: z.array(Block).min(1),

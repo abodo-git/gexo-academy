@@ -58,6 +58,20 @@ describe('planImport', () => {
     expect(plan.steps.map((step) => step.state)).toEqual(['new']);
   });
 
+  it('writes a version when only the title changed, because the title is part of the version', () => {
+    const first = planImport(lessonOf(['أنشئ المجلد']), null);
+    const existing: ExistingVersion = { version: 1, content: first.content, current: false };
+    const retitled = planImport(
+      { ...lessonOf(['أنشئ المجلد']), title: 'درس اختباري بعنوان جديد' },
+      { versions: [existing] },
+    );
+    expect(retitled.writeVersion).toBe(true);
+    // An unpublished draft is rewritten in place: the title change replaces the draft's
+    // version rather than stacking a second one, which is the same rule the importer uses.
+    expect(retitled.version).toBe(1);
+    expect(retitled.content.title).toBe('درس اختباري بعنوان جديد');
+  });
+
   it('changes nothing on the second import of the same file', () => {
     const first = planImport(lessonOf(['أنشئ المجلد']), null);
     const existing: ExistingVersion = { version: 1, content: first.content, current: false };

@@ -46,6 +46,7 @@ export function buildLesson(source: string): BuiltLesson {
 
   const candidate = {
     schemaVersion: 1 as const,
+    title: frontmatter.title,
     kind: frontmatter.kind === 'challenge' ? ('challenge' as const) : ('lesson' as const),
     summary: frontmatter.summary,
     read: { blocks, nowAction },

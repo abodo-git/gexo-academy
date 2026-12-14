@@ -58,6 +58,11 @@ export default async function EditLessonPage({
         </Link>
       </p>
       <h1 className="mt-2 text-[length:var(--fs-2xl)] font-bold">{lesson.title}</h1>
+      {lesson.published ? (
+        <p className="mt-1 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+          {t('publishedTitle')}: {lesson.title}
+        </p>
+      ) : null}
       <p className="mt-1 text-[var(--ink-muted)]">
         {t('stateLabel')}: {t('state_' + (lesson.published ? 'published' : lesson.status))} ·{' '}
         {t('versions', { count: lesson.versions })}

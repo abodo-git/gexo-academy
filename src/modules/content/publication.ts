@@ -61,7 +61,7 @@ export async function publishLesson(actor: Actor | null, lessonId: string): Prom
   if (isPublished(row)) return { ok: false, reason: 'already-published' };
 
   const latest = await db
-    .select({ id: lessonVersions.id, version: lessonVersions.version })
+    .select({ id: lessonVersions.id, version: lessonVersions.version, content: lessonVersions.content })
     .from(lessonVersions)
     .where(eq(lessonVersions.lessonId, lessonId))
     .orderBy(desc(lessonVersions.version))
@@ -69,12 +69,17 @@ export async function publishLesson(actor: Actor | null, lessonId: string): Prom
   const version = latest[0];
   if (!version) return { ok: false, reason: 'no-version' };
 
+  // The row's title is derived from the version being published, in the same statement
+  // that makes the version public: a list shows the title a visitor actually read.
+  const publishedTitle = (version.content as { title?: string }).title;
+
   await db
     .update(lessons)
     .set({
       status: 'published',
       publishedAt: new Date(),
       currentVersionId: version.id,
+      ...(publishedTitle ? { title: publishedTitle } : {}),
       updatedAt: new Date(),
     })
     .where(and(eq(lessons.id, lessonId), eq(lessons.status, row.status)));
@@ -88,16 +93,17 @@ export interface SourceFile {
 }
 
 const WRITER = 'src/modules/content/publication.ts';
-const PUBLICATION_FIELD = /^\s*(status|publishedAt|published_at)\s*:/m;
+const PUBLICATION_FIELD = /^\s*(status|publishedAt|published_at|title)\s*:/m;
 const WRITE_BLOCK = /\.(set|values)\(\s*\{([\s\S]*?)\}\s*\)/g;
 
 /**
  * Files that write a publication column on `lessons` outside the one writer.
  *
- * `status` is also written by the importer when it creates a draft, which is the one
- * allowed second writer: it can only ever write `draft`, and a row that starts as a
- * draft is not a publication. That file is listed by name rather than pattern-matched,
- * so a new one has to be added on purpose.
+ * The importer is the one allowed second writer, and only for a row it is creating: a new
+ * row needs a status and a label to exist in a list, and it can only ever be born a draft.
+ * Every later write of `status`, `publishedAt` or `title` comes from the publish path, so
+ * the title a visitor reads is the title of the version that was published. The file is
+ * listed by name rather than pattern-matched, so a new one has to be added on purpose.
  */
 const ALLOWED = new Set([WRITER, 'src/modules/lessons/import.ts']);
 

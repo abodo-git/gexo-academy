@@ -84,11 +84,16 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
       ? await new AxeBuilder({ page }).withRules(['color-contrast']).analyze()
       : await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
-  await page.screenshot({
-    path: 'test-results/shots/review-detail.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence, not an assertion: the marks measured this full-page PNG at 104s inside the gate
+  // against 3.1s alone, and it was the whole cost of the test's slow run. The gate keeps the axe
+  // check and produces the pictures only when asked: `SHOTS=1 npm run test:e2e`.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: 'test-results/shots/review-detail.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
   mark('axe and shot');
 
   // A redo with no reason is refused: a learner told "again" learns nothing.
@@ -111,11 +116,13 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
   mark('steps ticked');
   await expect(page.getByText('اكتمل الدرس')).toBeVisible();
-  await page.screenshot({
-    path: 'test-results/shots/lesson-completed.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: 'test-results/shots/lesson-completed.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
   mark('completed shot');
 
   // The catalogue says so too: a finished lesson is marked where it is chosen from,

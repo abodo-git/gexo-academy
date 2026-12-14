@@ -720,3 +720,11 @@ The fixture carries a short-answer question whose accepted spelling is `مدرس
 types `مدرسه` into the page and expects the server to mark it right. The unit test proves the
 function; this proves the path a learner takes, including the client's own digit conversion for
 numeric answers.
+
+## Screenshots are evidence, so the gate does not take them
+
+The phase marks named the cost of `review.spec`'s slow run: `axe and shot` took **104s** inside the
+gate against 3.1s alone, and the rest of the test was 3.3s. A full-page PNG of a long page is a
+picture for me, not an assertion for the product, so the gate keeps the axe check and takes the
+pictures only when asked: `SHOTS=1 npm run test:e2e`. The evidence still exists on demand; the gate
+stopped paying for it on every run.

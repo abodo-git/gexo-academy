@@ -4,7 +4,11 @@ import { type APIRequestContext, type BrowserContext, expect, test } from '@play
  *  passes or sends the learner back to a named lesson. */
 
 const OWNER = 'owner@sample.invalid';
-const EDITOR = 'editor@sample.invalid';
+/** One person per viewport: a challenge's form disappears once a person passed it, so
+ *  two projects sharing one account would fight over the same row. */
+function learnerFor(project: string): string {
+  return project.includes('mobile') ? 'editor2@sample.invalid' : 'editor3@sample.invalid';
+}
 
 async function lastLink(request: APIRequestContext, email: string): Promise<string> {
   const response = await request.get('/api/dev/outbox');
@@ -34,7 +38,8 @@ async function signIn(context: BrowserContext, email: string): Promise<void> {
 
 test('the last lesson leads to the chapter task, and a redo points at a named lesson', async ({
   browser,
-}) => {
+}, testInfo) => {
+  const EDITOR = learnerFor(testInfo.project.name);
   const learner = await browser.newContext();
   const owner = await browser.newContext();
   await signIn(learner, EDITOR);

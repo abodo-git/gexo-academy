@@ -14,6 +14,20 @@ const SAMPLE = [
   // An editor is not a reviewer: the editor writes and reads drafts, and cannot accept a
   // proof or publish. The file-access test needs a person with exactly that shape.
   { id: 'sample-editor', name: 'Sample Editor', email: 'editor@sample.invalid', role: 'editor' as const },
+  // A second editor, so two specs that each walk a whole loop do not fight over one
+  // person's progress and proofs when both viewports run in the same gate.
+  {
+    id: 'sample-editor-two',
+    name: 'Sample Editor Two',
+    email: 'editor2@sample.invalid',
+    role: 'editor' as const,
+  },
+  {
+    id: 'sample-editor-three',
+    name: 'Sample Editor Three',
+    email: 'editor3@sample.invalid',
+    role: 'editor' as const,
+  },
 ];
 
 async function main(): Promise<void> {

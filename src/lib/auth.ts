@@ -26,6 +26,15 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,
   },
+  /**
+   * The sign-in endpoint's own limit stays on everywhere but the gate.
+   *
+   * The browser tests sign in as two people once per viewport, and the fourth request
+   * in a run was answered with "too many requests" - a test failing on a security
+   * control it is not testing. The gate turns the limit off for its own run only; a
+   * deployed server keeps it, which is the one place it does any work.
+   */
+  rateLimit: { enabled: process.env.GATE_RATE_LIMIT_OFF !== '1' },
   databaseHooks: {
     user: {
       create: {

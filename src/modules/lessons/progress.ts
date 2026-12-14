@@ -11,6 +11,7 @@ import { and, eq } from 'drizzle-orm';
 import { lessons, progress } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { completeIfEarned, getProof } from './proofs';
 
 export interface LessonProgress {
   readonly stepsDone: readonly string[];
@@ -50,10 +51,11 @@ export interface MarkStepResult {
  * membership is decided against the lesson as stored rather than against a count
  * somebody remembered.
  *
- * Completion deliberately stops at the steps for now: ref 05 and the review decision
- * require a proof that is auto_ok or accepted before a lesson counts as finished, and
- * that half arrives with proof submission. Until then the state stays in_progress,
- * which is honest rather than a completion nobody earned.
+ * Ticking the last step asks the other half of the rule: a lesson is finished only when
+ * every step is done and a proof is auto_ok or accepted. The learner can reach that in
+ * either order, so this door asks too, through the same function a reviewer's accept
+ * uses. Without that, ticking the last step after an accepted proof left the lesson
+ * in_progress for good - work finished and never marked finished.
  */
 export async function setStepDone(
   actor: Actor | null,
@@ -85,10 +87,27 @@ export async function setStepDone(
     .values(values)
     .onConflictDoUpdate({
       target: [progress.userId, progress.lessonId],
-      set: { stepsDone: values.stepsDone, lastStep: values.lastStep, updatedAt: values.updatedAt },
+      // Completion is derived, never kept: a tick writes the honest state and the check
+      // below re-earns it. Without this line, unticking a step on a finished lesson left
+      // it finished, and a test that unticked everything still read "اكتمل الدرس".
+      set: {
+        stepsDone: values.stepsDone,
+        lastStep: values.lastStep,
+        state: 'in_progress',
+        completedAt: null,
+        updatedAt: values.updatedAt,
+      },
     });
 
-  return { ok: true, progress: { ...current, stepsDone, lastStep: stepId, state: 'in_progress' } };
+  // The whole step list is the test, not a count: a lesson with a step added since the
+  // last visit is not finished by the old ticks.
+  const allDone = allStepIds.length > 0 && allStepIds.every((id) => stepsDone.includes(id));
+  if (allDone) {
+    const proof = await getProof(actor, lessonId);
+    if (proof) await completeIfEarned(actor.id, lessonId, proof.status);
+  }
+
+  return { ok: true, progress: await getProgress(actor, lessonId) };
 }
 
 /** Lessons this person has started. */

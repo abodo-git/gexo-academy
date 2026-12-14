@@ -15,7 +15,13 @@ export interface ProofFile {
   readonly filename: string;
 }
 
-export type ProofProblem = 'file-missing' | 'file-type' | 'file-size' | 'file-empty' | 'link-failed';
+export type ProofProblem =
+  | 'file-missing'
+  | 'file-type'
+  | 'file-size'
+  | 'file-empty'
+  | 'link-failed'
+  | 'feedback-missing';
 
 export interface ProofVerdict {
   readonly status: ProofStatus;
@@ -94,4 +100,10 @@ export function initialStatus(
   }
   // classification, and anything else the platform cannot read: a person decides.
   return { status: 'needs_review' };
+}
+
+/** What a person's decision must carry. A redo with no reason is a wall, not feedback:
+ *  the learner gets the same proof back with nothing to change. */
+export function reviewProblem(decision: 'accept' | 'redo', feedback: string): ProofProblem | null {
+  return decision === 'redo' && feedback.trim().length === 0 ? 'feedback-missing' : null;
 }

@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { signOutAction } from '@/app/[locale]/(auth)/actions';
 import { Link } from '@/i18n/navigation';
+import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 
 /** The header reads the session on the server. The sign-in link and the sign-out
@@ -23,6 +24,13 @@ export async function SiteHeader({ locale }: { readonly locale: string }) {
           <Link href="/lessons" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('map')}
           </Link>
+          {/* The queue is a reviewer's page. Hiding the link is a courtesy; the page
+              itself answers 404 to anyone else. */}
+          {can(actor, 'proof:review') ? (
+            <Link href="/review" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
+              {t('review')}
+            </Link>
+          ) : null}
           {/* The design page is for whoever builds this app: no link in a production build. */}
           {process.env.NODE_ENV === 'production' ? null : (
             <Link href="/design" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">

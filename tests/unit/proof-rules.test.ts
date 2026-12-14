@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson } from '@/content/lesson/schema';
-import { fileProblem, initialStatus } from '@/modules/lessons/proof-rules';
+import { fileProblem, initialStatus, reviewProblem } from '@/modules/lessons/proof-rules';
 
 type Proof = Lesson['prove'];
 
@@ -75,5 +75,20 @@ describe('the status a submission starts with', () => {
   it('records a self-checked proof as submitted, not as accepted', () => {
     const self = proof({ kind: 'text', review: 'self' });
     expect(initialStatus(self, { file: null }).status).toBe('submitted');
+  });
+});
+
+describe('a person deciding', () => {
+  it('accepts with no note: the decision is the note', () => {
+    expect(reviewProblem('accept', '')).toBeNull();
+  });
+
+  it('refuses a redo with no reason, and with whitespace for a reason', () => {
+    expect(reviewProblem('redo', '')).toBe('feedback-missing');
+    expect(reviewProblem('redo', '   \n  ')).toBe('feedback-missing');
+  });
+
+  it('allows a redo that says what to change', () => {
+    expect(reviewProblem('redo', 'الجملة بلا موعد')).toBeNull();
   });
 });

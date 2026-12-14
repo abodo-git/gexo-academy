@@ -28,6 +28,6 @@ export default defineConfig({
     // previous build, so the gate would test code that is not in the tree.
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { DEV_OUTBOX: '1' },
+    env: { DEV_OUTBOX: '1', GATE_RATE_LIMIT_OFF: '1' },
   },
 });

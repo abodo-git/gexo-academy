@@ -6,11 +6,18 @@
  * Pass Playwright arguments after `--`, e.g. `npm run test:e2e -- auth.spec.ts`.
  */
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
 import net from 'node:net';
 
 const PORT = Number(process.env.PGLITE_PORT ?? 5433);
 const DATABASE_URL = process.env.DATABASE_URL ?? `postgres://postgres:postgres@127.0.0.1:${PORT}/postgres`;
-const env = { ...process.env, DATABASE_URL };
+/** The gate's own data directory, thrown away before each run. A gate that keeps the
+ *  rows its last run wrote is not idempotent: the second run starts with a learner who
+ *  has already finished the lesson, and a test asserting a fresh state fails for a
+ *  reason that has nothing to do with the code. The developer's .dev/pgdata is left
+ *  alone, so running the gate never costs anyone their local data. */
+const PGLITE_DIR = process.env.PGLITE_DIR ?? '.dev/pgdata-e2e';
+const env = { ...process.env, DATABASE_URL, PGLITE_DIR };
 const extra = process.argv.slice(2);
 
 function run(command: string, args: string[]): Promise<number> {
@@ -38,6 +45,8 @@ function waitForPort(port: number, timeoutMs: number): Promise<void> {
     attempt();
   });
 }
+
+rmSync(PGLITE_DIR, { recursive: true, force: true });
 
 const server = spawn('npx', ['tsx', 'scripts/db-server.ts'], {
   stdio: ['ignore', 'ignore', 'ignore'],

@@ -95,6 +95,11 @@ export default async function LessonPage({
               {t('sampleBadge')}
             </span>
           ) : null}
+          {progress.state === 'completed' ? (
+            <span className="rounded-[var(--radius-sm)] bg-[var(--ok)] px-2 py-1 text-[length:var(--fs-xs)] font-semibold text-[var(--surface)]">
+              {t('completedBadge')}
+            </span>
+          ) : null}
           {lesson.published ? null : (
             <span className="rounded-[var(--radius-sm)] border border-dashed border-[var(--line-strong)] px-2 py-1 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
               {t('draftBadge')}

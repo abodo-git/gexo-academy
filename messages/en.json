@@ -8,7 +8,8 @@
     "map": "Map",
     "design": "Design system",
     "login": "Sign in",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "review": "Review"
   },
   "home": {
     "eyebrow": "Skills academy",
@@ -117,7 +118,8 @@
     "notice_file-type": "This lesson does not accept that file type.",
     "notice_file-size": "The file is larger than the limit.",
     "notice_file-empty": "The file is empty.",
-    "notice_link-failed": "The link did not open. Check that it works and starts with https."
+    "notice_link-failed": "The link did not open. Check that it works and starts with https.",
+    "completedBadge": "Lesson complete"
   },
   "catalog": {
     "title": "Lessons",
@@ -126,5 +128,23 @@
     "emptyBody": "Only published lessons appear here. If you know a lesson exists, it is either a draft or you are not one of its reviewers.",
     "draft": "Draft",
     "sample": "Sample lesson"
+  },
+  "review": {
+    "title": "Proof review",
+    "lead": "Proofs waiting for a person. Accepting finishes the lesson when its steps are done, and a redo needs a reason.",
+    "empty": "Nothing waiting for review",
+    "emptyBody": "Every proof sent so far has either been reviewed or has not arrived yet.",
+    "back": "Back to the queue",
+    "learner": "Learner",
+    "what": "What they sent",
+    "noNote": "No note.",
+    "download": "Open the file",
+    "feedbackLabel": "Note for the learner",
+    "feedbackHint": "Required on a redo: say what is missing, not just \"try again\".",
+    "accept": "Accept",
+    "redo": "Send back",
+    "result_refused": "The decision was not saved. A redo needs a written reason.",
+    "done_accept": "Proof accepted.",
+    "done_redo": "Proof sent back to the learner."
   }
 }

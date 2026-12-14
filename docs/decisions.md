@@ -325,3 +325,34 @@ and carry before/after examples the spec does not. The 91-lesson map and lesson
 files moved to `docs/content-plan/` as planning material, not app data. The
 contrast-checked token values became `src/design/tokens.css`. Everything else was
 deleted; `docs/audit.md` says what and why.
+
+### Completion is derived, never kept
+A lesson is finished when every step is done **and** a proof is `auto_ok` or `accepted`.
+That rule has two doors: a reviewer accepts a proof, or the learner ticks the last step.
+The first version only asked at one door, so a learner whose proof was accepted and who
+then ticked their last step finished the work and the lesson stayed `in_progress` for
+good. Both doors now call `completeIfEarned`, and a tick writes `in_progress` before it
+re-asks, so unticking a step on a finished lesson takes the badge away instead of
+leaving a lesson marked finished with nothing done. A state that is stored and never
+recomputed is a state that drifts from the facts.
+
+### The gate runs on its own database, thrown away each time
+`scripts/e2e.ts` starts a Postgres in `.dev/pgdata-e2e` and deletes it first. Before
+this, the second `npm run gate` in a row started with the previous run's rows - a
+learner who had already finished the lesson, a proof already accepted - and a test
+asserting a fresh state failed for a reason that had nothing to do with the code. A
+gate is only a gate if running it twice says the same thing. The developer's own
+`.dev/pgdata` is untouched.
+
+### The sign-in limit is off in the gate and on everywhere else
+The browser suite signs in as two people once per viewport, and the fourth request in a
+run was answered with "too many requests": a test failing on a security control it is
+not testing. `GATE_RATE_LIMIT_OFF=1` reaches only the server the gate starts, from
+`playwright.config.ts`. A deployed server keeps the limit, which is the only place it
+does any work. The alternative - sharing one session across the whole suite - is the
+better fix and the one to make when a third person needs to sign in.
+
+### A redo needs a reason
+`reviewProblem` refuses `redo` with empty or whitespace feedback. A learner told "again"
+with nothing else comes back with the same proof, which teaches nothing and costs a
+second review. The rule is a pure function so it is tested without a database.

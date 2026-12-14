@@ -237,6 +237,34 @@ export const lessonVersions = pgTable(
  * no learner query, no catalogue count and no search touches it, and a source-scan guard in
  * that module fails if a second reader appears.
  */
+/**
+ * Every administrative change, with who did it, when, and what it touched.
+ *
+ * Written by one module (`admin/audit.ts`) and read by `admin` and `owner` alone. A row says what
+ * changed and by whom; it never holds the content itself, so reading the log cannot leak a draft.
+ */
+export const auditLog = pgTable(
+  'audit_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    actorId: text('actor_id'),
+    actorEmail: text('actor_email').notNull(),
+    /** What kind of change: `lesson.publish`, `lesson.unpublish`, `role.grant`, `role.revoke`. */
+    action: text('action').notNull(),
+    /** The row it touched, by id, so the log can be joined back when the row still exists. */
+    entityId: text('entity_id'),
+    /** One line a person reads: which lesson, which role, which person. */
+    summary: text('summary').notNull(),
+    /** The before and after that matter for this action, when there are any. */
+    detail: jsonb('detail'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('audit_log_created_idx').on(table.createdAt),
+    index('audit_log_action_idx').on(table.action),
+  ],
+);
+
 export const lessonDraftRevisions = pgTable(
   'lesson_draft_revisions',
   {

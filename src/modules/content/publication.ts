@@ -17,6 +17,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { lessons, lessonVersions } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { recordAudit } from '@/modules/admin/audit';
 import { withChallenges } from '@/modules/catalog/lesson-kind';
 
 export interface PublicationState {
@@ -83,6 +84,13 @@ export async function publishLesson(actor: Actor | null, lessonId: string): Prom
       updatedAt: new Date(),
     })
     .where(and(eq(lessons.id, lessonId), eq(lessons.status, row.status)));
+
+  await recordAudit(actor, {
+    action: 'lesson.publish',
+    entityId: lessonId,
+    summary: 'نُشر درس (النسخة ' + version.version + ')',
+    detail: { version: version.version },
+  });
 
   return { ok: true, versionId: version.id, version: version.version };
 }
@@ -160,6 +168,12 @@ export async function unpublishLesson(actor: Actor | null, lessonId: string): Pr
       updatedAt: new Date(),
     })
     .where(eq(lessons.id, lessonId));
+
+  await recordAudit(actor, {
+    action: 'lesson.unpublish',
+    entityId: lessonId,
+    summary: 'أُوقف نشر درس',
+  });
 
   return { ok: true, versionId: '', version: 0 };
 }

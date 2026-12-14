@@ -6,6 +6,7 @@ import { and, eq } from 'drizzle-orm';
 import { profiles, userRoles } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can, effectiveRoles, type Role } from '@/lib/policy';
+import { recordAudit } from '@/modules/admin/audit';
 
 export class ForbiddenError extends Error {
   readonly status = 403;
@@ -68,6 +69,12 @@ export async function assignRole(actor: Actor | null, userId: string, role: Role
     .insert(userRoles)
     .values({ userId, role, grantedBy: actor?.id ?? null })
     .onConflictDoNothing();
+  await recordAudit(actor, {
+    action: 'role.grant',
+    entityId: userId,
+    summary: 'مُنح الدور ' + role,
+    detail: { role, userId },
+  });
 }
 
 /** Take one role away, and keep the last owner. A product whose only owner can demote themselves
@@ -79,6 +86,12 @@ export async function revokeRole(actor: Actor | null, userId: string, role: Role
     if (owners.length <= 1) throw new ForbiddenError('role:last-owner');
   }
   await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
+  await recordAudit(actor, {
+    action: 'role.revoke',
+    entityId: userId,
+    summary: 'سُحب الدور ' + role,
+    detail: { role, userId },
+  });
 }
 
 /** The roles one person holds, read back after a change. */

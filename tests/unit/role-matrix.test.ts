@@ -2,7 +2,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ROLES, type Role, rolesForAction } from '@/lib/policy';
-import { roleWritesOutsideTheWriter, type SourceFile } from '@/modules/admin/roles';
+import { auditWritesOutsideTheWriter, type SourceFile } from '@/modules/admin/audit';
+import { roleWritesOutsideTheWriter } from '@/modules/admin/roles';
 
 /**
  * The permissions table in `references/07` is the specification, and `ROLE_MATRIX` in
@@ -22,6 +23,7 @@ const ROWS: Readonly<Record<string, string>> = {
   'نشر/جدولة/أرشفة الدروس': 'lesson:publish',
   'إنشاء المنتجات والأسعار والكوبونات': 'price:manage',
   'إدارة الأدوار وإعدادات الدفع والنطاقات': 'role:manage',
+  'عرض سجلّ التدقيق': 'audit:read',
 };
 
 /** Rows the code does not implement yet, and why. Listed rather than skipped silently: a row
@@ -33,7 +35,6 @@ const PENDING: Readonly<Record<string, string>> = {
   'عرض المستخدمين والاشتراكات': 'phase 5: subscriptions do not exist yet',
   'منح وصول يدوي / تمديد': 'phase 5: entitlements do not exist yet',
   'الاسترجاع المالي': 'phase 5: payments do not exist yet',
-  'عرض سجلّ التدقيق': 'the audit log is the next slice',
 };
 
 interface SpecRow {
@@ -129,5 +130,38 @@ describe('the roles table has one writer', () => {
     expect(text).not.toMatch(/insert\(userRoles\)/);
     expect(text).not.toMatch(/delete\(userRoles\)/);
     expect(text).not.toMatch(/\.values\(\s*\{[^}]*role:/);
+  });
+});
+
+describe('the audit log has one writer', () => {
+  function sourceFiles(dir = 'src'): SourceFile[] {
+    const out: SourceFile[] = [];
+    for (const entry of readdirSync(dir)) {
+      const path = join(dir, entry);
+      if (statSync(path).isDirectory()) out.push(...sourceFiles(path));
+      else if (path.endsWith('.ts') || path.endsWith('.tsx'))
+        out.push({ path, text: readFileSync(path, 'utf8') });
+    }
+    return out;
+  }
+
+  it('catches a second writer it did not know about', () => {
+    const invented: SourceFile[] = [
+      { path: 'src/app/x/quick.ts', text: "await db.insert(auditLog).values({ action: 'x' });" },
+    ];
+    expect(auditWritesOutsideTheWriter(invented)).toEqual(['src/app/x/quick.ts']);
+  });
+
+  it('finds no second writer in the real tree', () => {
+    expect(auditWritesOutsideTheWriter(sourceFiles())).toEqual([]);
+  });
+
+  it('records from the writer of each fact, not from a page', () => {
+    const publication = readFileSync('src/modules/content/publication.ts', 'utf8');
+    expect(publication).toContain("action: 'lesson.publish'");
+    expect(publication).toContain("action: 'lesson.unpublish'");
+    const users = readFileSync('src/modules/users/service.ts', 'utf8');
+    expect(users).toContain("action: 'role.grant'");
+    expect(users).toContain("action: 'role.revoke'");
   });
 });

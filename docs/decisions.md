@@ -658,3 +658,20 @@ is `/ar/admin/roles`, a 404 for everyone else, and it grants by the address a pe
 
 Added on purpose, not in the specification: the last owner cannot be demoted. A product whose only
 owner can demote themselves has no way back in from the app.
+
+## The audit log is written where the change happens, and it closed the phase-3 matrix
+
+`references/07` asks for a row for every administrative change - who, when, what - readable by
+`admin` and `owner`. The row is written by the module that makes the change, not by the page that
+asked for it: `publishLesson` and `unpublishLesson` record `lesson.publish` / `lesson.unpublish`,
+and the users service records `role.grant` / `role.revoke`. A change made by a direct POST to the
+API is therefore recorded by the same line that makes it, and the unit test asserts those four
+call sites exist rather than trusting a page to remember.
+
+The rows hold a line a person reads and the ids involved, never the lesson's text: opening the log
+cannot leak a draft. `/ar/admin/audit` is a 404 for anyone without `audit:read`.
+
+The matrix guard gained `audit:read` (admin, owner) and lost the `عرض سجلّ التدقيق` row from its
+PENDING list in the same commit, because a row that stays in PENDING after it is built is the guard
+lying about the product. That closes the permissions table of phase 3: every row is either mapped
+to an action or named as a later phase with its reason.

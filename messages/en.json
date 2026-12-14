@@ -245,5 +245,10 @@
     "emailLabel": "Person’s email",
     "roleLabel": "Role",
     "grantSubmit": "Grant the role"
+  },
+  "audit": {
+    "title": "Audit log",
+    "lead": "Every administrative change: who made it, when, and what it touched.",
+    "empty": "No changes yet."
   }
 }

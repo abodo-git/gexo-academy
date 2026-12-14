@@ -26,6 +26,7 @@ export type Action =
   | 'proof:review'
   | 'price:manage'
   | 'admin:access'
+  | 'audit:read'
   | 'role:manage';
 
 export interface Actor {
@@ -61,6 +62,8 @@ const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
   'price:manage': ['owner'],
   'admin:access': ['support', 'reviewer', 'editor', 'admin', 'owner'],
   'role:manage': ['owner'],
+  // The permissions table gives reading the audit log to admin and owner.
+  'audit:read': ['admin', 'owner'],
 };
 
 /** The roles the table gives one action, for the guard that compares it with the specification. */

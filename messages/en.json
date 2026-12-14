@@ -121,7 +121,8 @@
     "notice_file-empty": "The file is empty.",
     "notice_link-failed": "The link did not open. Check that it works and starts with https.",
     "completedBadge": "Lesson complete",
-    "proofReplaces": "Sending a new proof replaces this one and puts the lesson back in the review queue."
+    "proofReplaces": "Sending a new proof replaces this one and puts the lesson back in the review queue.",
+    "nextLabel": "Next"
   },
   "catalog": {
     "title": "Lessons",

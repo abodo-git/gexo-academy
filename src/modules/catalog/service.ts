@@ -212,3 +212,25 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
     }))
     .filter((track) => track.chapters.length > 0);
 }
+
+export interface NextLesson {
+  readonly slug: string;
+  readonly title: string;
+}
+
+/**
+ * The lesson that follows this one for this reader.
+ *
+ * Taken from the same list the catalogue renders, so the order a person sees is the
+ * order the link follows, and a lesson the policy would not show them is not offered
+ * as "next". The last lesson in the track has none, and the page says nothing rather
+ * than linking somewhere that does not exist.
+ */
+export async function nextLessonAfter(actor: Actor | null, slug: string): Promise<NextLesson | null> {
+  const catalog = await listCatalog(actor);
+  const flat = catalog.flatMap((track) => track.chapters.flatMap((chapter) => chapter.lessons));
+  const index = flat.findIndex((lesson) => lesson.slug === slug);
+  if (index === -1) return null;
+  const next = flat[index + 1];
+  return next ? { slug: next.slug, title: next.title } : null;
+}

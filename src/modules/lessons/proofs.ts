@@ -73,6 +73,15 @@ export async function submitProof(actor: Actor | null, input: SubmitInput): Prom
       ? await storage.put({ bytes: input.file.bytes, mime: input.file.mime, filename: input.file.filename })
       : null;
 
+  // What the row pointed at before this submission, so the file it replaces can be
+  // removed instead of left on disk with nothing pointing to it.
+  const previous = await db
+    .select({ filePath: proofs.filePath })
+    .from(proofs)
+    .where(and(eq(proofs.userId, actor.id), eq(proofs.lessonId, input.lessonId)))
+    .limit(1);
+  const previousPath = previous[0]?.filePath ?? null;
+
   const values = {
     userId: actor.id,
     lessonId: input.lessonId,
@@ -102,6 +111,10 @@ export async function submitProof(actor: Actor | null, input: SubmitInput): Prom
         updatedAt: values.updatedAt,
       },
     });
+
+  // The row is written first: if the delete fails, the worst case is a stray file, never
+  // a row pointing at bytes that are already gone.
+  if (previousPath && previousPath !== values.filePath) await storage.delete(previousPath);
 
   const completedLesson = await maybeCompleteLesson(actor.id, input.lessonId, input.lesson, verdict.status);
   return {

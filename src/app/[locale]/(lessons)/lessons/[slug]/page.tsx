@@ -2,8 +2,9 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
+import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
-import { getLessonForReading } from '@/modules/catalog/service';
+import { getLessonForReading, nextLessonAfter } from '@/modules/catalog/service';
 import { getProgress } from '@/modules/lessons/progress';
 import { getProof } from '@/modules/lessons/proofs';
 import { markStepAction, submitProofAction } from './actions';
@@ -64,6 +65,7 @@ export default async function LessonPage({
     .map((entry) => (entry.includes('/') ? entry : '.' + entry.replace(/^\./, '')))
     .join(',');
 
+  const next = await nextLessonAfter(actor, lesson.slug);
   const progress = await getProgress(actor, lesson.id);
   const submitted = await getProof(actor, lesson.id);
 
@@ -240,6 +242,18 @@ export default async function LessonPage({
           ) : null}
         </div>
       </section>
+
+      {next ? (
+        <nav aria-label={t('nextLabel')} className="border-t border-[var(--line)] pt-6">
+          <Link
+            href={'/lessons/' + next.slug}
+            className="flex flex-col gap-1 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4 no-underline"
+          >
+            <span className="text-[length:var(--fs-xs)] text-[var(--ink-faint)]">{t('nextLabel')}</span>
+            <span className="text-[length:var(--fs-h3)] font-bold text-[var(--accent)]">{next.title}</span>
+          </Link>
+        </nav>
+      ) : null}
 
       <section aria-labelledby="check">
         <h2 id="check" className="mb-3 text-[length:var(--fs-h2)]">

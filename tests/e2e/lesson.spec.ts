@@ -68,6 +68,10 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   await expect(page.getByText('0 ابدأ من هنا')).toHaveCount(0);
   await expect(page.getByText('ابدأ من هنا / ابدأ من هنا')).toHaveCount(0);
 
+  // The lesson ends with the way on: the next lesson in the order the catalogue shows.
+  const next = page.getByRole('link', { name: /التالي/ });
+  await expect(next).toContainText('اكتب هدفك بجملة فيها رقم وموعد');
+
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

@@ -10,7 +10,7 @@
  * and `maxMB` decide that, before a byte reaches this module.
  */
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 export interface StoredFile {
@@ -27,6 +27,10 @@ export interface Storage {
     readonly filename: string;
   }): Promise<StoredFile>;
   get(path: string): Promise<Uint8Array>;
+  /** Remove one stored file. Replacing a proof must not leave the old bytes behind:
+   *  a file nothing points to is a file nobody can account for, and on a real disk it
+   *  is also a person's homework sitting there after they replaced it. */
+  delete(path: string): Promise<void>;
 }
 
 const ROOT = process.env.PROOF_STORAGE_DIR ?? resolve(process.cwd(), '.dev', 'proofs');
@@ -43,6 +47,13 @@ class LocalDiskStorage implements Storage {
     await mkdir(ROOT, { recursive: true });
     await writeFile(join(ROOT, name), input.bytes);
     return { path: name, bytes: input.bytes.byteLength, mime: input.mime };
+  }
+
+  async delete(path: string): Promise<void> {
+    if (path.includes('/') || path.includes('\\') || path.includes('..')) {
+      throw new Error('not a stored proof path');
+    }
+    await unlink(join(ROOT, path)).catch(() => undefined);
   }
 
   async get(path: string): Promise<Uint8Array> {

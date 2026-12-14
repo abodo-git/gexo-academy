@@ -356,3 +356,13 @@ better fix and the one to make when a third person needs to sign in.
 `reviewProblem` refuses `redo` with empty or whitespace feedback. A learner told "again"
 with nothing else comes back with the same proof, which teaches nothing and costs a
 second review. The rule is a pure function so it is tested without a database.
+
+### The proof queue was built in phase 2, not phase 3
+`10-build-phases.md` puts "طابور مراجعة الإثباتات" in phase 3, and it was built here, in
+phase 2. The reason is the loop: a proof with `review=manual` becomes `accepted` only
+when a person decides, and a lesson completes only on `auto_ok` or `accepted`. Without a
+review screen, phase 2 ships a loop that cannot close - the learner does everything
+right and the lesson stays unfinished forever. The order of the phases exists to keep the
+loop closing at each step; breaking it here is what that order is for, and it is written
+down rather than left for the next reader to infer. Phase 3 keeps the rest of the
+dashboard: the editor, the publishing flow, roles, audit.

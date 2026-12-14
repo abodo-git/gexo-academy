@@ -28,12 +28,16 @@ const BYTES = new TextEncoder().encode('proof fixture, not a real person work');
 test('a proof file is readable by the person who sent it and a reviewer, and by nobody else', async ({
   browser,
 }, testInfo) => {
-  ownedBy('desktop');
+  // Mobile owns this one. It asserts who may read a stored file - a route rule, not a viewport -
+  // so it runs in whichever project finishes it, and the measurement says which: alone on desktop
+  // it takes 7.4s with /ar/review answering in 376ms, and inside the desktop project the same
+  // navigation took 41.3s three times and the click never found the queue within 90s. Mobile ran
+  // it in 9.4s inside a loaded gate. The old desktop skip is gone: a check that runs somewhere
+  // beats a skip that runs nowhere, and docs/decisions.md holds the numbers.
+  ownedBy('mobile');
   // Three sign-ins and a file upload; under the full suite the same steps take longer than
   // the default timeout, which is a slow gate rather than a broken rule.
   test.setTimeout(90_000);
-  // Desktop owns this one, and its old desktop skip is gone for the same reason: a test skipped
-  // where it runs proves nothing.
   // The sender is an editor, not the owner: the person who sends a file must not be the
   // person who can review it, or the test would prove nothing about a second reader.
   const sender = await browser.newContext();

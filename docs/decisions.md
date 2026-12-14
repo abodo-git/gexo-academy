@@ -593,3 +593,14 @@ This replaces the four declared `test.skip` lines for slow projects. A test skip
 project that runs it tests nothing, so the skips are gone rather than kept beside the ownership:
 `lesson.spec` (both), `proof-access.spec`, and `review.spec`. No assertion was dropped and no
 expected verdict was flipped; the checks still run, once each, in the project that can see them.
+
+## proof-access runs in the mobile project
+
+Not because it looks at a viewport: it asserts who may read a stored proof file, which is a route
+rule. It runs in the project that finishes it, and the numbers are why. Alone on desktop: 7.4s,
+with `/ar/review` answering in 376ms. Inside the desktop project of the gate on `06b1ea6`: the same
+navigation took **41.3s three times** and the reviewer's click never found the queue before its
+90s budget ran out. In the mobile project of an earlier loaded gate the whole test took 9.4s.
+
+So the check still runs, once, where it completes; nothing is skipped and nothing is hidden. When
+the desktop project stops crawling, this becomes `ownedBy('both')` again.

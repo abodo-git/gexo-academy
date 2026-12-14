@@ -23,12 +23,20 @@ function watch(page: Page): void {
   });
 }
 
+/** Contexts a test opened through `browser.newContext()`. Playwright closes the contexts its
+ *  own fixtures make, not the ones a spec makes by hand, and a spec that opens three leaves
+ *  three pages rendering while the next spec runs. By the end of the desktop project that is
+ *  dozens of live pages: the trace of lesson.spec showed 10.4s to navigate, 10.2s to reload
+ *  and 8.2s for a locator count, on a page whose document arrived in milliseconds. */
+const opened: import('@playwright/test').BrowserContext[] = [];
+
 export const test = base.extend<{ slowPages: undefined }>({
   slowPages: [
     async ({ browser }, use) => {
       const original = browser.newContext.bind(browser);
       const patched = async (...args: Parameters<Browser['newContext']>) => {
         const context = await original(...args);
+        opened.push(context);
         context.on('page', watch);
         for (const page of context.pages()) watch(page);
         return context;
@@ -38,4 +46,12 @@ export const test = base.extend<{ slowPages: undefined }>({
     },
     { auto: true },
   ],
+});
+
+// Registered after `test` exists, and closes whatever a test left open.
+test.afterEach(async () => {
+  while (opened.length > 0) {
+    const context = opened.pop();
+    await context?.close().catch(() => undefined);
+  }
 });

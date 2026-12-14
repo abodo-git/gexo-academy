@@ -1,10 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
 import { lessonIdForSlug, setStepDone } from '@/modules/lessons/progress';
+import { submitProof } from '@/modules/lessons/proofs';
 
 const Input = z.object({
   slug: z.string().min(1).max(120),
@@ -38,4 +40,45 @@ export async function markStepAction(formData: FormData): Promise<void> {
 
   await setStepDone(actor, lessonId, parsed.data.stepId, parsed.data.done === 'true', stepIds);
   revalidatePath('/lessons/' + parsed.data.slug);
+}
+
+/**
+ * Submit the lesson's proof. The file is read here, the reader is resolved here, and
+ * the answer is a redirect carrying a code the page translates - never a silent no-op,
+ * because a form that does nothing when it refuses is worse than a form that refuses.
+ */
+export async function submitProofAction(formData: FormData): Promise<void> {
+  const slug = String(formData.get('slug') ?? '');
+  const locale = String(formData.get('locale') ?? 'ar');
+  const back = '/' + locale + '/lessons/' + slug;
+
+  const actor = await getActor();
+  if (!actor) redirect('/' + locale + '/login');
+
+  const lesson = await getLessonForReading(actor, slug);
+  if (!lesson) notFound();
+  const lessonId = await lessonIdForSlug(slug);
+  if (!lessonId) notFound();
+
+  const note = String(formData.get('note') ?? '').trim();
+  const upload = formData.get('file');
+  let file: { bytes: Uint8Array; mime: string; filename: string } | undefined;
+  if (upload instanceof File && upload.size > 0) {
+    file = {
+      bytes: new Uint8Array(await upload.arrayBuffer()),
+      mime: upload.type || 'application/octet-stream',
+      filename: upload.name,
+    };
+  }
+
+  const result = await submitProof(actor, {
+    lessonId,
+    lesson: lesson.content,
+    ...(note ? { note } : {}),
+    ...(file ? { file } : {}),
+  });
+
+  revalidatePath('/lessons/' + slug);
+  const code = result.problem ?? (result.ok ? 'sent' : 'failed');
+  redirect(back + '?proof=' + code);
 }

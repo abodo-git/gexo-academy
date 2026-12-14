@@ -264,6 +264,48 @@ export const progress = pgTable(
   (table) => [uniqueIndex('progress_user_lesson_key').on(table.userId, table.lessonId)],
 );
 
+export const proofStatus = pgEnum('proof_status', [
+  'submitted',
+  'auto_ok',
+  'needs_review',
+  'accepted',
+  'redo',
+]);
+
+/**
+ * One row per proof a learner submits. The status is the whole story: `auto_ok` means
+ * a mechanical check passed and nobody looked, `accepted` means a person accepted it,
+ * and those are never the same thing.
+ */
+export const proofs = pgTable(
+  'proofs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    /** What the learner sent: a note, a link, a classification choice. */
+    payload: jsonb('payload').notNull(),
+    /** Where the file lives, as the storage module named it. */
+    filePath: text('file_path'),
+    fileBytes: integer('file_bytes'),
+    fileMime: text('file_mime'),
+    status: proofStatus('status').notNull().default('submitted'),
+    reviewerId: text('reviewer_id'),
+    feedback: text('feedback'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('proofs_user_lesson_key').on(table.userId, table.lessonId),
+    index('proofs_status_idx').on(table.status),
+  ],
+);
+
 export const schema = {
   user,
   session,
@@ -278,4 +320,5 @@ export const schema = {
   lessonVersions,
   lessonSkills,
   progress,
+  proofs,
 };

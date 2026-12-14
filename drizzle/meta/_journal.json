@@ -29,6 +29,13 @@
       "when": 1797241317029,
       "tag": "0003_green_black_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797242644612,
+      "tag": "0004_chubby_starjammers",
+      "breakpoints": true
     }
   ]
 }

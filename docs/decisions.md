@@ -218,6 +218,30 @@ one gate failure becomes a push failure that looks unrelated. Generated files ar
 excluded from Biome with the reason in `biome.json`, and anything that writes during a
 gate writes outside the tree.
 
+### Proofs: what is checked, and by whom
+A submission gets its status from `proof-rules.ts`, which has no database and no
+network: the block's own `accept` and `maxMB` decide whether the file is acceptable at
+all, then `review` decides who judges. `manual` goes to `needs_review`, `self` records
+`submitted`, and `auto` is `auto_ok` only for what the platform can actually check - a
+file's type and size, or a link that answers a HEAD request over https.
+
+The accept rule holds whatever `review` says. A lesson that accepts a PDF does not accept
+an .exe because a person will look at it later: the person is there to judge the work,
+not to receive a file the lesson refused. That was a real bug found by the e2e test, not
+by review.
+
+A refused file never reaches the disk. Type and size are decided before storage, and the
+storage module refuses any path with a separator in it, so a crafted path cannot read
+the filesystem.
+
+`classification` proofs go to `needs_review` even under `review=auto`, because the answer
+key lives in the interactive block and not in the `Proof` object. Calling them verified
+without comparing anything would be the exact false success the review rule exists to
+prevent. When the key is modelled, this is the line to change.
+
+A lesson is finished when every step is done and the proof is `auto_ok` or `accepted` -
+never `submitted`, never `needs_review`. Two rows, neither standing in for the other.
+
 ### The design page is a developer page
 `/design` shows tokens, components and the four states. It is for whoever builds the
 app, so it answers 404 in a production build and the navigation does not link to it

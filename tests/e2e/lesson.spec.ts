@@ -135,6 +135,38 @@ test('a step marked done survives a reload, because it is on the server', async 
   await expect(step.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toBeVisible();
 });
 
+test('a proof goes in, is stored, and says who will look at it', async ({ page }, testInfo) => {
+  await page.goto('/ar/lessons/start-01-six-tasks');
+
+  // The lesson's proof is a file with review=manual: it must end up waiting for a person.
+  await page.getByLabel('الملف').setInputFiles({
+    name: 'answers.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('six answers'),
+  });
+  await page.getByLabel('ملاحظة مع الإثبات').fill('ست إجابات في الملف.');
+  await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
+
+  await expect(page.getByText('وصل الإثبات.')).toBeVisible();
+  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+
+  await page.screenshot({ path: `test-results/shots/proof-${testInfo.project.name}.png`, fullPage: true });
+});
+
+test('a proof file of the wrong type is refused, and says why', async ({ page }) => {
+  await page.goto('/ar/lessons/start-01-six-tasks');
+  await page.getByLabel('الملف').setInputFiles({
+    name: 'answers.exe',
+    mimeType: 'application/x-msdownload',
+    buffer: Buffer.from('not a proof'),
+  });
+  await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
+  await expect(page.getByText('نوع الملف غير مقبول في هذا الدرس.')).toBeVisible();
+});
+
 test('a sample lesson says so on the page', async ({ page }) => {
   const response = await page.goto('/ar/lessons/start-02-goal-sentence');
   expect(response?.status()).toBe(200);

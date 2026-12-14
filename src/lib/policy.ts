@@ -22,6 +22,7 @@ export type Action =
   | 'lesson:create'
   | 'lesson:publish'
   | 'progress:update'
+  | 'proof:submit'
   | 'proof:review'
   | 'price:manage'
   | 'admin:access'
@@ -52,6 +53,7 @@ const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
   'lesson:publish': ['admin', 'owner'],
   // Everyone signed in keeps their own progress; an anonymous visitor has none to keep.
   'progress:update': ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'],
+  'proof:submit': ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'],
   'proof:review': ['reviewer', 'admin', 'owner'],
   'price:manage': ['owner'],
   'admin:access': ['support', 'reviewer', 'editor', 'admin', 'owner'],

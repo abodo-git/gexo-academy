@@ -5,7 +5,8 @@ import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
 import { getProgress } from '@/modules/lessons/progress';
-import { markStepAction } from './actions';
+import { getProof } from '@/modules/lessons/proofs';
+import { markStepAction, submitProofAction } from './actions';
 
 /** A read-only lesson: what a learner reads, rendered from the stored version.
  *  Nothing here edits or grades; the page shows what the catalogue holds, and
@@ -32,10 +33,13 @@ export async function generateMetadata({
 
 export default async function LessonPage({
   params,
+  searchParams,
 }: {
   readonly params: Promise<{ locale: string; slug: string }>;
+  readonly searchParams: Promise<{ readonly proof?: string }>;
 }) {
   const { locale, slug } = await params;
+  const { proof: proofNotice } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
   const { actor, lesson } = await loadLesson(slug);
@@ -54,7 +58,14 @@ export default async function LessonPage({
   };
 
   const { content } = lesson;
+  const needsFileInput = ['file', 'screenshot', 'recording'].includes(content.prove.kind);
+  const acceptTypes = content.prove.accept?.types ?? [];
+  const acceptAttribute = acceptTypes
+    .map((entry) => (entry.includes('/') ? entry : '.' + entry.replace(/^\./, '')))
+    .join(',');
+
   const progress = await getProgress(actor, lesson.id);
+  const submitted = await getProof(actor, lesson.id);
 
   // The breadcrumb is a path, not a list: the chapter's position number belongs where
   // chapters are enumerated, and a leading «0» in a path reads as a typo. When the
@@ -158,6 +169,19 @@ export default async function LessonPage({
             {t('proofKind')}: {t('kind_' + content.prove.kind)} — {t('review_' + content.prove.review)}
           </p>
           <p className="mt-2 mb-0 text-[var(--ink)]">{content.prove.prompt}</p>
+          {submitted ? (
+            <p className="mt-2 mb-0 text-[length:var(--fs-sm)] font-semibold text-[var(--ink)]">
+              {t('proofStatus')}: {t('status_' + submitted.status)}
+            </p>
+          ) : null}
+          {proofNotice ? (
+            <p
+              role="status"
+              className="mt-2 mb-0 rounded-[var(--radius-sm)] border border-[var(--line-strong)] px-3 py-2 text-[length:var(--fs-sm)] text-[var(--ink)]"
+            >
+              {t('notice_' + proofNotice)}
+            </p>
+          ) : null}
           <ul className="mt-3 mb-0 flex list-none flex-col gap-2 p-0">
             {content.prove.checklist.map((item, index) => (
               <li
@@ -169,6 +193,34 @@ export default async function LessonPage({
               </li>
             ))}
           </ul>
+
+          {actor ? (
+            <form action={submitProofAction} className="mt-4 flex flex-col gap-3">
+              <input type="hidden" name="slug" value={lesson.slug} />
+              <input type="hidden" name="locale" value={locale} />
+              {needsFileInput ? (
+                <label className="flex flex-col gap-1 text-[length:var(--fs-sm)] text-[var(--ink)]">
+                  {t('proofFile')}
+                  <input type="file" name="file" required accept={acceptAttribute} />
+                </label>
+              ) : null}
+              <label className="flex flex-col gap-1 text-[length:var(--fs-sm)] text-[var(--ink)]">
+                {t('proofNote')}
+                <textarea
+                  name="note"
+                  rows={3}
+                  required={!needsFileInput}
+                  className="rounded-[var(--radius-sm)] border border-[var(--line-strong)] bg-[var(--ground)] p-2 text-[var(--ink)]"
+                />
+              </label>
+              <button
+                type="submit"
+                className="self-start rounded-[var(--radius-sm)] border border-[var(--accent)] px-4 py-2 text-[length:var(--fs-sm)] font-semibold text-[var(--accent)]"
+              >
+                {t('proofSubmit')}
+              </button>
+            </form>
+          ) : null}
         </div>
       </section>
 

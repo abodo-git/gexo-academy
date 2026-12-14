@@ -1,0 +1,83 @@
+/**
+ * What a person who writes content needs to see: every lesson, published or not, with
+ * the one fact that decides what a visitor sees.
+ *
+ * The list is not the catalogue. The catalogue answers "what may this reader open"; this
+ * answers "what exists and in what state", and only people who may create a lesson may
+ * ask it.
+ */
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import { chapters, lessons, lessonVersions, tracks } from '@/db/schema';
+import { db } from '@/lib/db';
+import { type Actor, can } from '@/lib/policy';
+import { withChallenges } from '@/modules/catalog/lesson-kind';
+import { isPublished } from './publication';
+
+export interface EditableLesson {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly kind: 'lesson' | 'challenge';
+  readonly status: 'draft' | 'in_review' | 'published' | 'archived';
+  readonly published: boolean;
+  readonly chapterTitle: string;
+  readonly trackTitle: string;
+  readonly versions: number;
+  readonly updatedAt: Date;
+}
+
+/** Every lesson, for someone who may write one. Empty for everyone else, and the page
+ *  refuses before it asks. */
+export async function listEditableLessons(actor: Actor | null): Promise<readonly EditableLesson[]> {
+  if (!can(actor, 'lesson:create')) return [];
+
+  const rows = await db
+    .select({
+      id: lessons.id,
+      slug: lessons.slug,
+      title: lessons.title,
+      kind: lessons.kind,
+      status: lessons.status,
+      publishedAt: lessons.publishedAt,
+      chapterTitle: chapters.title,
+      trackTitle: tracks.title,
+      updatedAt: lessons.updatedAt,
+      versions:
+        sql<number>`(select count(*) from ${lessonVersions} where ${lessonVersions.lessonId} = ${lessons.id})`.mapWith(
+          Number,
+        ),
+    })
+    .from(lessons)
+    .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+    .innerJoin(tracks, eq(tracks.id, chapters.trackId))
+    .where(withChallenges())
+    .orderBy(asc(tracks.position), asc(chapters.position), asc(lessons.position));
+
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    kind: row.kind,
+    status: row.status,
+    published: isPublished(row),
+    chapterTitle: row.chapterTitle,
+    trackTitle: row.trackTitle,
+    versions: row.versions,
+    updatedAt: row.updatedAt,
+  }));
+}
+
+/** The newest version's change note, so the list can say what changed last without
+ *  opening the lesson. */
+export async function lastChangeNotes(actor: Actor | null): Promise<Map<string, string>> {
+  if (!can(actor, 'lesson:create')) return new Map();
+  const rows = await db
+    .select({ lessonId: lessonVersions.lessonId, note: lessonVersions.changeNote })
+    .from(lessonVersions)
+    .orderBy(desc(lessonVersions.version));
+  const out = new Map<string, string>();
+  for (const row of rows) {
+    if (row.note && !out.has(row.lessonId)) out.set(row.lessonId, row.note);
+  }
+  return out;
+}

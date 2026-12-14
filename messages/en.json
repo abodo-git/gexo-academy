@@ -191,5 +191,26 @@
     "redoBody": "What is missing, by name, with the lesson that fixes it:",
     "revisit": "Back to the lesson",
     "noRevisit": "No lesson covers it yet"
+  },
+  "editor": {
+    "title": "Content",
+    "lead": "Every lesson and its state, and the one switch that changes what a visitor sees. \"Published\" means the page shows it, not that a row changed status.",
+    "state_published": "Published",
+    "state_draft": "Draft",
+    "state_in_review": "In review",
+    "state_archived": "Archived",
+    "kind_challenge": "Chapter task",
+    "versions": "{count} versions",
+    "lastChange": "Last change",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "publishNeedsAdmin": "Publishing is not your role: you write drafts, and publishing needs an admin or the owner.",
+    "noVersion": "No version yet: there is nothing to publish.",
+    "done_publish": "Lesson published.",
+    "done_unpublish": "Lesson unpublished.",
+    "refused_not-allowed": "Not done: your role does not publish.",
+    "refused_no-version": "Not done: there is no version to publish.",
+    "refused_already-published": "Not done: the lesson was not in the state the request expected.",
+    "refused_missing": "Not done: no such lesson."
   }
 }

@@ -112,3 +112,31 @@ export function publicationWritesOutsideTheWriter(files: readonly SourceFile[]):
   }
   return offenders;
 }
+
+/**
+ * Take a lesson out of public view again.
+ *
+ * The pair of `publishLesson`, and it exists for the same reason the guard exists: a
+ * state that can only go one way cannot be tested and cannot be corrected. Unpublishing
+ * clears the date and the status together, so no row is ever left half-public, which is
+ * exactly the shape that made an archived lesson visible.
+ */
+export async function unpublishLesson(actor: Actor | null, lessonId: string): Promise<PublishResult> {
+  if (!can(actor, 'lesson:publish')) return { ok: false, reason: 'not-allowed' };
+
+  const rows = await db
+    .select({ id: lessons.id, status: lessons.status, publishedAt: lessons.publishedAt })
+    .from(lessons)
+    .where(and(eq(lessons.id, lessonId), withChallenges()))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return { ok: false, reason: 'missing' };
+  if (!isPublished(row)) return { ok: false, reason: 'already-published' };
+
+  await db
+    .update(lessons)
+    .set({ status: 'draft', publishedAt: null, currentVersionId: null, updatedAt: new Date() })
+    .where(eq(lessons.id, lessonId));
+
+  return { ok: true, versionId: '', version: 0 };
+}

@@ -43,6 +43,9 @@ export async function reviewProofAction(formData: FormData): Promise<void> {
   );
   revalidatePath('/review');
   revalidatePath('/lessons');
+  // The learner's own page, not only the queue: without this the page they had open can
+  // be served from the client's cache and show a proof that was decided minutes ago.
+  if (result.lessonSlug) revalidatePath('/lessons/' + result.lessonSlug);
 
   if (!result.ok) redirect('/' + parsed.data.locale + '/review/' + parsed.data.id + '?result=refused');
   redirect('/' + parsed.data.locale + '/review?done=' + parsed.data.decision);

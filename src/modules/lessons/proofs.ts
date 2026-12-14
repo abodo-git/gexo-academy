@@ -307,6 +307,8 @@ export async function readProofFile(
 export interface ReviewResult {
   readonly ok: boolean;
   readonly reason?: string;
+  /** The lesson the proof belongs to, so the caller can refresh that learner's page. */
+  readonly lessonSlug?: string;
 }
 
 /**
@@ -327,8 +329,9 @@ export async function reviewProof(
   if (reviewProblem(decision, feedback)) return { ok: false, reason: 'a redo needs a reason' };
 
   const rows = await db
-    .select({ lessonId: proofs.lessonId, userId: proofs.userId })
+    .select({ lessonId: proofs.lessonId, userId: proofs.userId, lessonSlug: lessons.slug })
     .from(proofs)
+    .innerJoin(lessons, eq(lessons.id, proofs.lessonId))
     .where(eq(proofs.id, id))
     .limit(1);
   const row = rows[0];
@@ -360,7 +363,7 @@ export async function reviewProof(
 
   await syncCompletion(row.userId, row.lessonId, status);
 
-  return { ok: true };
+  return { ok: true, lessonSlug: row.lessonSlug };
 }
 
 /** The criteria a reviewer marked missing, for the learner's page. */

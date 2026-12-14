@@ -171,6 +171,8 @@
     "started": "مفتوح",
     "proofsTitle": "إثباتاتي",
     "proofsEmpty": "لم ترسل إثباتًا بعد",
-    "proofsEmptyBody": "الإثبات هو ما يجعلك تتجاوز الدرس."
+    "proofsEmptyBody": "الإثبات هو ما يجعلك تتجاوز الدرس.",
+    "resumeNoneOpen": "لا شيء مفتوح الآن",
+    "resumeNoneOpenBody": "أكملت كل ما بدأته. اختر درسًا جديدًا من الخريطة."
   }
 }

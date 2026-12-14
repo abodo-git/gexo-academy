@@ -32,6 +32,10 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
   ]);
   const lessons = catalog.flatMap((track) => track.chapters.flatMap((chapter) => chapter.lessons));
   const done = lessons.filter((lesson) => lesson.state === 'completed');
+  // A person who has started anything is not a newcomer, and telling them they have not
+  // started a lesson while the same page says they finished one is a lie in two lines.
+  const everStarted = lessons.some((lesson) => lesson.state !== null) || proofs.length > 0;
+  const number = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-GB');
   const format = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', { dateStyle: 'medium' });
 
   return (
@@ -48,7 +52,10 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
           {t('resumeTitle')}
         </h2>
         {resume.length === 0 ? (
-          <EmptyState title={t('resumeEmpty')} body={t('resumeEmptyBody')} />
+          <EmptyState
+            title={everStarted ? t('resumeNoneOpen') : t('resumeEmpty')}
+            body={everStarted ? t('resumeNoneOpenBody') : t('resumeEmptyBody')}
+          />
         ) : (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {resume.map((lesson) => (
@@ -70,7 +77,7 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
           {t('progressTitle')}
         </h2>
         <p className="mt-0 mb-3 text-[var(--ink-muted)]">
-          {t('progressCount', { done: done.length, total: lessons.length })}
+          {t('progressCount', { done: number.format(done.length), total: number.format(lessons.length) })}
         </p>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {lessons.map((lesson) => (

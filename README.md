@@ -95,6 +95,11 @@ printed is the step to report.
 | Corpus          | `npm run lint:corpus` | the linter against all 63 corpus cases, compared with what ref 05 requires: 0 mismatches, and every case that names findings must actually report them                                                             |
 | Drift           | `npm run db:drift`    | `drizzle-kit generate` produces nothing, so the schema and the migrations agree                                                                                                                                    |
 
+One trap: `npm run test:e2e` starts `next start`, which serves whatever is in
+`.next`. The full gate builds first; a single spec run does not. A page added since
+the last build answers with the framework's 404, which reads exactly like a policy
+refusal. Run `npm run build` before running one spec by hand.
+
 CI adds two things a laptop cannot: the same migrations applied to a real
 `postgres:14` service container, and a drift gate that fails if `drizzle-kit
 generate` produces a migration that is not committed.

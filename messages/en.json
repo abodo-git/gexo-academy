@@ -171,6 +171,8 @@
     "started": "Open",
     "proofsTitle": "My proofs",
     "proofsEmpty": "No proof sent yet",
-    "proofsEmptyBody": "The proof is what carries you past a lesson."
+    "proofsEmptyBody": "The proof is what carries you past a lesson.",
+    "resumeNoneOpen": "Nothing open right now",
+    "resumeNoneOpenBody": "You have finished everything you started. Pick a new lesson from the map."
   }
 }

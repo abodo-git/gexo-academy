@@ -1,0 +1,79 @@
+/**
+ * Permissions live here and nowhere else.
+ *
+ * One pure function, `can(actor, action, resource)`, called from the service
+ * layer (never from a component). The UI may hide a button with it, but hiding a
+ * button is a courtesy, not a rule: the service refuses.
+ *
+ * Rules that are not role rules, and must not be faked by a role:
+ * - a paid lesson needs an entitlement row (entitlements, phase 5);
+ * - a person may always read and update their own profile;
+ * - an anonymous visitor may read the catalogue and free lessons.
+ */
+
+export const ROLES = ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'] as const;
+export type Role = (typeof ROLES)[number];
+
+export type Action =
+  | 'catalog:read'
+  | 'lesson:read'
+  | 'profile:read'
+  | 'profile:update'
+  | 'lesson:create'
+  | 'lesson:publish'
+  | 'proof:review'
+  | 'price:manage'
+  | 'admin:access'
+  | 'role:manage';
+
+export interface Actor {
+  readonly id: string;
+  readonly email: string;
+  readonly roles: readonly Role[];
+}
+
+export type Resource =
+  | { readonly kind: 'none' }
+  | { readonly kind: 'lesson'; readonly access: 'free' | 'paid'; readonly entitled?: boolean }
+  | { readonly kind: 'profile'; readonly ownerId: string };
+
+type MatrixAction = Exclude<Action, 'catalog:read' | 'lesson:read' | 'profile:read' | 'profile:update'>;
+
+/** Every role that may perform an action. Anonymous visitors are settled before this table. */
+const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
+  'lesson:create': ['editor', 'admin', 'owner'],
+  'lesson:publish': ['admin', 'owner'],
+  'proof:review': ['reviewer', 'admin', 'owner'],
+  'price:manage': ['owner'],
+  'admin:access': ['support', 'reviewer', 'editor', 'admin', 'owner'],
+  'role:manage': ['owner'],
+};
+
+/** People who may act on another person's profile. */
+const PROFILE_SUPPORT: readonly Role[] = ['support', 'admin', 'owner'];
+
+/** A person with no role row is a learner: the default is implicit, not stored. */
+export function effectiveRoles(actor: Actor): readonly Role[] {
+  return actor.roles.length > 0 ? actor.roles : ['learner'];
+}
+
+export function can(actor: Actor | null, action: Action, resource: Resource = { kind: 'none' }): boolean {
+  if (action === 'catalog:read') return true;
+
+  if (action === 'lesson:read') {
+    if (resource.kind !== 'lesson') return false;
+    if (resource.access === 'free') return true;
+    return actor !== null && resource.entitled === true;
+  }
+
+  if (actor === null) return false;
+
+  if (action === 'profile:read' || action === 'profile:update') {
+    if (resource.kind !== 'profile') return false;
+    if (resource.ownerId === actor.id) return true;
+    return effectiveRoles(actor).some((role) => PROFILE_SUPPORT.includes(role));
+  }
+
+  const allowed = ROLE_MATRIX[action];
+  return effectiveRoles(actor).some((role) => allowed.includes(role));
+}

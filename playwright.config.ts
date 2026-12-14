@@ -9,6 +9,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 1,
+  // The suite signs in with a real magic link for every actor, and the whole gate runs on one
+  // database connection: a test that takes five seconds alone takes longer in company. The
+  // default thirty seconds turned that load into failures that read like broken rules.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: [['list']],
   use: {
     baseURL,

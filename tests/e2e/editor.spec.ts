@@ -73,7 +73,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
 }) => {
   // Three sign-ins and a full publish cycle: under a gate that runs the whole suite the
   // same steps take twice as long, and a timeout that fits alone fails in company.
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   try {
     // 1. A visitor: the direct link does not exist, and the catalogue says so.
     const visitor = await browser.newContext();

@@ -112,11 +112,12 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
     'جرّب ست مهام قبل أن تتعلم',
     'اكتب هدفك بجملة فيها رقم وموعد',
     'ضع ثلاث جلسات تعلم في تقويمك',
+    'اقرأ هدفك بصوت من لا يعرفك',
   ]) {
     await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
   }
   // Two of the three are samples, and the catalogue is where a person decides what to open.
-  await expect(page.getByText('درس نموذجي', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('درس نموذجي', { exact: true })).toHaveCount(3);
 
   // Nothing is published yet, so the card says it once instead of on all three rows.
   await expect(page.getByText('لم يُنشر منها شيء بعد')).toBeVisible();

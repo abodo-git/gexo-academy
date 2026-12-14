@@ -441,3 +441,22 @@ same skill, and in this academy there are none - `goal-setting` is taught by one
 the same one. So the page says «لا درس آخر في الأكاديمية يعالج هذا بعد», which is true
 today and stops being true the moment a second lesson carries the skill, with no code
 change. That is a content gap the interface now states instead of hiding.
+
+### Every route that shows a proof is refreshed by every mutation, from one list
+A reviewer's decision left the learner's page showing the old state, because the action
+refreshed the queue and the catalogue and not the page the learner had open. Fixing that
+by adding `/lessons/<slug>` fixed one instance; the next screen that shows a proof - a
+dashboard, a profile - would be forgotten the same way. So the paths live in
+`src/modules/lessons/proof-routes.ts`, both mutations call `revalidateProofRoutes(slug)`,
+and `tests/unit/proof-routes.test.ts` fails if a file calls `submitProof` or `reviewProof`
+without it - after first feeding the check an invented violation to prove it catches one.
+Adding a screen means adding its path in that one place.
+
+### A second sample lesson, so the pointer has somewhere to point
+A refused criterion points at lessons teaching the same skill. Until now `goal-setting`
+was taught by one lesson, the same one, so the page truthfully said there was nowhere to
+go - a content gap, not a code one. `start-04-goal-check.md` is a second sample lesson
+(`sample: true`, with the same internal callout as the other samples) on the same skill.
+It makes the pointer work, it makes the e2e assert the transition - the sentence gone, the
+link present - and it is honest about what it is: a marked placeholder, not written
+content.

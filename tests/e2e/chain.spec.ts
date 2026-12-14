@@ -89,7 +89,12 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   const missing = page.getByTestId('missing-criteria');
   await expect(missing.getByText('ما ينقص')).toBeVisible();
   await expect(missing.getByText(criterion)).toBeVisible();
-  await expect(missing.getByText(/لا درس آخر|دروس تعالج المهارة نفسها/)).toBeVisible();
+  // Another lesson now teaches the same skill, so the refusal points at it instead of
+  // saying there is nowhere to go: the sentence and the link are the two branches, and
+  // this asserts the transition rather than the existence of a string.
+  await expect(missing.getByText('دروس تعالج المهارة نفسها')).toBeVisible();
+  await expect(missing.getByText('لا درس آخر في الأكاديمية يعالج هذا بعد.')).toHaveCount(0);
+  await expect(missing.getByRole('link', { name: 'اقرأ هدفك بصوت من لا يعرفك' })).toBeVisible();
 
   // Fixed, sent again, and this time accepted.
   await page.getByLabel('ملاحظة مع الإثبات').fill('أرسل عشرة طلبات عمل قبل آخر الشهر.');

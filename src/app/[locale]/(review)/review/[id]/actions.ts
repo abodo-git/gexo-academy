@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { getActor } from '@/lib/session';
+import { revalidateProofRoutes } from '@/modules/lessons/proof-routes';
 import { reviewProof } from '@/modules/lessons/proofs';
 
 const Input = z.object({
@@ -41,11 +42,10 @@ export async function reviewProofAction(formData: FormData): Promise<void> {
     parsed.data.feedback ?? '',
     missing,
   );
-  revalidatePath('/review');
-  revalidatePath('/lessons');
-  // The learner's own page, not only the queue: without this the page they had open can
-  // be served from the client's cache and show a proof that was decided minutes ago.
-  if (result.lessonSlug) revalidatePath('/lessons/' + result.lessonSlug);
+  // Every route that shows this proof's state, from the one list - including the learner's
+  // own page, which is the one that was missing when a decided proof stayed on screen as
+  // pending.
+  if (result.lessonSlug) revalidateProofRoutes(result.lessonSlug);
 
   if (!result.ok) redirect('/' + parsed.data.locale + '/review/' + parsed.data.id + '?result=refused');
   redirect('/' + parsed.data.locale + '/review?done=' + parsed.data.decision);

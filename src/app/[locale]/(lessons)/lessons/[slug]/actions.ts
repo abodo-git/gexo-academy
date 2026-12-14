@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
 import { lessonIdForSlug, setStepDone } from '@/modules/lessons/progress';
+import { revalidateProofRoutes } from '@/modules/lessons/proof-routes';
 import { submitProof } from '@/modules/lessons/proofs';
 
 const Input = z.object({
@@ -78,7 +79,9 @@ export async function submitProofAction(formData: FormData): Promise<void> {
     ...(file ? { file } : {}),
   });
 
-  revalidatePath('/lessons/' + slug);
+  // Every route that shows this proof's state, from the one list: the lesson page, the
+  // catalogue, the queue.
+  revalidateProofRoutes(slug);
   const code = result.problem ?? (result.ok ? 'sent' : 'failed');
   redirect(back + '?proof=' + code);
 }

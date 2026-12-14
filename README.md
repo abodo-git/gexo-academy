@@ -104,8 +104,12 @@ npm run push
 That is the whole procedure: it refuses a dirty tree, runs `npm run gate`, and only
 then pushes to `main`. The gate and the push are one command so that "I pushed it"
 means the gate ran. `npm run hooks` points git at `.githooks/`, which runs the same
-gate before any push typed by hand; a clone that has not run it has no hook, so
-`npm run push` is the path to prefer.
+gate before any push typed by hand. The hook is untested here: this machine forces
+`core.hooksPath=/dev/null` through the environment for the agent's own commands, so
+nobody has watched it block a push. It is checked only as far as `bash -n` and git
+resolving `.githooks/pre-push` as the hook path. `npm run push` is the enforced path;
+the hook is a second net for pushes typed by hand, and a clone that has not run
+`npm run hooks` has no net at all.
 
 ## Where things are
 

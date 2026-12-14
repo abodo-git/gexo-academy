@@ -59,6 +59,9 @@ try {
   if (migrated !== 0) throw new Error('migrations failed');
   const seeded = await run('npx', ['tsx', 'scripts/seed.ts']);
   if (seeded !== 0) throw new Error('seed failed');
+  // The importer writes rows, so it is checked where rows exist.
+  const imported = await run('npx', ['tsx', 'scripts/import-check.ts']);
+  if (imported !== 0) throw new Error('the importer check failed');
   const code = await run('npx', ['playwright', 'test', ...extra]);
   stop();
   process.exit(code);

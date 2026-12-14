@@ -26,7 +26,8 @@
     "db:drift": "drizzle-kit generate && git diff --exit-code --stat -- drizzle",
     "lint:corpus": "tsx scripts/corpus-check.ts",
     "push": "bash scripts/push.sh",
-    "hooks": "git config core.hooksPath .githooks"
+    "hooks": "git config core.hooksPath .githooks",
+    "import:lessons": "tsx scripts/import-lessons.ts"
   },
   "dependencies": {
     "better-auth": "1.7.29",

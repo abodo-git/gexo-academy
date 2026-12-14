@@ -100,17 +100,25 @@ export function assignStepIds(
     }
   });
 
-  // 3. The same position, but only when the two titles still share a word. Position
-  // alone would hand a removed step's id to whatever step landed there, which is the
-  // opposite of the promise: a new step must get a new id.
+  // 3. A previous step that still shares a word, nearest position first. The shared
+  // word is what makes this a rename rather than a replacement; position only decides
+  // between candidates. Position alone would hand a removed step's id to whatever
+  // step landed there, which is the opposite of the promise: a new step gets a new id.
   incoming.forEach((step, index) => {
     if (result[index]) return;
-    const candidate = previous[index];
-    if (!candidate?.id || taken.has(candidate.id) || claimed.has(index)) return;
-    if (!sharesToken(step.title, candidate.title)) return;
-    result[index] = candidate.id;
-    taken.add(candidate.id);
-    claimed.add(index);
+    let best: { id: string; distance: number } | null = null;
+    previous.forEach((candidate, position) => {
+      if (!candidate.id || taken.has(candidate.id) || claimed.has(position)) return;
+      if (!sharesToken(step.title, candidate.title)) return;
+      const distance = Math.abs(position - index);
+      if (!best || distance < best.distance) best = { id: candidate.id, distance };
+    });
+    if (!best) return;
+    const found: { id: string; distance: number } = best;
+    result[index] = found.id;
+    taken.add(found.id);
+    const position = previous.findIndex((candidate) => candidate.id === found.id);
+    if (position >= 0) claimed.add(position);
   });
 
   // 4. Anything left is new, and gets a stable id derived from its title.

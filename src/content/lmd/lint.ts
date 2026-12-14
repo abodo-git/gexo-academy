@@ -11,10 +11,11 @@
  */
 
 import { isTrustedEmbedHost } from '@/config/embeds';
-import { LmdFrontmatter, Proof } from '@/content/lesson/schema';
+import { LmdFrontmatter } from '@/content/lesson/schema';
 import { countWordsOf, toBlocks } from './blocks';
 import type { Issue } from './parse';
 import { parseLmd, sectionOf } from './parse';
+import { buildProof } from './proof';
 
 export interface LintOptions {
   /** Hosts an embed-sim block may load. Defaults to the shipped allowlist. */
@@ -287,70 +288,8 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
     }
     const proof = proofDirectives[0];
     if (proof) {
-      const bodyLines = proof.body.split('\n').map((line) => line.trim());
-      for (const line of bodyLines) {
-        if (/^[-*]\s+\[[xX]\]/.test(line)) {
-          issues.push({
-            severity: 'error',
-            code: 'proof-checklist-done',
-            line: proof.line,
-            message: 'a proof checklist is written - [ ] ; the learner ticks it, the author does not',
-          });
-        }
-      }
-      const checklist = bodyLines
-        .filter((line) => /^[-*]\s+\[ \]/.test(line))
-        .map((line) => line.replace(/^[-*]\s+\[ \]\s*/, ''));
-      const prompt = proof.body
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line && !/^[-*]\s+\[[ xX]\]/.test(line))
-        .join(' ');
-
-      const candidate = {
-        kind: proof.attrs.kind,
-        prompt,
-        ...(proof.attrs.accept
-          ? {
-              accept: {
-                types: proof.attrs.accept.split(',').map((type) => type.trim().toLowerCase()),
-                maxMB: Number(proof.attrs.maxMB ?? 10),
-              },
-            }
-          : {}),
-        checklist,
-        review: proof.attrs.review,
-      };
-      const result = Proof.safeParse(candidate);
-      if (!result.success) {
-        for (const problem of result.error.issues) {
-          const autoRule = /review=auto/.test(problem.message);
-          issues.push({
-            severity: 'error',
-            code: autoRule ? 'proof-review-auto' : 'proof-' + (problem.path.join('.') || 'shape'),
-            line: proof.line,
-            message: problem.message,
-          });
-        }
-      }
-      if (checklist.length > 6) {
-        issues.push({
-          severity: 'error',
-          code: 'proof-checklist-count',
-          line: proof.line,
-          message: checklist.length + ' checklist items; six at most',
-        });
-      }
-      for (const item of checklist) {
-        if (item.length > 140) {
-          issues.push({
-            severity: 'error',
-            code: 'proof-checklist-long',
-            line: proof.line,
-            message: 'a checklist item is ' + item.length + ' characters; 140 at most',
-          });
-        }
-      }
+      const built = buildProof(proof);
+      issues.push(...built.issues);
     }
     // A checkbox before the directive belongs to nothing.
     const firstProofLine = proof?.line ?? Number.POSITIVE_INFINITY;

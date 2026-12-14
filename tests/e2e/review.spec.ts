@@ -23,7 +23,7 @@ async function waitForNewLink(request: APIRequestContext, email: string, previou
     if (link && link !== previous && link.includes('/api/auth/magic-link/verify')) return link;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error('no new magic-link message arrived for ' + email);
+  throw new Error(`no new magic-link message arrived for ${email}`);
 }
 
 const cookies: Record<string, Awaited<ReturnType<BrowserContext['cookies']>>> = {};
@@ -79,7 +79,7 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   browser,
   context,
   page,
-}, testInfo) => {
+}, _testInfo) => {
   await context.addCookies(await signIn(browser, OWNER));
 
   // The work is not finished yet: no ticks, so nothing to earn a completion with.
@@ -101,7 +101,11 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
 
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
-  await page.screenshot({ path: 'test-results/shots/review-detail.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/review-detail.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   // A redo with no reason is refused: a learner told "again" learns nothing.
   await page.getByRole('button', { name: 'أعده' }).click();
@@ -121,11 +125,19 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await clickUntilNone(page, 'أنجزت هذه الخطوة');
   await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
   await expect(page.getByText('اكتمل الدرس')).toBeVisible();
-  await page.screenshot({ path: 'test-results/shots/lesson-completed.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/lesson-completed.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   // The catalogue says so too: a finished lesson is marked where it is chosen from,
   // and the badge comes from the same row the lesson page reads.
   await page.goto('/ar/lessons');
   await expect(page.getByText('اكتمل', { exact: true })).toBeVisible();
-  await page.screenshot({ path: 'test-results/shots/catalog-finished.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/catalog-finished.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 });

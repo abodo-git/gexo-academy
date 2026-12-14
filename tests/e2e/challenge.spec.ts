@@ -1,4 +1,3 @@
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
@@ -49,7 +48,11 @@ test('the last lesson leads to the chapter task, and a redo points at a named le
     'href',
     /start-03-calendar-sessions/,
   );
-  await page.screenshot({ path: 'test-results/shots/challenge-redo.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/challenge-redo.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   await page.getByLabel('ملاحظة مع الإثبات').fill('المواعيد في التقويم: الثلاثاء والخميس والسبت.');
   await page.getByRole('button', { name: 'سلّم المهمة' }).click();
@@ -66,7 +69,11 @@ test('the last lesson leads to the chapter task, and a redo points at a named le
   await page.goto('/ar/lessons/start-05-challenge');
   await expect(page.getByText('نجحت')).toBeVisible();
   await expect(page.getByRole('button', { name: 'سلّم المهمة' })).toHaveCount(0);
-  await page.screenshot({ path: 'test-results/shots/challenge-passed.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/challenge-passed.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   await learner.close();
   await owner.close();

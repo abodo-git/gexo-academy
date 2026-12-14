@@ -30,7 +30,7 @@ export const MAGIC_LINK_LOG = '/tmp/e2e-magic-links.log';
 function key(email: string): string {
   // The project is part of the key: the two viewports run in separate browser instances, and a
   // cookie from one is not a session the other can use.
-  return test.info().project.name + ':' + email;
+  return `${test.info().project.name}:${email}`;
 }
 
 async function lastLink(request: BrowserContext['request'], email: string): Promise<string> {
@@ -62,7 +62,7 @@ export async function signIn(context: BrowserContext, email: string): Promise<vo
     cache.delete(key(email));
   }
 
-  appendFileSync(MAGIC_LINK_LOG, key(email) + '\n');
+  appendFileSync(MAGIC_LINK_LOG, `${key(email)}\n`);
 
   const page = await context.newPage();
   const before = await lastLink(context.request, email);
@@ -81,5 +81,5 @@ export async function signIn(context: BrowserContext, email: string): Promise<vo
     }
     await new Promise((r) => setTimeout(r, 100));
   }
-  throw new Error('no magic-link message arrived for ' + email);
+  throw new Error(`no magic-link message arrived for ${email}`);
 }

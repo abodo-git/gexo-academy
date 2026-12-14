@@ -1,4 +1,3 @@
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
@@ -101,13 +100,17 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   // Arabic-Indic digits, like the dates on the same page: one numbering system per page.
   await expect(page.getByText('أكملت ١ من ٤.')).toBeVisible();
   await expect(page.getByText('مقبول')).toBeVisible();
-  await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true, animations: 'disabled' });
 
   await page.goto('/ar/lessons/start-02-goal-sentence');
   await page.getByRole('link', { name: /التالي/ }).click();
   await expect(page).toHaveURL(/start-03-calendar-sessions/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ضع ثلاث جلسات تعلم في تقويمك');
-  await page.screenshot({ path: 'test-results/shots/chain-next-lesson.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/shots/chain-next-lesson.png',
+    fullPage: true,
+    animations: 'disabled',
+  });
 
   await learner.close();
   await reviewerContext.close();

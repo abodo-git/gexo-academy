@@ -18,12 +18,12 @@ function watch(page: Page): void {
     const timing = request.timing();
     const took = timing.responseEnd;
     if (took >= SLOW_PAGE_MS) {
-      console.log('[slow-page] ' + Math.round(took) + 'ms ' + request.url());
+      console.log(`[slow-page] ${Math.round(took)}ms ${request.url()}`);
     }
   });
 }
 
-export const test = base.extend<{ slowPages: void }>({
+export const test = base.extend<{ slowPages: undefined }>({
   slowPages: [
     async ({ browser }, use) => {
       const original = browser.newContext.bind(browser);
@@ -34,7 +34,7 @@ export const test = base.extend<{ slowPages: void }>({
         return context;
       };
       (browser as unknown as { newContext: typeof patched }).newContext = patched;
-      await use();
+      await use(undefined);
     },
     { auto: true },
   ],

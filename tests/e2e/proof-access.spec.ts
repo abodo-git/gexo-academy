@@ -1,6 +1,5 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 

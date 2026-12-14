@@ -1,4 +1,4 @@
-import type { APIRequestContext, Browser, BrowserContext } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
@@ -50,14 +50,14 @@ test('a version saved in the editor is what a visitor reads once it is published
     const editor = await browser.newContext();
     await signIn(editor, EDITOR);
     const editorPage = await editor.newPage();
-    await editorPage.goto('/ar/editor/' + LESSON);
+    await editorPage.goto(`/ar/editor/${LESSON}`);
     const box = editorPage.getByLabel('نصّ الدرس (Markdown)');
     const original = await box.inputValue();
-    expect(original).toContain('id: ' + LESSON);
+    expect(original).toContain(`id: ${LESSON}`);
 
     // A step's heading, not the title: the title is a field on the lesson row, so changing it
     // writes no version. This changes the document a version carries.
-    const edited = original.replace('### احفظ النسخة', '### احفظ النسخة ' + MARKER);
+    const edited = original.replace('### احفظ النسخة', `### احفظ النسخة ${MARKER}`);
     expect(edited).not.toBe(original);
     await box.fill(edited);
     await editorPage.getByLabel('ما الذي تغيّر؟ (سطر واحد)').fill('تجربة المحرّر');
@@ -77,7 +77,7 @@ test('a version saved in the editor is what a visitor reads once it is published
 
     const visitor = await browser.newContext();
     const visitorPage = await visitor.newPage();
-    expect((await visitorPage.goto('/ar/lessons/' + LESSON))?.status()).toBe(200);
+    expect((await visitorPage.goto(`/ar/lessons/${LESSON}`))?.status()).toBe(200);
     await expect(visitorPage.getByText(MARKER)).toBeVisible();
 
     // Put it back: unpublished, and the original source saved again.
@@ -89,11 +89,11 @@ test('a version saved in the editor is what a visitor reads once it is published
       .click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
 
-    await editorPage.goto('/ar/editor/' + LESSON);
+    await editorPage.goto(`/ar/editor/${LESSON}`);
     await editorPage.getByLabel('نصّ الدرس (Markdown)').fill(original);
     await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
     await expect(editorPage).toHaveURL(/saved=1/);
-    expect((await visitorPage.goto('/ar/lessons/' + LESSON))?.status()).toBe(404);
+    expect((await visitorPage.goto(`/ar/lessons/${LESSON}`))?.status()).toBe(404);
   } finally {
     await restoreFixture(browser);
   }
@@ -109,12 +109,12 @@ test('a title change is a change: it saves a version, and the visitor reads the 
     const editor = await browser.newContext();
     await signIn(editor, EDITOR);
     const editorPage = await editor.newPage();
-    await editorPage.goto('/ar/editor/' + LESSON_WITH_TITLE);
+    await editorPage.goto(`/ar/editor/${LESSON_WITH_TITLE}`);
     const box = editorPage.getByLabel('نصّ الدرس (Markdown)');
     const original = await box.inputValue();
-    expect(original).toContain('id: ' + LESSON_WITH_TITLE);
+    expect(original).toContain(`id: ${LESSON_WITH_TITLE}`);
 
-    await box.fill(original.replace(/^title:.*$/m, 'title: ' + NEW_TITLE));
+    await box.fill(original.replace(/^title:.*$/m, `title: ${NEW_TITLE}`));
     await editorPage.getByLabel('ما الذي تغيّر؟ (سطر واحد)').fill('عنوان جديد');
     await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
     await expect(editorPage).toHaveURL(/saved=1/);
@@ -132,7 +132,7 @@ test('a title change is a change: it saves a version, and the visitor reads the 
 
     const visitor = await browser.newContext();
     const visitorPage = await visitor.newPage();
-    expect((await visitorPage.goto('/ar/lessons/' + LESSON_WITH_TITLE))?.status()).toBe(200);
+    expect((await visitorPage.goto(`/ar/lessons/${LESSON_WITH_TITLE}`))?.status()).toBe(200);
     await expect(visitorPage.getByRole('heading', { name: NEW_TITLE })).toBeVisible();
 
     // Back to how it was: unpublished, and the original title saved again.
@@ -144,11 +144,11 @@ test('a title change is a change: it saves a version, and the visitor reads the 
       .click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
 
-    await editorPage.goto('/ar/editor/' + LESSON_WITH_TITLE);
+    await editorPage.goto(`/ar/editor/${LESSON_WITH_TITLE}`);
     await editorPage.getByLabel('نصّ الدرس (Markdown)').fill(original);
     await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
     await expect(editorPage).toHaveURL(/saved=1/);
-    expect((await visitorPage.goto('/ar/lessons/' + LESSON_WITH_TITLE))?.status()).toBe(404);
+    expect((await visitorPage.goto(`/ar/lessons/${LESSON_WITH_TITLE}`))?.status()).toBe(404);
   } finally {
     await restoreFixture(browser);
   }

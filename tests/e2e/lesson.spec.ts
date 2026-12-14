@@ -22,7 +22,7 @@ async function waitForNewLink(request: APIRequestContext, email: string, previou
     if (link && link !== previous && link.includes('/api/auth/magic-link/verify')) return link;
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error('no new magic-link message arrived for ' + email);
+  throw new Error(`no new magic-link message arrived for ${email}`);
 }
 
 /** One sign-in for the whole file: the mail flow is rate limited, and three
@@ -105,7 +105,11 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
 
-  await page.screenshot({ path: `test-results/shots/lesson-${testInfo.project.name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `test-results/shots/lesson-${testInfo.project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
 });
 
 test('the catalogue lists the three lessons with their state', async ({ page }, testInfo) => {
@@ -141,7 +145,11 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.screenshot({ path: `test-results/shots/catalog-${testInfo.project.name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `test-results/shots/catalog-${testInfo.project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
 });
 
 test('a step marked done survives a reload, because it is on the server', async ({ page }, testInfo) => {
@@ -191,7 +199,11 @@ test('a proof goes in, is stored, and says who will look at it', async ({ page }
   await page.reload();
   await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
 
-  await page.screenshot({ path: `test-results/shots/proof-${testInfo.project.name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `test-results/shots/proof-${testInfo.project.name}.png`,
+    fullPage: true,
+    animations: 'disabled',
+  });
 });
 
 test('a proof file of the wrong type is refused, and says why', async ({ page }) => {

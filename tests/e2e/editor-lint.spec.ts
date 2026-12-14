@@ -1,4 +1,3 @@
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
@@ -21,13 +20,13 @@ test('the editor opens the stored source, and a refused save gives the text back
   await signIn(editor, EDITOR);
   const page = await editor.newPage();
 
-  await page.goto('/ar/editor/' + LESSON);
+  await page.goto(`/ar/editor/${LESSON}`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   const box = page.getByLabel('نصّ الدرس (Markdown)');
   const stored = await box.inputValue();
   // The importer kept the source: the editor reopens the file, not a rendering of it.
-  expect(stored).toContain('id: ' + LESSON);
+  expect(stored).toContain(`id: ${LESSON}`);
 
   const broken = '# عنوان فقط بلا جبهة ولا أقسام';
   await box.fill(broken);

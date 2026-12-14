@@ -1,4 +1,4 @@
-import type { APIRequestContext, Browser, BrowserContext } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 import { signIn } from './auth';
 import { expect, test } from './fixtures';
 
@@ -61,7 +61,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     // 1. A visitor: the direct link does not exist, and the catalogue says so.
     const visitor = await browser.newContext();
     const visitorPage = await visitor.newPage();
-    expect((await visitorPage.goto('/ar/lessons/' + PUBLISH_FIXTURE))?.status()).toBe(404);
+    expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
     await visitorPage.goto('/ar/lessons');
     await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
     await expect(visitorPage.getByText(LESSON_TITLE)).toHaveCount(0);
@@ -93,7 +93,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await expect(editorPage.getByText('لم يُنفَّذ: دورك لا ينشر.')).toBeVisible();
 
     // 4. Still not public: the visitor's page has not changed.
-    expect((await visitorPage.goto('/ar/lessons/' + PUBLISH_FIXTURE))?.status()).toBe(404);
+    expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
 
     // 5. The owner publishes, and the visitor's page is the proof.
     const owner = await browser.newContext();
@@ -105,7 +105,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await expect(ownerPage).toHaveURL(/done=publish/);
     await expect(ownerPage.getByText('نُشر الدرس.')).toBeVisible();
 
-    expect((await visitorPage.goto('/ar/lessons/' + PUBLISH_FIXTURE))?.status()).toBe(200);
+    expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(200);
     await expect(visitorPage.getByRole('heading', { name: LESSON_TITLE })).toBeVisible();
     // The catalogue counts lessons, and a chapter's task is not one of them: the editor's own
     // state is where a published challenge shows, and the visitor's page above is the proof.
@@ -121,7 +121,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     await backRow.getByRole('button', { name: 'أوقف النشر' }).click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
 
-    expect((await visitorPage.goto('/ar/lessons/' + PUBLISH_FIXTURE))?.status()).toBe(404);
+    expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
     await visitorPage.goto('/ar/lessons');
     await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
   } finally {

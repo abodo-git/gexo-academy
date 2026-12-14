@@ -78,6 +78,24 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
   `.dev/outbox.jsonl` and read through `/api/dev/outbox`, which answers 404 outside
   development.
 
+### CI has never executed a step
+The workflow exists (`.github/workflows/ci.yml`, state active) and a run is created on
+every push: 25 runs from the first commit to the last, all `push`, all failed. One job,
+`gates`, starts and completes in about two seconds with zero steps and this annotation:
+"The job was not started because recent account payments have failed or your spending
+limit needs to be increased."
+
+It is not about this repository. It is every private repository on the account: the same
+annotation appears on GexoCreator's `unit` and `browser` jobs and on reel-studio, while
+the public repositories (GexoNet, ImageLibriry) run their workflows and go green - free
+GitHub-hosted minutes apply to public repositories only. The one thing nobody but the
+account owner can read is Settings, Billing and plans: whether a payment method is on
+file and what the spending limit is set to.
+
+Until a run executes a step, the local gate is the only proof of this repository, and
+nobody should describe it as tested by CI. If the repository ever goes public and CI
+starts, its first run is the first real evidence of anything about it.
+
 ### Carried forward as rules from the audit
 - **Progress lives on the server from the first line.** The previous build kept it
   in `localStorage`; that version is not ported even temporarily, because a

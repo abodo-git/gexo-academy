@@ -110,11 +110,21 @@ export default async function LessonPage({
             return (
               <li
                 key={step.id ?? index}
-                className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4"
+                className="rounded-[var(--radius)] border bg-[var(--surface)] p-4"
+                style={{
+                  borderColor: 'var(--line)',
+                  borderInlineStartColor: done ? 'var(--ok)' : 'var(--line)',
+                  borderInlineStartWidth: done ? '4px' : '1px',
+                }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="m-0 text-[length:var(--fs-h3)] font-bold text-[var(--ink)]">
-                    {index + 1}. {step.title}
+                  <p className="m-0 flex items-center gap-2 text-[length:var(--fs-h3)] font-bold text-[var(--ink)]">
+                    <span aria-hidden="true" style={{ color: done ? 'var(--ok)' : 'var(--ink-faint)' }}>
+                      {done ? '✓' : '○'}
+                    </span>
+                    <span className={done ? 'text-[var(--ink-muted)]' : undefined}>
+                      {index + 1}. {step.title}
+                    </span>
                   </p>
                   {step.id && actor ? (
                     <form action={markStepAction} className="m-0">
@@ -123,6 +133,7 @@ export default async function LessonPage({
                       <input type="hidden" name="done" value={done ? 'false' : 'true'} />
                       <button
                         type="submit"
+                        aria-pressed={done}
                         className="rounded-[var(--radius-sm)] border border-[var(--line-strong)] px-3 py-1 text-[length:var(--fs-xs)] text-[var(--ink)]"
                       >
                         {done ? t('stepUndone') : t('stepDone')}

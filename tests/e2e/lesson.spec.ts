@@ -106,7 +106,7 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
   await page.screenshot({ path: `test-results/shots/catalog-${testInfo.project.name}.png`, fullPage: true });
 });
 
-test('a step marked done survives a reload, because it is on the server', async ({ page }) => {
+test('a step marked done survives a reload, because it is on the server', async ({ page }, testInfo) => {
   await page.goto('/ar/lessons/start-01-six-tasks');
 
   const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
@@ -115,6 +115,15 @@ test('a step marked done survives a reload, because it is on the server', async 
   await mark.click();
 
   await expect(step.getByRole('button', { name: 'تراجع عن هذه الخطوة' })).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  await page.screenshot({
+    path: `test-results/shots/step-done-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
 
   // The whole point: not localStorage, not a cookie. A reload is a new request.
   await page.reload();

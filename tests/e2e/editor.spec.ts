@@ -44,6 +44,13 @@ async function restoreFixture(browser: Browser): Promise<void> {
   }
 }
 
+// The fixture is put back to a draft before each test as well as after it: a test that failed
+// before its own restore step used to leave the lesson published, and the next spec then found
+// an "unpublish" button where it expected "publish" and waited for it until the test timed out.
+test.beforeEach(async ({ browser }) => {
+  await restoreFixture(browser);
+});
+
 test('a draft is invisible to a visitor, an editor cannot publish it, and the owner publishing it makes the page real', async ({
   browser,
 }) => {

@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "title": "Gexo Academy",
+    "description": "A skills academy where every lesson ends with something you do and prove."
+  },
+  "nav": {
+    "home": "Home",
+    "map": "Map",
+    "design": "Design system",
+    "login": "Sign in",
+    "logout": "Sign out"
+  },
+  "home": {
+    "eyebrow": "Skills academy",
+    "title": "Every lesson ends with something you do",
+    "lead": "You do not watch and forget. You read a little, do a few steps, show your proof, then know by a clear standard whether you finished.",
+    "loopTitle": "How a lesson works",
+    "loopRead": "Read for five minutes; the first action starts before the first minute ends.",
+    "loopDo": "Do at most four steps, one action each.",
+    "loopProve": "Prove it: a file, a setting, a message, a screenshot.",
+    "loopCheck": "Check it against three lines that begin with \"I finished when\".",
+    "tracksTitle": "Tracks",
+    "tracksEmptyTitle": "No published track yet",
+    "tracksEmptyBody": "Tracks appear here once their lessons are reviewed. Until then we show nothing we have not checked.",
+    "tracksLoading": "Loading tracks"
+  },
+  "states": {
+    "loading": "Loading",
+    "errorTitle": "This page did not load",
+    "errorBody": "We got no answer. Try again; if it repeats, the fault is ours, not yours.",
+    "retry": "Try again",
+    "empty": "Nothing here yet"
+  },
+  "auth": {
+    "title": "Sign in to your account",
+    "lead": "We send a link to your email. No password to keep or forget.",
+    "emailLabel": "Your email",
+    "emailHint": "Use the address you want the sign-in link sent to.",
+    "submit": "Send the sign-in link",
+    "sending": "Sending",
+    "sentTitle": "The link is on its way",
+    "sentBody": "Open your email and follow the link. It works for fifteen minutes, once.",
+    "invalidEmail": "Enter a valid email address.",
+    "failed": "We could not send the link. Try again.",
+    "signedInAs": "Signed in as",
+    "account": "My account",
+    "logout": "Sign out",
+    "devOutbox": "In development the link is written to .dev/outbox.jsonl instead of being emailed."
+  },
+  "design": {
+    "title": "Design system",
+    "lead": "Tokens and base components in one place. A change here shows on every screen.",
+    "colors": "Colours",
+    "type": "Type",
+    "space": "Space and shape",
+    "components": "Components",
+    "states": "The four states",
+    "sampleHeading": "A sample second level heading",
+    "sampleBody": "Body text for long reading. The line stays under forty-six characters so the eye rests, and right-to-left is the original, not the exception.",
+    "buttonPrimary": "Primary button",
+    "buttonSecondary": "Secondary button",
+    "calloutTip": "Tip: start small, then repeat.",
+    "calloutWarning": "Warning: this file is a sample and is never published.",
+    "calloutNote": "Note: every value is a token; no component writes a colour by hand.",
+    "fieldLabel": "Your email",
+    "fieldHint": "For example: name@example.com",
+    "skeleton": "This is how a block looks while it loads."
+  },
+  "footer": {
+    "note": "Gexo Academy",
+    "locale": "Language"
+  },
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "mainNav": "Main navigation"
+  }
+}

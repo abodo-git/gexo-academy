@@ -1,20 +1,15 @@
-.DS_Store
-Thumbs.db
-*.swp
-*~
-.vscode/
-.idea/
-
-# ما يُبنى، ولا يُحفظ في git
 node_modules/
-panel/dist/
-panel/public/js/
-site/build/
-site/public/
-
-# بيانات تعيش على جهازه: قاعدة اللوحة، وملف الأسعار الذي تصدّره
-panel/data/store/
-site/data/export/
-
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.local
+.env.*.local
 *.log
-*.tmp
+.DS_Store
+.dev/
+.pgdata/
+tsconfig.tsbuildinfo
+*.tsbuildinfo

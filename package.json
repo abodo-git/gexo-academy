@@ -1,24 +1,55 @@
 {
   "name": "gexo-academy",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
-  "description": "Gexo Academy: the visitor site and the production panel in one repository, served by one process on one port",
+  "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build:panel && npm run build:site",
-    "build:panel": "tsc -p panel/tsconfig.server.json && tsc -p panel/tsconfig.client.json",
-    "build:site": "node site/scripts/gen-map.mjs && tsc -p site/tsconfig.json && tsc -p site/tsconfig.client.json && node site/build/build.js",
-    "start": "node panel/dist/server/index.js",
-    "serve": "npm run build && npm start",
-    "check": "npm run check:types && node site/scripts/check-map.mjs && node site/scripts/check-numerals.mjs && node site/scripts/check-plans.mjs && node site/scripts/check-lessons.mjs && node site/scripts/check-design.mjs && node scripts/check-server.mjs",
-    "check:types": "tsc -p panel/tsconfig.server.json --noEmit && tsc -p panel/tsconfig.client.json --noEmit && tsc -p site/tsconfig.json --noEmit",
-    "check:built": "node site/scripts/check-plans.mjs --built",
-    "verify": "npm run build && npm run check && npm run check:built"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "tsx scripts/e2e.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:reset": "bash scripts/db.sh reset",
+    "gate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
+    "db:server": "tsx scripts/db-server.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed"
+  },
+  "dependencies": {
+    "better-auth": "1.7.29",
+    "drizzle-orm": "0.45.4",
+    "next": "16.4.6",
+    "next-intl": "4.16.2",
+    "postgres": "3.4.10",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
-    "typescript": "^5.7.0"
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.9",
+    "@electric-sql/pglite-socket": "^0.3.1",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "drizzle-kit": "0.31.11",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "@electric-sql/pglite": "0.6.1"
+  },
+  "overrides": {
+    "playwright-core": "1.65.1"
   }
 }

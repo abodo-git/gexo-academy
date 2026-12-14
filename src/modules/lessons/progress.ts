@@ -78,7 +78,6 @@ export async function setStepDone(
     lessonId,
     stepsDone,
     lastStep: stepId,
-    state: 'in_progress' as const,
     updatedAt: new Date(),
   };
 
@@ -87,14 +86,12 @@ export async function setStepDone(
     .values(values)
     .onConflictDoUpdate({
       target: [progress.userId, progress.lessonId],
-      // Completion is derived, never kept: a tick writes the honest state and the check
-      // below re-earns it. Without this line, unticking a step on a finished lesson left
-      // it finished, and a test that unticked everything still read "اكتمل الدرس".
+      // Not one word about state or completedAt here: a tick records the tick, and
+      // syncCompletion below decides what that means for the lesson. This file is outside
+      // the allowlist in completion-writes.ts, so a stray write here fails a test.
       set: {
         stepsDone: values.stepsDone,
         lastStep: values.lastStep,
-        state: 'in_progress',
-        completedAt: null,
         updatedAt: values.updatedAt,
       },
     });

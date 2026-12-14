@@ -386,3 +386,22 @@ A related detail the file-access test needs: the sender of a proof must not be t
 who reviews it, or the test proves that a file can be read rather than that it is
 protected. The seed has `editor@sample.invalid` for exactly that shape - an editor reads
 drafts and cannot review - alongside the learner and the owner.
+
+### The completion column has one writer, and a test that keeps it that way
+`progress.state` and `progress.completed_at` are still columns, so completion is stored.
+It is not derived at read time, and the reason is practical: every catalogue row would
+have to load its lesson's step ids to answer "is this finished", and the column is also
+the only record of *when* a lesson was finished.
+
+Stored is fine as long as exactly one function writes it. This feature broke three times
+today and every break was a second writer: the rule asked at one door and not the other,
+the state kept instead of re-derived, then the state that went up and never came down.
+A fourth writer would arrive the same way - archiving a proof, deleting a step, a reset -
+so the rule is checked rather than remembered. `src/modules/lessons/completion-writes.ts`
+scans the source for a `.set({...})` or `.values({...})` that mentions `state` or
+`completedAt` outside `proofs.ts`, and `tests/unit/completion-writes.test.ts` first feeds
+it an invented violation to prove it catches one, then holds the real source to it.
+
+The three doors - a tick, a submission, a review decision - all call `syncCompletion`,
+which sets the state in both directions: a lesson whose accepted proof is replaced and
+sent back for review is no longer finished.

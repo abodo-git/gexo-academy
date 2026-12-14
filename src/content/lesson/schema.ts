@@ -27,6 +27,12 @@ export const LmdFrontmatter = z.object({
   access: z.enum(['free', 'paid']),
   skills: z.array(slug).min(1).max(6),
   summary: z.string().min(1).max(300),
+  /**
+   * True for a placeholder lesson written to exercise the player. It is a field
+   * rather than a sentence in the body because a sentence cannot be checked: the
+   * editor who replaces the body would have to remember to delete the note too.
+   */
+  sample: z.boolean().optional(),
 });
 
 export type LmdFrontmatter = z.infer<typeof LmdFrontmatter>;

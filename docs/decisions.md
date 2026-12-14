@@ -154,9 +154,12 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
 | `start-02-goal-sentence.md` | marked sample: title and outcome are the map's, the body is a placeholder |
 | `start-03-calendar-sessions.md` | marked sample: same |
 
-The two samples open with a `note` callout that says in Arabic that the text is a
-sample until the content editor writes the real lesson. A sample that does not say it
-is a sample becomes content nobody remembers to replace. Lesson 1 is not a sample: it
+The two samples carry `sample: true` in the frontmatter, which the importer records in
+`lessons.sample`, and a `note` callout that says the same thing to a reader. The field
+is the part that is enforced: a sentence cannot be checked, and the failure that will
+actually happen is the editor replacing the body and leaving the note behind, so a
+finished lesson tells the reader it is a placeholder. A field is a deliberate edit to
+remove, and the admin can count samples without reading prose. Lesson 1 is not a sample: it
 is the user's own text, and it is the one to check the player against.
 
 The frontmatter gained `track_title` and `chapter_title` for this. A slug is what the

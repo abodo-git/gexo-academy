@@ -127,6 +127,7 @@ export async function importLesson(
         position: frontmatter.order,
         estMinutes: frontmatter.minutes,
         access: frontmatter.access,
+        sample: frontmatter.sample ?? false,
         updatedAt: new Date(),
       })
       .where(eq(lessons.id, lessonId));
@@ -141,6 +142,7 @@ export async function importLesson(
         position: frontmatter.order,
         estMinutes: frontmatter.minutes,
         access: frontmatter.access,
+        sample: frontmatter.sample ?? false,
         status: 'draft',
       })
       .returning({ id: lessons.id });

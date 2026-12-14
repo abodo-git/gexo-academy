@@ -186,6 +186,8 @@ export const lessons = pgTable(
     estMinutes: integer('est_minutes').notNull().default(0),
     status: contentStatus('status').notNull().default('draft'),
     access: lessonAccess('access').notNull().default('free'),
+    /** A placeholder lesson: written to exercise the player, not real content. */
+    sample: boolean('sample').notNull().default(false),
     /** The version a learner reads. Replaced only when a new version is published. */
     currentVersionId: uuid('current_version_id'),
     publishedAt: timestamp('published_at', { withTimezone: true }),

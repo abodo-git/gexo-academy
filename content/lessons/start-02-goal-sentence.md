@@ -10,6 +10,7 @@ minutes: 8
 access: free
 skills: [goal-setting]
 summary: جملة واحدة فيها فعل ورقم وموعد، بدل أمنية لا تُقاس ولا تعرف متى تنتهي.
+sample: true
 ---
 
 ## اقرأ

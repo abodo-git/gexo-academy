@@ -10,6 +10,7 @@ minutes: 10
 access: free
 skills: [study-habits]
 summary: ثلاثة مواعيد حقيقية في تقويم هاتفك لهذا الأسبوع، حتى لا يبقى التعلم في وقت لن يأتي.
+sample: true
 ---
 
 ## اقرأ

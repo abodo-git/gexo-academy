@@ -1,0 +1,1 @@
+ALTER TABLE "lessons" ADD COLUMN "sample" boolean DEFAULT false NOT NULL;

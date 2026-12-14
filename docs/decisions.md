@@ -497,3 +497,17 @@ the learner was never told to do first, and nothing on the page looks wrong. So 
 challenge and then a lesson after it and requires the importer to refuse, printing
 "a lesson after a challenge is refused" in the gate's own output. The check deletes every
 row it created, in the same block that creates it.
+
+### The challenge page reuses the lesson's proof, queue and decision
+`start-05-challenge.md` is the chapter's task: `kind: challenge`, criteria that name the
+lesson teaching each one (`→ slug`), one proof, one button. The page is
+`src/components/lesson/challenge-view.tsx`, chosen in the lesson route when the row's kind
+is `challenge`, so the proof, the reviewer's screen, the missing-criteria column and the
+revalidation list are the ones already built. Its result card has two shapes: «نجحت» when
+a person accepted it, and «أعد المهمة» naming each missing criterion with the lesson that
+fixes it, or saying no lesson covers it yet.
+
+The way in is the lesson before it: `nextLessonAfter` falls through to the chapter's
+challenge when there is no next lesson, which is how a learner reaches the task without
+guessing a slug. `tests/e2e/challenge.spec.ts` walks the whole thing - next link, hand in,
+redo with a named criterion and its link, hand in again, accepted, the form gone.

@@ -234,7 +234,37 @@ export async function nextLessonAfter(actor: Actor | null, slug: string): Promis
   const index = flat.findIndex((lesson) => lesson.slug === slug);
   if (index === -1) return null;
   const next = flat[index + 1];
-  return next ? { slug: next.slug, title: next.title } : null;
+  if (next) return { slug: next.slug, title: next.title };
+
+  // The last lesson of a chapter leads to the chapter's challenge: it is the end of the
+  // chapter, and a learner should reach it from the lesson before it rather than by
+  // guessing the slug.
+  const mine = await db
+    .select({ chapterId: lessons.chapterId })
+    .from(lessons)
+    .where(eq(lessons.slug, slug))
+    .limit(1);
+  const chapterId = mine[0]?.chapterId;
+  if (!chapterId) return null;
+
+  const rows = await db
+    .select({
+      slug: lessons.slug,
+      title: lessons.title,
+      publishedAt: lessons.publishedAt,
+      access: lessons.access,
+    })
+    .from(lessons)
+    .where(and(eq(lessons.kind, 'challenge'), eq(lessons.chapterId, chapterId)))
+    .limit(1);
+  const challenge = rows[0];
+  if (!challenge) return null;
+  const readable = can(actor, 'lesson:read', {
+    kind: 'lesson',
+    access: challenge.access === 'paid' ? 'paid' : 'free',
+    published: challenge.publishedAt !== null,
+  });
+  return readable ? { slug: challenge.slug, title: challenge.title } : null;
 }
 
 /**

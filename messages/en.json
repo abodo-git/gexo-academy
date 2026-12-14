@@ -174,5 +174,22 @@
     "proofsEmptyBody": "The proof is what carries you past a lesson.",
     "resumeNoneOpen": "Nothing open right now",
     "resumeNoneOpenBody": "You have finished everything you started. Pick a new lesson from the map."
+  },
+  "challenge": {
+    "badge": "Chapter task",
+    "title": "Chapter task",
+    "lead": "This is the chapter task: its criteria come from its lessons, and it has one proof.",
+    "brief": "The task",
+    "criteria": "Criteria",
+    "proof": "Proof",
+    "submit": "Hand in",
+    "criterionLesson": "The lesson that teaches it",
+    "criterionNoLesson": "No lesson covers it yet",
+    "success": "Passed",
+    "successBody": "Your proof was read and accepted. The chapter ends here.",
+    "redoTitle": "Do it again",
+    "redoBody": "What is missing, by name, with the lesson that fixes it:",
+    "revisit": "Back to the lesson",
+    "noRevisit": "No lesson covers it yet"
   }
 }

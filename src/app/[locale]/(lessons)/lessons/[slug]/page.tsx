@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
+import { ChallengeView } from '@/components/lesson/challenge-view';
 import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
@@ -86,6 +87,24 @@ export default async function LessonPage({
     chapterCrumb && chapterCrumb !== lesson.trackTitle
       ? [lesson.trackTitle, chapterCrumb]
       : [lesson.trackTitle];
+
+  // A challenge is a row in `lessons`, so the proof, the queue and the reviewer's screen
+  // are the same ones; only how the page reads is different.
+  if (content.kind === 'challenge') {
+    return (
+      <ChallengeView
+        slug={lesson.slug}
+        lesson={content}
+        locale={locale}
+        status={proofNow?.status ?? null}
+        feedback={proofNow?.feedback ?? null}
+        missing={missing}
+        labels={labels}
+        next={next}
+        action={submitProofAction}
+      />
+    );
+  }
 
   return (
     <article className="flex flex-col gap-8">

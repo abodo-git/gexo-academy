@@ -43,6 +43,8 @@ export async function listPublishedTracks(actor: Actor | null): Promise<readonly
 }
 
 export interface LessonView {
+  /** The lesson row id: progress and proofs are keyed on it, not on the slug. */
+  readonly id: string;
   readonly slug: string;
   readonly title: string;
   readonly summary: string;
@@ -93,6 +95,7 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
   if (!content) return null;
 
   return {
+    id: row.id,
     slug: row.slug,
     title: row.title,
     summary: row.summary,

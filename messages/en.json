@@ -98,7 +98,10 @@
     "kind_text": "Text",
     "review_self": "the learner checks it",
     "review_auto": "checked automatically",
-    "review_manual": "a person reviews it"
+    "review_manual": "a person reviews it",
+    "stepDone": "Mark this step done",
+    "stepUndone": "Undo this step",
+    "progressSaved": "Saved to your account"
   },
   "catalog": {
     "title": "Lessons",

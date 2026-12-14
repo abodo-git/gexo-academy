@@ -106,6 +106,26 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
   await page.screenshot({ path: `test-results/shots/catalog-${testInfo.project.name}.png`, fullPage: true });
 });
 
+test('a step marked done survives a reload, because it is on the server', async ({ page }) => {
+  await page.goto('/ar/lessons/start-01-six-tasks');
+
+  const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
+  const mark = step.getByRole('button', { name: 'أنجزت هذه الخطوة' });
+  await expect(mark).toBeVisible();
+  await mark.click();
+
+  await expect(step.getByRole('button', { name: 'تراجع عن هذه الخطوة' })).toBeVisible();
+
+  // The whole point: not localStorage, not a cookie. A reload is a new request.
+  await page.reload();
+  await expect(step.getByRole('button', { name: 'تراجع عن هذه الخطوة' })).toBeVisible();
+
+  // And it is reversible: the same control takes it back.
+  await step.getByRole('button', { name: 'تراجع عن هذه الخطوة' }).click();
+  await page.reload();
+  await expect(step.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toBeVisible();
+});
+
 test('a sample lesson says so on the page', async ({ page }) => {
   const response = await page.goto('/ar/lessons/start-02-goal-sentence');
   expect(response?.status()).toBe(200);

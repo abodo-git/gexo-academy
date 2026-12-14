@@ -16,3 +16,11 @@ test('a draft lesson is not readable by an anonymous visitor', async ({ page }) 
   expect((await page.request.get('/ar/lessons/start-01-six-tasks')).status()).toBe(404);
   expect((await page.request.get('/ar/lessons/no-such-lesson')).status()).toBe(404);
 });
+
+test('an anonymous visitor gets no way to mark a step, because there is nowhere to keep it', async ({
+  page,
+}) => {
+  await page.goto('/ar/lessons/start-01-six-tasks');
+  await expect(page.getByText('This page could not be found')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
+});

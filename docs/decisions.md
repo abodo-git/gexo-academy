@@ -218,6 +218,21 @@ one gate failure becomes a push failure that looks unrelated. Generated files ar
 excluded from Biome with the reason in `biome.json`, and anything that writes during a
 gate writes outside the tree.
 
+### Progress is rows, keyed by step id
+`progress` is one row per learner per lesson: `state`, `steps_done`, `last_step`,
+`started_at`, `completed_at`, unique on (user, lesson). The service in
+`src/modules/lessons/progress.ts` is the only writer, and `can(actor, 'progress:update')`
+gates it, so an anonymous visitor has no progress to keep and no control to press.
+
+`steps_done` holds step ids, not positions. Ref 03 sketches it as `smallint[]`; ids are
+what the importer keeps stable across a re-import, and a position would move a learner's
+tick onto a different step the first time a step was inserted above it.
+
+The state stays `in_progress` for now, on purpose. Ref 05 and the review decision require
+a proof that is `auto_ok` or `accepted` before a lesson is finished, and that half arrives
+with proof submission. Marking a lesson complete on steps alone would be a completion
+nobody earned.
+
 ### Phase 2 scope, as approved
 The learning loop, in this order: progress on the server from the first line (the
 `progress` table, one row per learner per lesson, written only by the service layer);

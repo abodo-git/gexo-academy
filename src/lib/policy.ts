@@ -21,6 +21,7 @@ export type Action =
   | 'profile:update'
   | 'lesson:create'
   | 'lesson:publish'
+  | 'progress:update'
   | 'proof:review'
   | 'price:manage'
   | 'admin:access'
@@ -49,6 +50,8 @@ type MatrixAction = Exclude<Action, 'catalog:read' | 'lesson:read' | 'profile:re
 const ROLE_MATRIX: Readonly<Record<MatrixAction, readonly Role[]>> = {
   'lesson:create': ['editor', 'admin', 'owner'],
   'lesson:publish': ['admin', 'owner'],
+  // Everyone signed in keeps their own progress; an anonymous visitor has none to keep.
+  'progress:update': ['learner', 'support', 'reviewer', 'editor', 'admin', 'owner'],
   'proof:review': ['reviewer', 'admin', 'owner'],
   'price:manage': ['owner'],
   'admin:access': ['support', 'reviewer', 'editor', 'admin', 'owner'],

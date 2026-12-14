@@ -233,6 +233,37 @@ export const lessonSkills = pgTable(
   (table) => [uniqueIndex('lesson_skills_pair_key').on(table.lessonId, table.skillId)],
 );
 
+export const progressState = pgEnum('progress_state', ['in_progress', 'completed']);
+
+/**
+ * One row per learner per lesson. Progress lives here and nowhere else: no
+ * localStorage, no cookie, because a person who signs in on a second device has the
+ * same lesson open and must see the same ticks.
+ *
+ * `steps_done` holds step ids, not positions. Ref 03 sketches it as smallint[]; ids are
+ * what the importer keeps stable across re-imports, and a position would move under a
+ * learner the first time a step was inserted above it.
+ */
+export const progress = pgTable(
+  'progress',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    state: progressState('state').notNull().default('in_progress'),
+    stepsDone: text('steps_done').array().notNull().default([]),
+    lastStep: text('last_step'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('progress_user_lesson_key').on(table.userId, table.lessonId)],
+);
+
 export const schema = {
   user,
   session,
@@ -246,4 +277,5 @@ export const schema = {
   lessons,
   lessonVersions,
   lessonSkills,
+  progress,
 };

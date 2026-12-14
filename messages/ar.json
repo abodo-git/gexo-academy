@@ -98,7 +98,10 @@
     "kind_text": "نص",
     "review_self": "يراجعه المتعلّم",
     "review_auto": "تحقّق آلي",
-    "review_manual": "مراجعة بشرية"
+    "review_manual": "مراجعة بشرية",
+    "stepDone": "أنجزت هذه الخطوة",
+    "stepUndone": "تراجع عن هذه الخطوة",
+    "progressSaved": "محفوظ على حسابك"
   },
   "catalog": {
     "title": "الدروس",

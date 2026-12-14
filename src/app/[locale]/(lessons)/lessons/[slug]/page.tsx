@@ -4,6 +4,8 @@ import { cache } from 'react';
 import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
+import { getProgress } from '@/modules/lessons/progress';
+import { markStepAction } from './actions';
 
 /** A read-only lesson: what a learner reads, rendered from the stored version.
  *  Nothing here edits or grades; the page shows what the catalogue holds, and
@@ -14,7 +16,7 @@ import { getLessonForReading } from '@/modules/catalog/service';
  */
 const loadLesson = cache(async (slug: string) => {
   const actor = await getActor();
-  return getLessonForReading(actor, slug);
+  return { actor, lesson: await getLessonForReading(actor, slug) };
 });
 
 export async function generateMetadata({
@@ -23,7 +25,7 @@ export async function generateMetadata({
   readonly params: Promise<{ locale: string; slug: string }>;
 }) {
   const { slug } = await params;
-  const lesson = await loadLesson(slug);
+  const { lesson } = await loadLesson(slug);
   if (!lesson) notFound();
   return { title: lesson.title, description: lesson.summary };
 }
@@ -36,7 +38,7 @@ export default async function LessonPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
-  const lesson = await loadLesson(slug);
+  const { actor, lesson } = await loadLesson(slug);
 
   // No row, or a row this reader may not read: the same answer, so a draft's
   // existence is not revealed to someone who may not see it.
@@ -52,6 +54,7 @@ export default async function LessonPage({
   };
 
   const { content } = lesson;
+  const progress = await getProgress(actor, lesson.id);
 
   // The breadcrumb is a path, not a list: the chapter's position number belongs where
   // chapters are enumerated, and a leading «0» in a path reads as a typo. When the
@@ -102,18 +105,36 @@ export default async function LessonPage({
           {t('sectionDo')}
         </h2>
         <ol className="m-0 flex list-none flex-col gap-4 p-0">
-          {content.do.steps.map((step, index) => (
-            <li
-              key={step.id ?? index}
-              className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4"
-            >
-              <p className="m-0 text-[length:var(--fs-h3)] font-bold text-[var(--ink)]">
-                {index + 1}. {step.title}
-              </p>
-              <BlockList blocks={step.blocks} labels={labels} />
-              {step.hint ? <BlockList blocks={step.hint} labels={labels} /> : null}
-            </li>
-          ))}
+          {content.do.steps.map((step, index) => {
+            const done = step.id ? progress.stepsDone.includes(step.id) : false;
+            return (
+              <li
+                key={step.id ?? index}
+                className="rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="m-0 text-[length:var(--fs-h3)] font-bold text-[var(--ink)]">
+                    {index + 1}. {step.title}
+                  </p>
+                  {step.id && actor ? (
+                    <form action={markStepAction} className="m-0">
+                      <input type="hidden" name="slug" value={lesson.slug} />
+                      <input type="hidden" name="stepId" value={step.id} />
+                      <input type="hidden" name="done" value={done ? 'false' : 'true'} />
+                      <button
+                        type="submit"
+                        className="rounded-[var(--radius-sm)] border border-[var(--line-strong)] px-3 py-1 text-[length:var(--fs-xs)] text-[var(--ink)]"
+                      >
+                        {done ? t('stepUndone') : t('stepDone')}
+                      </button>
+                    </form>
+                  ) : null}
+                </div>
+                <BlockList blocks={step.blocks} labels={labels} />
+                {step.hint ? <BlockList blocks={step.hint} labels={labels} /> : null}
+              </li>
+            );
+          })}
         </ol>
       </section>
 

@@ -22,6 +22,13 @@
       "when": 1797231852311,
       "tag": "0002_young_union_jack",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797241317029,
+      "tag": "0003_green_black_tarantula",
+      "breakpoints": true
     }
   ]
 }

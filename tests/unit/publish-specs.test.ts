@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
  *  The rule: a spec that publishes names the fixture lesson and nothing else, and restores
  *  inside a `finally`. */
 
-const FIXTURE = 'start-05-challenge';
+const FIXTURE = 'zz-publish-fixture';
 const PUBLISHES = /\/api\/editor\/publish|'انشر'/;
 const SLUG = /start-0[0-9]-[a-z-]+/g;
 

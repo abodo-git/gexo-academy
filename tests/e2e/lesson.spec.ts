@@ -116,8 +116,12 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
   ]) {
     await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible();
   }
-  // Two of the three are samples, and the catalogue is where a person decides what to open.
-  await expect(page.getByText('درس نموذجي', { exact: true })).toHaveCount(3);
+  // The samples are counted inside this track, not across the catalogue: a spec that counts
+  // the whole catalogue fails on a lesson that belongs to another track and to another spec.
+  const track = page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { level: 2, name: 'ابدأ من هنا' }) });
+  await expect(track.getByText('درس نموذجي', { exact: true })).toHaveCount(3);
 
   // Nothing is published yet, so the card says it once instead of on all three rows.
   await expect(page.getByText('لم يُنشر منها شيء بعد')).toBeVisible();

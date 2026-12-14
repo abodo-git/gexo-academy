@@ -1,0 +1,16 @@
+import '../load-env.ts';
+import { eq } from 'drizzle-orm';
+import { lessons, tracks, chapters } from '../../src/db/schema.ts';
+import { db } from '../../src/lib/db.ts';
+import { getLessonForReading } from '../../src/modules/catalog/service.ts';
+const rows = await db.select({ slug: lessons.slug, status: lessons.status, pub: lessons.publishedAt, title: lessons.title }).from(lessons).where(eq(lessons.slug, 'zz-publish-fixture'));
+console.log('row:', rows[0]);
+const t = await db.select({ slug: tracks.slug, status: tracks.status }).from(tracks);
+console.log('tracks:', t);
+const c = await db.select({ slug: chapters.slug, status: chapters.status }).from(chapters);
+console.log('chapters:', c);
+await db.update(lessons).set({ status: 'published', publishedAt: new Date() }).where(eq(lessons.slug, 'zz-publish-fixture'));
+const read = await getLessonForReading(null, 'zz-publish-fixture');
+console.log('anonymous read while published:', read ? 'OK ' + read.title : 'null');
+await db.update(lessons).set({ status: 'draft', publishedAt: null }).where(eq(lessons.slug, 'zz-publish-fixture'));
+process.exit(0);

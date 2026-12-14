@@ -10,10 +10,10 @@ import { type APIRequestContext, type Browser, type BrowserContext, expect, test
 
 const EDITOR = 'editor@sample.invalid';
 const OWNER = 'owner@sample.invalid';
-const LESSON = 'start-05-challenge';
-const FIXTURE_TITLE = 'مهمة الفصل، خطة في أربعة أسطر';
-const NEW_TITLE = 'مهمة الفصل، نسخة المحرّر';
-const MARKER = 'الخطة، نسخة المحرّر';
+const LESSON = 'zz-publish-fixture';
+const FIXTURE_TITLE = 'درس العيّنة للنشر';
+const NEW_TITLE = 'درس العيّنة، نسخة المحرّر';
+const MARKER = 'نسخة المحرّر';
 
 async function lastLink(request: APIRequestContext, email: string): Promise<string> {
   const response = await request.get('/api/dev/outbox');
@@ -74,20 +74,20 @@ test('a version saved in the editor is what a visitor reads once it is published
 
     // A step's heading, not the title: the title is a field on the lesson row, so changing it
     // writes no version. This changes the document a version carries.
-    const edited = original.replace('### اكتب الهدف', '### اكتب الهدف ' + MARKER);
+    const edited = original.replace('### احفظ النسخة', '### احفظ النسخة ' + MARKER);
     expect(edited).not.toBe(original);
     await box.fill(edited);
     await editorPage.getByLabel('ما الذي تغيّر؟ (سطر واحد)').fill('تجربة المحرّر');
     await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
     await expect(editorPage).toHaveURL(/saved=1/);
-    await expect(editorPage.getByText('حُفظت نسخة جديدة.')).toBeVisible();
+    await expect(editorPage.getByRole('status').filter({ hasText: 'حُفظت نسخة جديدة.' })).toBeVisible();
 
     // The owner publishes, and the visitor reads the words the editor wrote.
     const owner = await browser.newContext();
     await signIn(owner, OWNER);
     const ownerPage = await owner.newPage();
     await ownerPage.goto('/ar/editor');
-    const row = ownerPage.getByTestId('editor-row').filter({ hasText: 'مهمة الفصل، خطة في أربعة أسطر' });
+    const row = ownerPage.getByTestId('editor-row').filter({ hasText: FIXTURE_TITLE });
     await expect(row).toBeVisible();
     await row.getByRole('button', { name: 'انشر' }).click();
     await expect(ownerPage).toHaveURL(/done=publish/);
@@ -101,7 +101,7 @@ test('a version saved in the editor is what a visitor reads once it is published
     await ownerPage.goto('/ar/editor');
     await ownerPage
       .getByTestId('editor-row')
-      .filter({ hasText: 'مهمة الفصل، خطة في أربعة أسطر' })
+      .filter({ hasText: FIXTURE_TITLE })
       .getByRole('button', { name: 'أوقف النشر' })
       .click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
@@ -136,7 +136,7 @@ test('a title change is a change: it saves a version, and the visitor reads the 
     await editorPage.getByRole('button', { name: 'احفظ نسخة' }).click();
     await expect(editorPage).toHaveURL(/saved=1/);
     // The title is part of the version, so this is a change, not "nothing changed".
-    await expect(editorPage.getByText('حُفظت نسخة جديدة.')).toBeVisible();
+    await expect(editorPage.getByRole('status').filter({ hasText: 'حُفظت نسخة جديدة.' })).toBeVisible();
 
     const owner = await browser.newContext();
     await signIn(owner, OWNER);

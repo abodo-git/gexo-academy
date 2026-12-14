@@ -14,12 +14,12 @@ import { type APIRequestContext, type Browser, type BrowserContext, expect, test
 
 const EDITOR = 'editor@sample.invalid';
 const OWNER = 'owner@sample.invalid';
-/** The one lesson these specs are allowed to publish. It is the chapter's task: no other
- *  spec asserts whether it is public, so publishing it and putting it back cannot fail a
- *  test that runs later. `tests/unit/publish-specs.test.ts` fails if a spec publishes
+/** The one lesson these specs are allowed to publish: a sample lesson alone in a draft
+ *  track, so no other spec asserts anything about it and nothing it does can reach the
+ *  catalogue a visitor reads. `tests/unit/publish-specs.test.ts` fails if a spec publishes
  *  anything else, or publishes without a `finally`. */
-const PUBLISH_FIXTURE = 'start-05-challenge';
-const LESSON_TITLE = 'مهمة الفصل، خطة في أربعة أسطر';
+const PUBLISH_FIXTURE = 'zz-publish-fixture';
+const LESSON_TITLE = 'درس العيّنة للنشر';
 const FIXTURE_TITLE = LESSON_TITLE;
 
 async function lastLink(request: APIRequestContext, email: string): Promise<string> {

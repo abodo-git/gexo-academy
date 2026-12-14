@@ -50,13 +50,13 @@ export async function listEditableLessons(actor: Actor | null): Promise<readonly
       kind: lessons.kind,
       status: lessons.status,
       publishedAt: lessons.publishedAt,
-      chapterTitle: chapters.title,
-      trackTitle: tracks.title,
-      updatedAt: lessons.updatedAt,
       versions:
         sql<number>`(select count(*) from ${lessonVersions} where ${lessonVersions.lessonId} = ${lessons.id})`.mapWith(
           Number,
         ),
+      chapterTitle: chapters.title,
+      trackTitle: tracks.title,
+      updatedAt: lessons.updatedAt,
     })
     .from(lessons)
     .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
@@ -130,12 +130,14 @@ export async function getEditableLesson(
   const row = rows[0];
   if (!row) return null;
 
-  const latest = await db
+  // Counted in its own query rather than as a correlated subquery in the select: the
+  // subquery answered zero for a lesson that had a version, and a zero here hides the
+  // publish switch on the lesson's own page.
+  const versionRows = await db
     .select({ source: lessonVersions.source })
     .from(lessonVersions)
     .where(eq(lessonVersions.lessonId, row.id))
-    .orderBy(desc(lessonVersions.version))
-    .limit(1);
+    .orderBy(desc(lessonVersions.version));
 
   return {
     id: row.id,
@@ -143,7 +145,7 @@ export async function getEditableLesson(
     title: row.title,
     status: row.status,
     published: isPublished(row),
-    versions: row.versions,
-    source: latest[0]?.source ?? null,
+    versions: versionRows.length,
+    source: versionRows[0]?.source ?? null,
   };
 }

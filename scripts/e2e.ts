@@ -97,6 +97,9 @@ try {
   // The lesson pages render the catalogue, so the gate has to have one.
   const lessons = await run('npx', ['tsx', 'scripts/import-lessons.ts', 'content/lessons']);
   if (lessons !== 0) throw new Error('importing content/lessons failed');
+  // The publishing specs publish a lesson of their own, so no other spec counts it.
+  const fixture = await run('npx', ['tsx', 'scripts/e2e-fixture.ts']);
+  if (fixture !== 0) throw new Error('creating the publish fixture failed');
   const code = await run('npx', ['playwright', 'test', ...extra]);
   stop();
   process.exit(code);

@@ -168,6 +168,11 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
     .from(tracks)
     .innerJoin(chapters, eq(chapters.trackId, tracks.id))
     .leftJoin(lessons, and(eq(lessons.chapterId, chapters.id), lessonsOnly()))
+    // The gate's own lesson lives in this track. It is a real lesson with a real version, so
+    // the publishing specs publish something rather than a real lesson, but it is not part of
+    // anyone's catalogue: a fixture that shows up in a reader's count makes every count in
+    // every other spec wrong. Named here rather than hidden by convention.
+    .where(ne(tracks.slug, 'test-fixtures'))
     .orderBy(tracks.position, chapters.position, lessons.position);
 
   const states = await progressByLesson(actor);

@@ -102,17 +102,25 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   // Arabic-Indic digits, like the dates on the same page: one numbering system per page.
   await expect(page.getByText('أكملت ١ من ٤.')).toBeVisible();
   await expect(page.getByText('مقبول')).toBeVisible();
-  await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true, animations: 'disabled' });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({ path: 'test-results/shots/me-page.png', fullPage: true, animations: 'disabled' });
+  }
 
   await page.goto('/ar/lessons/start-02-goal-sentence');
   await page.getByRole('link', { name: /التالي/ }).click();
   await expect(page).toHaveURL(/start-03-calendar-sessions/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ضع ثلاث جلسات تعلم في تقويمك');
-  await page.screenshot({
-    path: 'test-results/shots/chain-next-lesson.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: 'test-results/shots/chain-next-lesson.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 
   await learner.close();
   await reviewerContext.close();

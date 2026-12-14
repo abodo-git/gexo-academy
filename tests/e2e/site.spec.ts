@@ -16,11 +16,15 @@ test('home is Arabic, right to left, and finished', async ({ page }, testInfo) =
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('لا مسار منشور بعد')).toBeVisible();
 
-  await page.screenshot({
-    path: `test-results/shots/home-${testInfo.project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: `test-results/shots/home-${testInfo.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 });
 
 test('home has no horizontal scroll', async ({ page }) => {

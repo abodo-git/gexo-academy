@@ -49,11 +49,15 @@ test('the last lesson leads to the chapter task, and a redo points at a named le
     'href',
     /start-03-calendar-sessions/,
   );
-  await page.screenshot({
-    path: 'test-results/shots/challenge-redo.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: 'test-results/shots/challenge-redo.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 
   await page.getByLabel('ملاحظة مع الإثبات').fill('المواعيد في التقويم: الثلاثاء والخميس والسبت.');
   await page.getByRole('button', { name: 'سلّم المهمة' }).click();
@@ -70,11 +74,15 @@ test('the last lesson leads to the chapter task, and a redo points at a named le
   await page.goto('/ar/lessons/start-05-challenge');
   await expect(page.getByText('نجحت')).toBeVisible();
   await expect(page.getByRole('button', { name: 'سلّم المهمة' })).toHaveCount(0);
-  await page.screenshot({
-    path: 'test-results/shots/challenge-passed.png',
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: 'test-results/shots/challenge-passed.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 
   await learner.close();
   await owner.close();

@@ -73,11 +73,15 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   expect(axe.violations.filter((violation) => violation.impact !== 'minor')).toEqual([]);
 
   const tShot = Date.now();
-  await page.screenshot({
-    path: `test-results/shots/lesson-${testInfo.project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: `test-results/shots/lesson-${testInfo.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
   console.log(`[mark] shot ${Date.now() - tShot}ms (${testInfo.project.name})`);
 });
 
@@ -115,11 +119,15 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.screenshot({
-    path: `test-results/shots/catalog-${testInfo.project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: `test-results/shots/catalog-${testInfo.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 });
 
 test('a step marked done survives a reload, because it is on the server', async ({ page }, testInfo) => {
@@ -158,11 +166,15 @@ test('a step marked done survives a reload, because it is on the server', async 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  await page.screenshot({
-    path: `test-results/shots/step-done-${testInfo.project.name}.png`,
-    fullPage: true,
-    animations: 'disabled',
-  });
+  // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+  // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+  if (process.env.SHOTS === '1') {
+    await page.screenshot({
+      path: `test-results/shots/step-done-${testInfo.project.name}.png`,
+      fullPage: true,
+      animations: 'disabled',
+    });
+  }
 
   // The whole point: not localStorage, not a cookie. A reload is a new request.
   await page.reload();
@@ -205,11 +217,15 @@ test('a proof goes in, is stored, and says who will look at it', async ({ page }
   });
 
   await test.step('screenshot for the record', async () => {
-    await page.screenshot({
-      path: `test-results/shots/proof-${testInfo.project.name}.png`,
-      fullPage: true,
-      animations: 'disabled',
-    });
+    // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
+    // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
+    if (process.env.SHOTS === '1') {
+      await page.screenshot({
+        path: `test-results/shots/proof-${testInfo.project.name}.png`,
+        fullPage: true,
+        animations: 'disabled',
+      });
+    }
   });
 });
 

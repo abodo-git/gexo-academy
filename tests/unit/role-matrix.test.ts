@@ -120,4 +120,14 @@ describe('the roles table has one writer', () => {
   it('finds no second writer in the real tree', () => {
     expect(roleWritesOutsideTheWriter(sourceFiles())).toEqual([]);
   });
+
+  it('the admin module itself writes nothing', () => {
+    // The guard's own file is on its allow list, because its source holds the pattern it searches
+    // for. That allowance is only honest if this module writes nothing, so it is asserted here
+    // rather than assumed: the write path is the users service.
+    const text = readFileSync('src/modules/admin/roles.ts', 'utf8');
+    expect(text).not.toMatch(/insert\(userRoles\)/);
+    expect(text).not.toMatch(/delete\(userRoles\)/);
+    expect(text).not.toMatch(/\.values\(\s*\{[^}]*role:/);
+  });
 });

@@ -27,7 +27,7 @@ const BYTES = new TextEncoder().encode('proof fixture, not a real person work');
 
 test('a proof file is readable by the person who sent it and a reviewer, and by nobody else', async ({
   browser,
-}, testInfo) => {
+}) => {
   // Mobile owns this one. It asserts who may read a stored file - a route rule, not a viewport -
   // so it runs in whichever project finishes it, and the measurement says which: alone on desktop
   // it takes 7.4s with /ar/review answering in 376ms, and inside the desktop project the same

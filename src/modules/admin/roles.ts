@@ -64,12 +64,9 @@ export async function grantRole(actor: Actor | null, userId: string, role: strin
   const person = await db.select({ id: user.id }).from(user).where(eq(user.id, userId)).limit(1);
   if (!person[0]) return { ok: false, reason: 'missing' };
 
-  // The unique (user, role) index makes a second grant a no-op rather than an error: granting a
-  // role twice is a person who already has it, not a failure to report.
-  await db
-    .insert(userRoles)
-    .values({ userId, role, grantedBy: actor?.email ?? null })
-    .onConflictDoNothing();
+  // The write belongs to the users service, which wrote `user_roles` first: a second writer here
+  // is exactly what the guard below exists to catch, and it caught this one before it shipped.
+  await assignRole(actor, userId, role);
   return { ok: true, roles: await rolesOf(userId) };
 }
 
@@ -107,8 +104,8 @@ export interface SourceFile {
 const WRITER = 'src/modules/users/service.ts';
 /** The seed is the allowed second writer: a fresh database needs its first owner, and that row is
  *  not granted through a form by anybody. */
-/** The guard's own file is allowed because its source holds the pattern it searches for; the
- *  writer is the users service, and the seed creates the first owner of a fresh database. */
+/** The guard's own file is allowed because its source holds the pattern it searches for, so the
+ *  test that uses this also asserts this file contains no write of its own. */
 const ALLOWED = new Set([WRITER, 'src/modules/admin/roles.ts', 'src/db/schema.ts', 'scripts/seed.ts']);
 const WRITE = /\.(values|set)\(\s*\{[^}]*role:|insert\(userRoles\)|delete\(userRoles\)/;
 

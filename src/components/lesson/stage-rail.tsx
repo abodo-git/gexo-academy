@@ -28,17 +28,35 @@ export function StageRail({ labels }: { readonly labels: Readonly<Record<string,
     );
     if (sections.length === 0) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length === 0) return;
-        setActive(visible[visible.length - 1]?.target.id ?? STAGES[0].id);
-      },
-      { rootMargin: '-20% 0px -60% 0px', threshold: 0 },
-    );
+    // Which stage the reader is in: the last one whose top has passed a line a third of
+    // the way down. An IntersectionObserver with a rootMargin was the clever version and
+    // it left the rail behind when the page was scrolled to a heading - the observer only
+    // reports changes, so a stage already on screen when it started never announced
+    // itself.
+    const read = (): void => {
+      // At the end of the page the reader is at the last stage, whatever the last
+      // section's top says: a short final section never reaches the line, and a rail that
+      // stops one stage short of the bottom is wrong when it matters.
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setActive(sections[sections.length - 1]?.id ?? STAGES[0].id);
+        return;
+      }
+      const line = window.innerHeight * 0.34;
+      let current = sections[0]?.id ?? STAGES[0].id;
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+      }
+      setActive(current);
+    };
 
-    for (const section of sections) observer.observe(section);
-    return () => observer.disconnect();
+    read();
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
   }, []);
 
   return (

@@ -132,6 +132,13 @@ page for a font. The pair is the user's to overturn; nothing else depends on it.
   the same fault as a user-facing line that describes behaviour the code no longer
   has.
 
+### Where the linter's vocabulary comes from
+The hype list is the union of what ref 05 names (مذهل، سر، حصريًا) and what the old
+script's constant held (خارق، لا يصدق، ثورة), with «سر» written without the trailing
+space that made the old matcher miss it at the end of a line. Nothing in it comes
+from a test case: **a vocabulary that comes from a test is a test that has stopped
+testing.** The same rule governs the imperative verb list and the embed allowlist.
+
 ### What was kept from the previous build
 The four editorial guides moved to `docs/editorial/`: they say what the spec says
 and carry before/after examples the spec does not. The 91-lesson map and lesson

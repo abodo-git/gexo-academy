@@ -57,6 +57,28 @@ different plan, not a broken one. That is the honest starting point.
 - No tests of any kind: no vitest, no Playwright, no axe, no screenshots. The five
   `check-*.mjs` scripts were the only automated checks.
 
+## What was wrong with the supplied lesson linter
+
+These belong together, because each one is a rule the document promises and the code
+does not deliver:
+
+- **A banned word that never matches.** The hype list held «سر » with a trailing space
+  inside the string, so the word passed silently at the end of a line, which is
+  exactly where a writer puts it. A check that cannot fire on the case someone would
+  write is worse than no check, because it reports success.
+- **An early return that hides defects.** A file missing a section returned before the
+  general checks, so the most broken file reported the fewest errors.
+- **A registry nothing enforces.** `:::evil-widget` passed with zero issues, so the
+  block registry, which is the format's whole safety argument, was not enforced at the
+  boundary.
+- **Checks defeated by a hyphen or a prefix.** `kind=screenshot-bogus` matched
+  `screenshot`; `:::nowhere` satisfied the mandatory now block; `:::proofread`
+  satisfied the proof.
+- **A crash where a report belongs.** An empty step heading raised `IndexError` and
+  killed a batch, so one bad file erased the report for every file after it.
+
+Full detail, case by case, in `docs/academy-builder/LINTER-NOTES.md`.
+
 ## Honest verdict on the 91 lessons
 
 They do not survive as content. 90 of them are a title and one sentence of intent, status

@@ -20,9 +20,10 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "bash scripts/db.sh reset",
-    "gate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
+    "gate": "npm run typecheck && npm run lint && npm run test && npm run db:drift && npm run build && npm run test:e2e",
     "db:server": "tsx scripts/db-server.ts",
-    "db:setup": "npm run db:migrate && npm run db:seed"
+    "db:setup": "npm run db:migrate && npm run db:seed",
+    "db:drift": "drizzle-kit generate && git diff --exit-code --stat -- drizzle"
   },
   "dependencies": {
     "better-auth": "1.7.29",

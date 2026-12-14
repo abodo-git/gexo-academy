@@ -68,6 +68,13 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
   await expect(page.getByText('0 ابدأ من هنا')).toHaveCount(0);
   await expect(page.getByText('ابدأ من هنا / ابدأ من هنا')).toHaveCount(0);
 
+  // Ref 04's four states are a sticky rail at the top of the player, and the stage the
+  // reader is looking at is the one marked.
+  const rail = page.getByRole('navigation', { name: 'أقسام الدرس' });
+  await expect(rail.getByRole('link')).toHaveCount(4);
+  await page.getByRole('heading', { name: 'أثبت', exact: true }).scrollIntoViewIfNeeded();
+  await expect(rail.getByRole('link', { name: /أثبت/ })).toHaveAttribute('aria-current', 'step');
+
   // The lesson ends with the way on: the next lesson in the order the catalogue shows.
   const next = page.getByRole('link', { name: /التالي/ });
   await expect(next).toContainText('اكتب هدفك بجملة فيها رقم وموعد');

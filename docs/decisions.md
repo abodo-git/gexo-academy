@@ -412,3 +412,16 @@ calculation stays in one function, and the guard keeps it that way - including t
 write spelled as `UPDATE ... SET state` or `INSERT INTO ... state`. A column named through
 a variable is the one shape the scanner cannot see, and it is named here rather than
 pretended away.
+
+### "أربع حالات" in the lesson player means the stage rail, not loading and error states
+`10-build-phases.md` lists "مشغّل الدرس بحالاته الأربع" and it reads like loading, empty,
+error and ready. Ref 04 is explicit at the page spec: "أربع حالات في شريط خطوات علوي ثابت:
+اقرأ · نفّذ · أثبت · تحقّق". The four are the lesson's own stages, shown as a sticky rail,
+and the stage the reader is looking at is marked. That is
+`src/components/lesson/stage-rail.tsx`, a client component for the one thing a server
+cannot know: which section is on screen. The rail's state comes from the scroll position,
+not from the last click, so it is right when someone lands on an anchor or jumps back.
+
+The other four states - loading, empty, error, ready - are a rule of every screen and are
+held elsewhere; this line exists so the next reader does not build a second answer to
+"الحالات الأربع".

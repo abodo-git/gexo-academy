@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cache } from 'react';
 import { type BlockLabels, BlockList } from '@/components/lesson/blocks';
+import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
 import { getLessonForReading, nextLessonAfter } from '@/modules/catalog/service';
@@ -109,6 +110,16 @@ export default async function LessonPage({
           )}
         </div>
       </header>
+
+      <StageRail
+        labels={{
+          railLabel: t('railLabel'),
+          sectionRead: t('sectionRead'),
+          sectionDo: t('sectionDo'),
+          sectionProve: t('sectionProve'),
+          sectionCheck: t('sectionCheck'),
+        }}
+      />
 
       <section aria-labelledby="read">
         <h2 id="read" className="mb-3 text-[length:var(--fs-h2)]">

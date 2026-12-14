@@ -23,7 +23,11 @@ export interface ImportOutcome {
 }
 
 async function ensureTrack(slug: string, title: string): Promise<string> {
-  const found = await db.select({ id: tracks.id, title: tracks.title }).from(tracks).where(eq(tracks.slug, slug)).limit(1);
+  const found = await db
+    .select({ id: tracks.id, title: tracks.title })
+    .from(tracks)
+    .where(eq(tracks.slug, slug))
+    .limit(1);
   if (found[0]) {
     if (found[0].title !== title) {
       await db.update(tracks).set({ title, updatedAt: new Date() }).where(eq(tracks.id, found[0].id));

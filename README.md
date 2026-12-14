@@ -95,6 +95,18 @@ CI adds two things a laptop cannot: the same migrations applied to a real
 `postgres:14` service container, and a drift gate that fails if `drizzle-kit
 generate` produces a migration that is not committed.
 
+### Two files the gate leaves alone
+
+`biome.json` excludes two paths on purpose, and both reasons matter more than the
+exclusion:
+
+- `next-env.d.ts`: `next build` rewrites it, and formatting it made every gate run
+  leave the tree dirty, so the next push refused for a reason unrelated to the change.
+  A gate run must be idempotent: running it twice leaves the same tree.
+- `content/lessons`: a lesson file is content. A formatter that reflows it changes what
+  the importer reads, since a directive ends at the next `##` and the `- [ ]` lines are
+  the proof. Content is checked by the linter, which knows the format.
+
 ### Pushing
 
 ```

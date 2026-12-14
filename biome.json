@@ -13,8 +13,7 @@
       "!**/test-results",
       "!**/docs",
       "!**/tests/fixtures",
-      // next build rewrites this generated file; formatting it makes every gate run
-      // leave the tree dirty, and the next push then refuses for an unrelated reason.
+      "!**/content/lessons",
       "!**/next-env.d.ts"
     ]
   },

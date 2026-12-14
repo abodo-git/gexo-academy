@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { APIRequestContext, BrowserContext } from '@playwright/test';
+import { signIn } from './auth';
 import { expect, ownedBy, test } from './fixtures';
 
 /** The reviewer's side of the loop: a proof arrives, a person decides, and the lesson
@@ -10,45 +10,6 @@ const OWNER = 'owner@sample.invalid';
 const LEARNER = 'learner@sample.invalid';
 const LESSON = '/ar/lessons/start-02-goal-sentence';
 
-async function lastLink(request: APIRequestContext, email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
-  const body = (await response.json()) as { messages: { to: string; body: string }[] };
-  const mine = body.messages.filter((message) => message.to === email);
-  return mine[mine.length - 1]?.body ?? '';
-}
-
-async function waitForNewLink(request: APIRequestContext, email: string, previous: string): Promise<string> {
-  for (let attempt = 0; attempt < 60; attempt += 1) {
-    const link = await lastLink(request, email);
-    if (link && link !== previous && link.includes('/api/auth/magic-link/verify')) return link;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-  throw new Error(`no new magic-link message arrived for ${email}`);
-}
-
-const cookies: Record<string, Awaited<ReturnType<BrowserContext['cookies']>>> = {};
-
-async function signIn(browser: import('@playwright/test').Browser, email: string) {
-  if (cookies[email]) return cookies[email];
-  const setup = await browser.newContext();
-  const page = await setup.newPage();
-  const before = await lastLink(setup.request, email);
-
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
-
-  await page.goto(await waitForNewLink(setup.request, email, before));
-  await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
-
-  cookies[email] = await setup.cookies();
-  await setup.close();
-  return cookies[email];
-}
-
-/** Untick everything first: the gate reuses one database, so a step ticked by the
- *  previous run would otherwise decide the result of this one. */
 async function clearTicks(page: import('@playwright/test').Page): Promise<void> {
   await page.goto(LESSON);
   await clickUntilNone(page, 'تراجع عن هذه الخطوة');
@@ -71,7 +32,7 @@ async function clickUntilNone(page: import('@playwright/test').Page, name: strin
 
 test('a learner gets 404 from the queue, not a polite refusal page', async ({ browser, context }) => {
   ownedBy('desktop');
-  await context.addCookies(await signIn(browser, LEARNER));
+  await signIn(context, LEARNER);
   const response = await context.request.get('/ar/review');
   expect(response.status()).toBe(404);
 });
@@ -96,7 +57,7 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   const t0 = Date.now();
   const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
 
-  await context.addCookies(await signIn(browser, OWNER));
+  await signIn(context, OWNER);
   mark('signed in');
 
   // The work is not finished yet: no ticks, so nothing to earn a completion with.

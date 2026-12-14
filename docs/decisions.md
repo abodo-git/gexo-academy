@@ -218,6 +218,22 @@ one gate failure becomes a push failure that looks unrelated. Generated files ar
 excluded from Biome with the reason in `biome.json`, and anything that writes during a
 gate writes outside the tree.
 
+### The design page is a developer page
+`/design` shows tokens, components and the four states. It is for whoever builds the
+app, so it answers 404 in a production build and the navigation does not link to it
+outside development; a learner who wandered in would see a page about the product
+instead of the product. A test asserts both halves.
+
+The cost is stated rather than hidden: its axe and visual checks ran only against a
+production build, so they are gone from the gate. The components it demonstrated are
+exercised on real pages instead - the empty state on the home page, the callout and
+checklist on a lesson, the error state on the 404, buttons and fields on the login form.
+A developer running `npm run dev` still sees the page.
+
+The lesson page also has no loading skeleton, and that is the same rule: it needs a real
+404 for a draft, and a `loading.tsx` above it would turn that refusal into a 200. A
+skeleton is worth less than a correct refusal.
+
 ### Progress is rows, keyed by step id
 `progress` is one row per learner per lesson: `state`, `steps_done`, `last_step`,
 `started_at`, `completed_at`, unique on (user, lesson). The service in

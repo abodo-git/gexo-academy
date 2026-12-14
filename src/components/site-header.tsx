@@ -23,9 +23,12 @@ export async function SiteHeader({ locale }: { readonly locale: string }) {
           <Link href="/lessons" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('map')}
           </Link>
-          <Link href="/design" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
-            {t('design')}
-          </Link>
+          {/* The design page is for whoever builds this app: no link in a production build. */}
+          {process.env.NODE_ENV === 'production' ? null : (
+            <Link href="/design" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
+              {t('design')}
+            </Link>
+          )}
           <Link
             href="/"
             locale={other}

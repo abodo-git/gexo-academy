@@ -57,30 +57,14 @@ test('the English tree is prepared and left to right', async ({ page }) => {
   );
 });
 
-test('the design page shows tokens, components and the four states', async ({ page }, testInfo) => {
-  await page.goto('/ar/design');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  for (const state of ['loading', 'empty', 'error', 'done']) {
-    await expect(page.getByText(state, { exact: true })).toBeVisible();
-  }
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
-  const blocking = results.violations.filter(
-    (violation) => violation.impact === 'serious' || violation.impact === 'critical',
-  );
-  expect(
-    blocking,
-    JSON.stringify(
-      blocking.map((v) => ({ id: v.id, nodes: v.nodes.length })),
-      null,
-      2,
-    ),
-  ).toEqual([]);
-  await page.screenshot({
-    path: `test-results/shots/design-${testInfo.project.name}.png`,
-    fullPage: true,
-  });
+test('the design page is a developer page and does not exist in a production build', async ({ page }) => {
+  const response = await page.goto('/ar/design');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByText('This page could not be found')).toBeVisible();
+
+  // And it is not offered in the navigation a learner sees.
+  await page.goto('/ar');
+  await expect(page.getByRole('link', { name: 'نظام التصميم' })).toHaveCount(0);
 });
 
 test('the bare domain opens the Arabic tree', async ({ page }) => {

@@ -1,11 +1,18 @@
+import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { Field } from '@/components/ui/field';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/states';
 
-/** The design page: tokens and base components in one place, and the four states
- *  every screen owes the reader shown side by side instead of described. */
+/**
+ * The design page: tokens and base components in one place, and the four states every
+ * screen owes the reader shown side by side instead of described.
+ *
+ * It is a page for whoever builds this app, so it does not exist in a production build:
+ * a learner who wandered in would see a page about the product rather than the product.
+ */
+export const dynamic = 'force-dynamic';
 const COLORS = [
   ['ground', 'Ground'],
   ['surface', 'Surface'],
@@ -44,6 +51,7 @@ const SHAPE = [
 
 export default async function DesignPage({ params }: { readonly params: Promise<{ locale: string }> }) {
   const { locale } = await params;
+  if (process.env.NODE_ENV === 'production') notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'design' });
 

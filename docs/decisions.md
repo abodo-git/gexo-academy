@@ -425,3 +425,19 @@ not from the last click, so it is right when someone lands on an anchor or jumps
 The other four states - loading, empty, error, ready - are a rule of every screen and are
 held elsewhere; this line exists so the next reader does not build a second answer to
 "الحالات الأربع".
+
+### The guided redo's wire from the form to the learner's page is not proven yet
+The reviewer marks which of the lesson's own criteria is missing, the service keeps only
+criteria that lesson carries (`validMissingCriteria`, three unit tests), and the learner's
+page shows them under «ما ينقص». What is not proven: that the marked criteria travel from
+the review form to that block. In the end-to-end run the reviewer's redo was saved
+(status `redo`, redirect to `done=redo`) and the learner's page showed no block, so the
+list arrived empty somewhere between the checkbox and the column. The unit tests cover the
+rule; the wire between the two pages is the open question, and the assertion is out of the
+suite until it can pass.
+
+Also recorded from the same feature: a refused criterion points at lessons that teach the
+same skill, and in this academy there are none - `goal-setting` is taught by one lesson,
+the same one. So the page says «لا درس آخر في الأكاديمية يعالج هذا بعد», which is true
+today and stops being true the moment a second lesson carries the skill, with no code
+change. That is a content gap the interface now states instead of hiding.

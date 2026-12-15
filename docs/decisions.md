@@ -1215,3 +1215,25 @@ from a return page, which is the rule that section states outright.
 Two things this caught in its own testing: an anonymous visitor pressing a plan is sent to the login page (a
 checkout belongs to a person), and the checkout route must register the configured providers itself, not rely
 on the webhook route having run first.
+
+## An invoice is a row plus the provider's receipt
+
+`/ar/account` shows the learner two things: whether their access is live, and what they paid. The second half
+comes from a `payments` table written by the webhook - one row per payment the provider reports, keyed
+`(provider, payment_id)` so a replayed delivery leaves one payment rather than two.
+
+**There is no generated PDF invoice.** Ref 08 asks the account page to show invoices, and the honest reading
+of that is the provider's own receipt (which it emails and hosts, and which is the document a refund or a tax
+claim is settled against) plus this row, which is what ties a payment to a person and a price. A PDF we drew
+ourselves would be a second, weaker record of something the provider is the authority on, and it would be the
+one we could get wrong. So the page lists date, amount, and state, and says in a line where the official
+receipt comes from.
+
+The state rule is `nextPaymentStatus`, and it is deliberately not "last event wins": a refund moves a payment
+to `refunded` and nothing moves it back, and a late `payment.failed` cannot unpick a payment that already
+succeeded. Money that arrived is a fact; a failure that arrives afterwards is a late report about a different
+attempt. A refunded row stays on the page - a refund is part of the record, not an erasure of it - and there
+is no UI that deletes a payment, because a payment record is not the learner's to erase.
+
+Every query on that page is scoped by `actor.email` from the session, never by a URL parameter, so there is no
+id to tamper with; a visitor without a session is redirected to login instead of seeing a page about nobody.

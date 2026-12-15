@@ -335,5 +335,21 @@
       "year": "per year",
       "once": "once"
     }
+  },
+  "account": {
+    "title": "My account",
+    "accessTitle": "Your access",
+    "hasAccess": "You have access to paid content.",
+    "noAccess": "No paid access yet: the free lessons are always open.",
+    "manage": "Manage your subscription",
+    "subscribe": "Subscribe",
+    "paymentsTitle": "Payments",
+    "noPayments": "No payment yet.",
+    "receiptNote": "The official receipt comes from the payment provider; this is the list of what was paid and refunded.",
+    "status": {
+      "succeeded": "paid",
+      "refunded": "refunded",
+      "failed": "failed"
+    }
   }
 }

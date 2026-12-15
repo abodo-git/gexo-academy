@@ -9,6 +9,7 @@
 import { and, eq } from 'drizzle-orm';
 import { billingEvents, entitlements } from '@/db/schema';
 import { db } from '@/lib/db';
+import { recordPayment } from './payments';
 import { type NormalizedEvent, providerFor } from './provider';
 
 export type WebhookOutcome =
@@ -58,6 +59,28 @@ export async function handleWebhook(
   if (inserted.length === 0) {
     // Seen before: answer 200 and change nothing. This is the replay case ref 08 makes mandatory.
     return { ok: true, status: 'duplicate', eventId };
+  }
+
+  // A payment event is recorded whichever direction it points: the account page is the person's own
+  // record of what they paid, and a refund is part of that record, not an erasure of it.
+  if (
+    event.type === 'payment.succeeded' ||
+    event.type === 'payment.refunded' ||
+    event.type === 'payment.failed'
+  ) {
+    await recordPayment({
+      provider: providerId,
+      paymentId: event.paymentId,
+      userId: event.userId,
+      amountMinor: event.amountMinor,
+      currency: event.currency,
+      status:
+        event.type === 'payment.succeeded'
+          ? 'succeeded'
+          : event.type === 'payment.refunded'
+            ? 'refunded'
+            : 'failed',
+    });
   }
 
   const ending = endingOf(event);

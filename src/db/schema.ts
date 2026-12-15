@@ -554,3 +554,26 @@ export const entitlements = pgTable(
   },
   (table) => [uniqueIndex('entitlements_source_key').on(table.source, table.sourceId)],
 );
+
+/** One row per payment the provider told us about.
+ *
+ *  Ref 08's invoice here is this row plus the provider's own receipt: a PDF we generated would be a
+ *  second, weaker record of something the provider is the authority on. The unique index on
+ *  (provider, payment_id) is what makes a replayed webhook leave one payment, not two. */
+export const paymentStatus = pgEnum('payment_status', ['succeeded', 'refunded', 'failed']);
+
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    provider: text('provider').notNull(),
+    paymentId: text('payment_id').notNull(),
+    userId: text('user_id').notNull(),
+    amountMinor: integer('amount_minor').notNull(),
+    currency: text('currency').notNull(),
+    status: paymentStatus('status').notNull().default('succeeded'),
+    priceId: text('price_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('payments_provider_payment_key').on(table.provider, table.paymentId)],
+);

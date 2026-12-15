@@ -30,6 +30,10 @@ const SECRET = process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret';
  *  `dispatchEvent` is deliberate: it submits the form like a click does, and unlike `click` it does
  *  not wait for the navigation. `editor.spec` owns the button itself and the page it lands on. */
 async function pressPublish(page: Page, button: Locator): Promise<string> {
+  // The button first, then the reply. Both attempts in one gate failed the other way round: the
+  // response wait started while the editor page was still loading, spent its 30s on the page, and
+  // reported a publish that had never been pressed.
+  await button.waitFor({ state: 'visible', timeout: ACTION_REPLY_MS });
   const replied = page.waitForResponse(
     (response) => response.url().includes('/api/editor/publish') && response.request().method() === 'POST',
     { timeout: ACTION_REPLY_MS },

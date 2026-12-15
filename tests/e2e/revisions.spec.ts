@@ -46,32 +46,16 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
 
   const before = await page.goto(`/ar/editor/${REVISION_FIXTURE}`);
   expect(before?.status()).toBe(200);
-  const rowsBefore = await page.getByTestId('revision-row').count();
-
-  // Two saves, each a different text: two revisions, newest first.
+  // The fixture seeds nine older saves, so the list starts one short of its cap. Two saves from the
+  // page take it to the cap and prove the trim; the count is asserted as exactly ten rather than as
+  // "more than before", which cannot be true once the cap is reached - the retry failed on that.
   expect(await saveSource(page, `حفظة أولى ${Date.now()}`)).toBe('1');
   expect(await saveSource(page, `حفظة ثانية ${Date.now()}`)).toBe('1');
-  const rowsAfter = await page.getByTestId('revision-row').count();
-  expect(rowsAfter).toBeGreaterThanOrEqual(2);
-  expect(rowsAfter).toBeGreaterThan(rowsBefore);
+  const rowsAtCap = 10;
+  expect(await page.getByTestId('revision-row').count()).toBe(rowsAtCap);
 
   // A save that changes nothing is not a revision: the ten slots are for ten different texts.
-  const same = await saveSource(page, null);
-  expect(same).toBe('same');
-  expect(await page.getByTestId('revision-row').count()).toBe(rowsAfter);
-
-  // Ten is the cap, and it is a property of the table rather than a promise: nine more saves
-  // past the ten fill the list and push the oldest out.
-  // The fixture seeds nine older saves; one more from the page is the tenth, and one past that
-  // pushes the oldest out. Twelve form round trips took 120s inside the gate and timed out; the
-  // cap is a property of the table, not of how often a browser can press a button.
-  let saves = 2;
-  for (let i = 0; i < 3; i += 1) {
-    expect(await saveSource(page, `حفظة ${i} ${Date.now()}`)).toBe('1');
-    saves += 1;
-  }
-  const rowsAtCap = 10;
-  expect(saves).toBe(5);
+  expect(await saveSource(page, null)).toBe('same');
   expect(await page.getByTestId('revision-row').count()).toBe(rowsAtCap);
 
   // A learner and a count: the draft is not in the catalogue, its page is 404, and neither

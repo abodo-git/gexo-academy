@@ -19,6 +19,8 @@ const DECLARED = [
   'src/modules/lessons/quiz.ts',
   'src/modules/assessment/bank.ts',
   'src/modules/assets/store.ts',
+  // Reads lessons to name the one a stuck step belongs to, in the where-people-got-stuck report.
+  'src/modules/community/ratings.ts',
 ];
 
 function sources(dir: string): { path: string; text: string }[] {

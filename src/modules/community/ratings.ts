@@ -13,6 +13,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { lessonRatings, lessons, lessonVersions } from '@/db/schema';
 import { db } from '@/lib/db';
 import type { Actor } from '@/lib/policy';
+import { withChallenges } from '@/modules/catalog/lesson-kind';
 
 /** How many ratings a lesson needs before its average is shown to anyone.
  *
@@ -175,7 +176,10 @@ export async function stuckReport(): Promise<readonly StuckReportRow[]> {
       title: lessons.title,
     })
     .from(lessonRatings)
-    .innerJoin(lessons, eq(lessons.id, lessonRatings.lessonId));
+    .innerJoin(lessons, eq(lessons.id, lessonRatings.lessonId))
+    // A rating can be on a challenge as well as a lesson: both are rows here, so this reader takes both
+    // kinds on purpose rather than by forgetting to choose.
+    .where(withChallenges());
 
   const counts = stuckCounts(rows);
   const byLesson = new Map<string, { slug: string; title: string }>();
@@ -202,7 +206,7 @@ async function stepNumberIn(slug: string, stepId: string): Promise<number | null
     .select({ content: lessonVersions.content })
     .from(lessons)
     .innerJoin(lessonVersions, eq(lessonVersions.lessonId, lessons.id))
-    .where(eq(lessons.slug, slug))
+    .where(and(eq(lessons.slug, slug), withChallenges()))
     .orderBy(desc(lessonVersions.version))
     .limit(1);
   const content = rows[0]?.content as { do?: { steps?: { id?: string }[] } } | undefined;

@@ -949,3 +949,29 @@ One restore was also smaller than it looked: `lesson.spec` «a step marked done�
 loop of three rounds "in case an earlier spec left it done". The test ends with the step un-done, so a
 second round can only follow a crash - one conditional undo covers exactly that, and the loop could
 cost three loads and three presses.
+
+## Measuring a navigation, and the variance that makes minutes unreadable
+
+The save was split into phases; the navigation gets the same treatment. Three numbers, all on this
+box:
+
+| where | what | number |
+| --- | --- | --- |
+| idle box, production build | one editor page load, browser | 101-261ms |
+| inside the gate | one page load, browser | 20-40s (nav log: 52,763 navigations, median 382ms, p90 6.7s, p99 27.8s, max 128.9s) |
+| inside the gate | the same request, server side | no document over 2s in either of the last two gates (`SLOW_PAGE_MS=2000`, zero `[slow-page]` lines) |
+
+So the server answers in under two seconds every time, and the browser waits twenty to forty. The
+cost is the load event - render, hydrate, and a Chromium renderer sharing one core with the Next
+server and PGlite - not a slow query and not a slow action.
+
+The variance is the part that matters for reading the last two gates:
+
+- `roles.spec:16`, unchanged code: **3.8s** in one gate, **5.1m** in the next;
+- `revisions.spec:37`, unchanged code: 3.4m, 4.1m, 5.1m across three gates;
+- the two gates before and after the work-cutting pass: 12.9m and 15.8m.
+
+A single run cannot tell a change from the noise, so the cut is justified by what it removed - two
+page loads and a three-round restore, all counted - and not by the minutes. Reading the 12.9m → 15.8m
+difference as a regression would be reading noise as a result, which is the mistake this section
+exists to prevent.

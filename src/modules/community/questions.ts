@@ -15,6 +15,7 @@ import { lessonQuestions } from '@/db/schema';
 import { db } from '@/lib/db';
 import type { Actor } from '@/lib/policy';
 import { notificationDraft, writeNotification } from './notifications';
+import { talliesFor, type VoteValue } from './votes';
 
 export const QUESTION_MIN = 10;
 export const QUESTION_MAX = 600;
@@ -37,6 +38,8 @@ export interface QuestionView {
     readonly body: string;
     readonly accepted: boolean;
     readonly answeredByMe: boolean;
+    readonly score: number;
+    readonly myVote: VoteValue | null;
   }[];
 }
 
@@ -58,6 +61,9 @@ export async function listQuestions(lessonId: string, actor: Actor | null): Prom
     .orderBy(asc(lessonQuestions.createdAt));
 
   const visible = rows.filter((row) => !row.hidden || row.userId === actor?.id);
+  // One query for every answer's score, rather than one per answer: a lesson's questions can carry many.
+  const answerIds = visible.filter((row) => row.parentId !== null).map((row) => row.id);
+  const tallies = await talliesFor(answerIds, actor?.id ?? null);
   return visible
     .filter((row) => row.parentId === null)
     .map((question) => ({
@@ -73,8 +79,20 @@ export async function listQuestions(lessonId: string, actor: Actor | null): Prom
           body: answer.body,
           accepted: answer.id === question.acceptedAnswerId,
           answeredByMe: answer.userId === actor?.id,
+          score: tallies.get(answer.id)?.score ?? 0,
+          myVote: tallies.get(answer.id)?.mine ?? null,
         })),
     }));
+}
+
+/** Who wrote an answer, for the vote rule that refuses a person voting on their own. */
+export async function answerAuthor(answerId: string): Promise<string | null> {
+  const rows = await db
+    .select({ userId: lessonQuestions.userId })
+    .from(lessonQuestions)
+    .where(eq(lessonQuestions.id, answerId))
+    .limit(1);
+  return rows[0]?.userId ?? null;
 }
 
 export type AskResult =

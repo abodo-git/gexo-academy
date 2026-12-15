@@ -174,7 +174,13 @@
     "ratingMine": "تقييمك الحالي",
     "refused_stars-range": "النجوم من ١ إلى ٥.",
     "stepLabel": "الخطوة",
-    "stuckStepPrefix": "الخطوة"
+    "stuckStepPrefix": "الخطوة",
+    "voteUp": "صوّت للجواب",
+    "voteDown": "صوّت ضد الجواب",
+    "score": "النتيجة",
+    "voted": "حُفظ تصويتك.",
+    "refused_own-answer": "لا تصوّت على جوابك.",
+    "refused_bad-value": "تصويت غير صالح."
   },
   "catalog": {
     "title": "الدروس",

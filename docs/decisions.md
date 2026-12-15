@@ -1544,3 +1544,20 @@ The link is also the kind of thing that can 404: the report is readable by anyon
 lesson's editor needs `lesson:create`. Today those are the same people, so the link is offered on every row;
 if a role is added that can read the report and not edit, the link has to be conditional. That is the next
 thing to check when the roles matrix moves.
+
+## A vote is one value, and its author cannot raise it
+
+Votes on answers are one row per person per answer - the unique index on (answer, user) is the rule - holding
++1 or -1. Pressing the direction you already chose deletes the row, which is how "undo my vote" is spelled
+without a second column, and pressing the other flips it. `voteOutcome` is the pure rule and the unit tests
+cover all three presses: none, same, opposite.
+
+**Nobody votes on their own answer.** The service refuses it (`own-answer`) and the page does not render the
+buttons, for the same reason a button that can only fail is worse than no button: a score its author can raise
+is a score no reader should trust. The route resolves the lesson through `getLessonForReading` first, so a
+lesson a person cannot read cannot be voted on either - the same guard as asking, answering and rating.
+
+The page shows one score per answer from a single query for the whole lesson rather than one per answer, and
+this unit deliberately leaves the `accepted` answer's score alone: acceptance is the asker's judgement, votes
+are everyone's, and mixing them would make the accepted answer's number mean something different from the
+others.

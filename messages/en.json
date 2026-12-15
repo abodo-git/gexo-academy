@@ -174,7 +174,13 @@
     "ratingMine": "Your rating",
     "refused_stars-range": "Stars are 1 to 5.",
     "stepLabel": "Step",
-    "stuckStepPrefix": "Step"
+    "stuckStepPrefix": "Step",
+    "voteUp": "Vote up",
+    "voteDown": "Vote down",
+    "score": "Score",
+    "voted": "Your vote is saved.",
+    "refused_own-answer": "You cannot vote on your own answer.",
+    "refused_bad-value": "That is not a vote."
   },
   "catalog": {
     "title": "Lessons",

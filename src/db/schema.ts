@@ -652,3 +652,24 @@ export const lessonRatings = pgTable(
   },
   (table) => [uniqueIndex('lesson_ratings_lesson_user_key').on(table.lessonId, table.userId)],
 );
+
+/** One vote per person per answer: +1, -1, or no row at all.
+ *
+ *  The unique index is the rule - a person's opinion of an answer is one value, not a stream of presses - and
+ *  a press on the direction already chosen deletes the row, which is how "undo my vote" is spelled without a
+ *  second column. */
+export const questionVotes = pgTable(
+  'question_votes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    questionId: uuid('question_id')
+      .notNull()
+      .references(() => lessonQuestions.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    value: integer('value').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('question_votes_question_user_key').on(table.questionId, table.userId)],
+);

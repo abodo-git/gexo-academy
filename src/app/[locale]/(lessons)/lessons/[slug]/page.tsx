@@ -52,6 +52,7 @@ export default async function LessonPage({
     readonly accepted?: string;
     readonly refused?: string;
     readonly rated?: string;
+    readonly voted?: string;
   }>;
 }) {
   const { locale, slug } = await params;
@@ -62,6 +63,7 @@ export default async function LessonPage({
     accepted: acceptedNotice,
     refused,
     rated,
+    voted,
   } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
@@ -128,6 +130,8 @@ export default async function LessonPage({
           'answer-missing': t('refused_answer-missing'),
           'not-your-question': t('refused_not-your-question'),
           'not-signed-in': t('refused_not-signed-in'),
+          'own-answer': t('refused_own-answer'),
+          'bad-value': t('refused_bad-value'),
         } as Record<string, string | undefined>
       )[refused] ?? refused)
     : null;
@@ -431,6 +435,11 @@ export default async function LessonPage({
             {t('answered')}
           </p>
         ) : null}
+        {voted ? (
+          <p role="status" data-testid="vote-saved" className="m-0">
+            {t('voted')}
+          </p>
+        ) : null}
         {acceptedNotice ? (
           <p role="status" data-testid="answer-accepted" className="m-0">
             {t('acceptedNotice')}
@@ -465,6 +474,46 @@ export default async function LessonPage({
                         className={`border-s-2 ps-3 ${answer.accepted ? 'border-[var(--accent)]' : 'border-[var(--line)]'}`}
                       >
                         <span className="text-[length:var(--fs-sm)]">{answer.body}</span>
+                        {/* One score per answer, and no button on your own: the module refuses it too, but
+                            a button that can only fail is a button that wastes a person's press. */}
+                        <span
+                          className="ms-2 text-[length:var(--fs-xs)] text-[var(--ink-muted)]"
+                          data-testid="answer-score"
+                        >
+                          {t('score')}: {answer.score}
+                        </span>
+                        {actor && !answer.answeredByMe ? (
+                          <>
+                            <form action="/api/community/votes" method="post" className="inline">
+                              <input type="hidden" name="slug" value={lesson.slug} />
+                              <input type="hidden" name="locale" value={locale} />
+                              <input type="hidden" name="answerId" value={answer.id} />
+                              <input type="hidden" name="value" value="1" />
+                              <button
+                                type="submit"
+                                aria-label={t('voteUp')}
+                                aria-pressed={answer.myVote === 1}
+                                className={`ms-2 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[length:var(--fs-xs)] ${answer.myVote === 1 ? 'border-[var(--accent)]' : 'border-[var(--line)]'}`}
+                              >
+                                ▲
+                              </button>
+                            </form>
+                            <form action="/api/community/votes" method="post" className="inline">
+                              <input type="hidden" name="slug" value={lesson.slug} />
+                              <input type="hidden" name="locale" value={locale} />
+                              <input type="hidden" name="answerId" value={answer.id} />
+                              <input type="hidden" name="value" value="-1" />
+                              <button
+                                type="submit"
+                                aria-label={t('voteDown')}
+                                aria-pressed={answer.myVote === -1}
+                                className={`ms-1 rounded-[var(--radius-sm)] border px-2 py-0.5 text-[length:var(--fs-xs)] ${answer.myVote === -1 ? 'border-[var(--warn-ink)]' : 'border-[var(--line)]'}`}
+                              >
+                                ▼
+                              </button>
+                            </form>
+                          </>
+                        ) : null}
                         {question.askedByMe && !answer.accepted ? (
                           <form action="/api/community/questions" method="post" className="mt-1">
                             <input type="hidden" name="slug" value={lesson.slug} />

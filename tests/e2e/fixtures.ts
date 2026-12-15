@@ -105,6 +105,23 @@ export const reply = {
     page.waitForURL(pattern, { timeout: ACTION_REPLY_MS }),
 };
 
+/** The one lesson the gate publishes in a track the catalogue shows.
+ *
+ *  Anonymous catalogue assertions name it instead of counting rows. A total is the assertion that breaks for
+ *  a reason unrelated to the change - a fixture in another spec, a new chapter - and the row is what the
+ *  spec is actually about. decisions.md says so in as many words. */
+export const SEARCH_FIXTURE_TITLE = 'درس عيّنة البحث';
+
+/** What an anonymous visitor sees when the only published lesson is the search fixture: that row, and no
+ *  draft anywhere, and no "nothing published" state. */
+export async function expectOnlyTheSearchFixture(page: Page): Promise<void> {
+  await reply.visible(page.getByRole('link', { name: new RegExp(SEARCH_FIXTURE_TITLE) }));
+  await expect(page.getByText('لا درس متاح لك بعد')).toHaveCount(0);
+  for (const draft of ['جرّب ست مهام قبل أن تتعلم', 'اكتب هدفك بجملة فيها رقم وموعد', 'درس العيّنة للنشر']) {
+    await expect(page.getByText(draft, { exact: false })).toHaveCount(0);
+  }
+}
+
 const SLOW_PAGE_MS = Number(process.env.SLOW_PAGE_MS ?? 2000);
 
 /** Every navigation, with the time Playwright waited for it.

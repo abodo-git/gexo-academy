@@ -1,6 +1,6 @@
 import type { Browser } from '@playwright/test';
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, expectOnlyTheSearchFixture, ownedBy, test } from './fixtures';
 
 /** Publishing, measured on the page.
  *
@@ -73,7 +73,8 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
     const visitorPage = await visitor.newPage();
     expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
     await visitorPage.goto('/ar/lessons');
-    await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
+    // The published fixture is the one row a visitor sees; this lesson is not among them.
+    await expectOnlyTheSearchFixture(visitorPage);
     await expect(visitorPage.getByText(LESSON_TITLE)).toHaveCount(0);
 
     mark('visitor done');
@@ -139,7 +140,7 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
 
     expect((await visitorPage.goto(`/ar/lessons/${PUBLISH_FIXTURE}`))?.status()).toBe(404);
     await visitorPage.goto('/ar/lessons');
-    await expect(visitorPage.getByText('لا درس متاح لك بعد')).toBeVisible();
+    await expect(visitorPage.getByText(LESSON_TITLE)).toHaveCount(0);
   } finally {
     if (needsRestore) await restoreFixture(browser);
     mark('restored');

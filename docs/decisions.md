@@ -1609,3 +1609,13 @@ would tell a reader they found a sentence they cannot see. Arabic is folded (ham
 maqsura, diacritics, tatweel), so «صفحه» finds «صفحة». The fixture track stays out of results for the same
 reason the catalogue hides it. A positive end-to-end hit needs a published lesson, which this database does
 not have outside that track; the matching rules are covered at unit level instead.
+
+## Catalogue totals are not asserted as constants
+
+The gate now publishes `zz-search-fixture` in a track the catalogue shows (`search-fixture`), so search has a
+positive end-to-end path: a spec that can only prove a refusal leaves the acceptance rule untested. The cost is
+that "the catalogue is empty for a visitor" stopped being true, and that statement was asserted in three specs
+as a fact about the whole page. Those assertions now name the rows they care about - the published fixture is
+listed, these draft titles are not - instead of counting what the catalogue holds. A total is the assertion
+that breaks for a reason unrelated to the change: a fixture another spec publishes, a chapter someone adds. Any
+future spec that wants "how many" should name the rows instead.

@@ -213,6 +213,57 @@ summary: درس عيّنة مجاني، يتساءل عليه المتعلّمو
 - أنجزتها إذا بقي العدد.
 `;
 
+/** A lesson published in a track the catalogue shows, for the search spec.
+ *
+ *  Every other fixture lives in the fixture track, which readers never see, so a search hit was not
+ *  reachable end to end: the spec could only prove that a draft is refused. This one is in a visible track on
+ *  purpose, and the catalogue's anonymous specs name it instead of counting rows, because a total is the
+ *  assertion that breaks for a reason unrelated to the change.
+ */
+const searchSource = `---
+id: zz-search-fixture
+title: درس عيّنة البحث
+track: search-fixture
+track_title: مسار العيّنة للبحث
+chapter: search
+chapter_title: البحث
+order: 1
+minutes: 2
+access: free
+skills: [search-sample]
+summary: درس عيّنة منشور في مسار ظاهر، ليجده الباحث بكلمة من نصّه.
+---
+
+## اقرأ
+
+:::callout{tone=note}
+درس عيّنة للبحث: هو الدرس المنشور الوحيد في مسار ظاهر.
+:::
+
+الميزانية الشهرية الواضحة تجعل الهدف رقمًا لا أمنية.
+
+:::now
+اكتب كلمة في صندوق البحث.
+:::
+
+## نفّذ
+
+### ابحث
+كلمة واحدة تكفي.
+
+## أثبت
+
+:::proof{kind=file accept=".txt" maxMB=2 review=manual}
+أرسل ملفًا واحدًا.
+- [ ] الملف مفتوح
+
+## تحقّق
+
+- أنجزتها إذا وجدته في البحث بكلمة من نصّه.
+- أنجزتها إذا لم يظهر أي درس مسودّة بجانبه.
+- أنجزتها إذا فتح الرابط صفحته.
+`;
+
 const paidSource = `---
 id: zz-paid-fixture
 title: درس مدفوع للعيّنة
@@ -261,6 +312,7 @@ for (const [source, note] of [
   [revisionSource, 'the revision specs need a lesson of their own'],
   [paidSource, 'the entitlement specs need a paid lesson of their own'],
   [qaSource, 'the Q&A specs need a lesson a learner can read'],
+  [searchSource, 'the search spec needs a published lesson in a visible track'],
 ] as const) {
   const built = buildLesson(source);
   if (!built.frontmatter || !built.lesson) {
@@ -293,7 +345,7 @@ const ownerRow = await db
   .limit(1);
 if (!ownerRow[0]) throw new Error('the seeded owner is missing, so the fixtures cannot be published');
 const owner = { id: ownerRow[0].id, email: ownerRow[0].email, roles: ['owner'] as const };
-for (const slug of ['zz-paid-fixture', 'zz-qa-fixture']) {
+for (const slug of ['zz-paid-fixture', 'zz-qa-fixture', 'zz-search-fixture']) {
   const row = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.slug, slug)).limit(1);
   if (!row[0]) throw new Error(`the fixture ${slug} was not imported`);
   const result = await publishLesson({ ...owner, roles: [...owner.roles] }, row[0].id);

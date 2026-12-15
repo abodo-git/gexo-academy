@@ -1404,3 +1404,23 @@ That screen is the next slice, and until it exists the group offer is a hand-wri
 The redemption counter is read here and written when a payment lands, not at checkout: the fake provider
 never reports a payment, so a counter incremented at checkout would count checkouts that no money ever
 followed. It lands with the first live provider, in the handler that already records the payment.
+
+## Coupons are issued in the dashboard, by the one role that may set a price
+
+Ref 08 puts coupon creation in the panel: «الكوبونات: تُنشأ في اللوحة وتُزامَن مع المزوّد». The pricing page
+listed coupons but nothing could create one, so the group offer in the FAQ depended on a hand-written row.
+
+`/ar/admin/pricing` now has the form, behind the same `price:manage` guard the page has always had - a learner
+gets a 404, which is what the test asserts rather than a hidden button. The form accepts **one of** a
+percentage or an amount, never both: the table has a column for each, and a row with both would make which one
+applies a matter of reading order. A percentage is 1-100 (0% is a coupon that does nothing, 100% is a free
+plan, which is a grant and not a discount). An amount needs the currency it is in. The code is normalised to
+upper case with spaces turned into dashes, because the learner types it by hand.
+
+The duplicate check is the insert, not a read: the unique index on `code` answers `exists`, so two owners
+submitting the same code at once cannot both succeed. The list shows each code, its value and what is left of
+its limit.
+
+Still open, and named so it is not forgotten: coupons are not yet synced with a provider (there is no live
+provider - that waits on the selling account's country), and the redemption count is written when a payment
+lands, not at checkout. Both land with the first real provider.

@@ -303,7 +303,18 @@
       "month": "شهريًا",
       "year": "سنويًا",
       "once": "مرة واحدة"
-    }
+    },
+    "issued": "أُصدر الكود",
+    "refused": "لم يُصدر",
+    "formTitle": "أصدر كود خصم",
+    "codeLabel": "الكود",
+    "percentLabel": "نسبة الخصم %",
+    "amountLabel": "مبلغ الخصم (بالوحدة الصغرى)",
+    "currencyLabel": "العملة",
+    "limitLabel": "أقصى عدد استخدامات (اختياري)",
+    "issue": "أصدر",
+    "remaining": "متبقٍ",
+    "unlimited": "بلا حد"
   },
   "subscribe": {
     "title": "الاشتراك",

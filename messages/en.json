@@ -303,7 +303,18 @@
       "month": "per month",
       "year": "per year",
       "once": "once"
-    }
+    },
+    "issued": "Code issued",
+    "refused": "Not issued",
+    "formTitle": "Issue a coupon",
+    "codeLabel": "Code",
+    "percentLabel": "Percent off",
+    "amountLabel": "Amount off (minor unit)",
+    "currencyLabel": "Currency",
+    "limitLabel": "Max redemptions (optional)",
+    "issue": "Issue",
+    "remaining": "left",
+    "unlimited": "no limit"
   },
   "subscribe": {
     "title": "Subscribe",

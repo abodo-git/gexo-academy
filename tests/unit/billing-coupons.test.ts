@@ -1,7 +1,7 @@
 /** A coupon's terms decide three things: whether it can be used, what it takes off, and never a
  *  negative price. All three are pure, so they are tested without a database. */
 import { describe, expect, it } from 'vitest';
-import { type CouponTerms, couponRefusal, discountedMinor } from '@/modules/billing/coupons';
+import { type CouponTerms, couponDraft, couponRefusal, discountedMinor } from '@/modules/billing/coupons';
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 
@@ -51,5 +51,58 @@ describe('a coupon', () => {
 
   it('gives the price back when it has neither term, rather than a wrong discount', () => {
     expect(discountedMinor(19_900, terms({ percentOff: null, amountOffMinor: null }))).toBe(19_900);
+  });
+});
+
+describe('the coupon form', () => {
+  it('normalises the code a person typed', () => {
+    const parsed = couponDraft({ code: ' group five ', percentOff: '20' });
+    expect(parsed.ok && parsed.draft.code).toBe('GROUP-FIVE');
+  });
+
+  it('refuses both a percentage and an amount', () => {
+    expect(couponDraft({ code: 'X1', percentOff: '20', amountOffMinor: '500', currency: 'EGP' })).toEqual({
+      ok: false,
+      reason: 'value-both',
+    });
+  });
+
+  it('refuses neither', () => {
+    expect(couponDraft({ code: 'X1' })).toEqual({ ok: false, reason: 'value-missing' });
+  });
+
+  it('keeps a percentage between 1 and 100', () => {
+    expect(couponDraft({ code: 'X1', percentOff: '0' })).toEqual({ ok: false, reason: 'percent-range' });
+    expect(couponDraft({ code: 'X1', percentOff: '101' })).toEqual({ ok: false, reason: 'percent-range' });
+    expect(couponDraft({ code: 'X1', percentOff: '100' }).ok).toBe(true);
+  });
+
+  it('needs a currency for an amount, and a positive one', () => {
+    expect(couponDraft({ code: 'X1', amountOffMinor: '5000' })).toEqual({
+      ok: false,
+      reason: 'currency-missing',
+    });
+    expect(couponDraft({ code: 'X1', amountOffMinor: '0', currency: 'EGP' })).toEqual({
+      ok: false,
+      reason: 'amount-range',
+    });
+    const ok = couponDraft({ code: 'X1', amountOffMinor: '5000', currency: 'egp', maxRedemptions: '5' });
+    expect(ok.ok && ok.draft).toMatchObject({ amountOffMinor: 5_000, currency: 'EGP', maxRedemptions: 5 });
+  });
+
+  it('refuses a limit that is not a positive whole number', () => {
+    expect(couponDraft({ code: 'X1', percentOff: '10', maxRedemptions: '0' })).toEqual({
+      ok: false,
+      reason: 'limit-range',
+    });
+    expect(couponDraft({ code: 'X1', percentOff: '10', maxRedemptions: '1.5' })).toEqual({
+      ok: false,
+      reason: 'limit-range',
+    });
+  });
+
+  it('refuses a code that is not a code', () => {
+    expect(couponDraft({ code: '!', percentOff: '10' })).toEqual({ ok: false, reason: 'code-missing' });
+    expect(couponDraft({ code: '', percentOff: '10' })).toEqual({ ok: false, reason: 'code-missing' });
   });
 });

@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createSignedTestProvider, sign } from '@/modules/billing/signed-provider';
-import { entitlementOf } from '@/modules/billing/webhook';
+import { endingOf, entitlementOf } from '@/modules/billing/webhook';
 
 const event = {
   type: 'subscription.activated' as const,
@@ -76,6 +76,44 @@ describe('which entitlement an event creates', () => {
         },
         'subscription.canceled:sub_1',
       ),
+    ).toBeNull();
+  });
+});
+
+describe('which entitlement an event ends', () => {
+  it('ends the subscription a cancellation, an expiry or a past-due notice names', () => {
+    for (const type of ['subscription.canceled', 'subscription.expired', 'subscription.past_due'] as const) {
+      expect(
+        endingOf({ type, subscriptionId: 'sub_1', userId: 'learner@sample.invalid', priceId: 'price_1' }),
+      ).toEqual({
+        source: 'subscription',
+        sourceId: 'sub_1',
+      });
+    }
+  });
+
+  it('ends the purchase a refund names', () => {
+    expect(
+      endingOf({
+        type: 'payment.refunded',
+        paymentId: 'pay_1',
+        userId: 'learner@sample.invalid',
+        amountMinor: 19900,
+        currency: 'EGP',
+      }),
+    ).toEqual({ source: 'purchase', sourceId: 'pay_1' });
+  });
+
+  it('ends nothing for the two events that open access', () => {
+    expect(endingOf(event)).toBeNull();
+    expect(
+      endingOf({
+        type: 'payment.succeeded',
+        paymentId: 'pay_1',
+        userId: 'learner@sample.invalid',
+        amountMinor: 100,
+        currency: 'EGP',
+      }),
     ).toBeNull();
   });
 });

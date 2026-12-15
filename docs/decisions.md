@@ -1174,3 +1174,23 @@ that share a skill, ordered by position and cut to nine rows before the policy f
 lesson that shares `goal-setting` took a slot and pushed the real lesson out of the list. The fix is not
 a bigger limit - it is that a fixture never claims a skill the corpus teaches: `zz-paid-fixture` now
 carries `skills: [paid-sample]`, which nothing else names, so it cannot appear in anyone's shared list.
+
+## Ending access: the row is switched off, never deleted
+
+`entitlementOf` could only open; nothing could close. Ref 08's «انتهاء الاستحقاق يحجب المحتوى فورًا»
+needs the other direction, so `endingOf` names the row an ending event reaches:
+
+- `subscription.canceled`, `subscription.expired` and `subscription.past_due` end the `subscription`
+  entitlement whose `source_id` is the subscription id;
+- `payment.refunded` ends the `purchase` entitlement whose `source_id` is the payment id;
+- the row is **updated** (`active = false`, `ends_at = now`), never deleted: it is the record of what
+  this person was once allowed to read, and a deleted row cannot answer "why did this lesson close". The
+  unique index on `(source, source_id)` still holds, so a later activation of the same subscription
+  updates the same row rather than growing a second one;
+- the replay rule is unchanged: an ending event is recorded once, and the second delivery answers
+  `duplicate` without touching anything. An ending event for a subscription we never activated is
+  recorded and changes nothing.
+
+`entitlement.spec.ts` now proves it on the page: the learner opens the paid lesson, a signed
+`subscription.canceled` arrives twice (`applied`, then `duplicate`), and the very next request for the
+same URL is 404 - closed immediately, not at the end of a period.

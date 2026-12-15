@@ -6,7 +6,7 @@
  * themselves access. A replayed event must not double anything, so the event is inserted first behind a
  * unique index, and only the delivery that actually inserted it applies the effect.
  */
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { billingEvents, entitlements } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type NormalizedEvent, providerFor } from './provider';
@@ -60,12 +60,44 @@ export async function handleWebhook(
     return { ok: true, status: 'duplicate', eventId };
   }
 
+  const ending = endingOf(event);
+  if (ending) {
+    // Ended, not deleted: the row stays as the record of what was once allowed. A row that does not
+    // exist (an unknown subscription) changes nothing, and the event is still recorded above.
+    await db
+      .update(entitlements)
+      .set({ active: false, endsAt: new Date() })
+      .where(and(eq(entitlements.source, ending.source), eq(entitlements.sourceId, ending.sourceId)));
+    return { ok: true, status: 'applied', eventId };
+  }
+
   const entitlement = entitlementOf(event, eventId);
   if (!entitlement) return { ok: true, status: 'ignored', eventId };
 
   await db.insert(entitlements).values(entitlement).onConflictDoNothing();
 
   return { ok: true, status: 'applied', eventId };
+}
+
+/** Which entitlement an event **ends**, or null when it ends none.
+ *
+ *  Ref 08: an entitlement that expires closes the content immediately, so a cancellation, an expiry, a
+ *  past-due subscription and a refund all have to reach the row that opened the door. The row is kept and
+ *  switched off, never deleted: it is the history of what this person was once allowed to read, and a
+ *  deleted row cannot answer "why did this lesson close".
+ */
+export function endingOf(
+  event: NormalizedEvent,
+): { source: 'subscription' | 'purchase'; sourceId: string } | null {
+  if (
+    event.type === 'subscription.canceled' ||
+    event.type === 'subscription.expired' ||
+    event.type === 'subscription.past_due'
+  ) {
+    return { source: 'subscription', sourceId: event.subscriptionId };
+  }
+  if (event.type === 'payment.refunded') return { source: 'purchase', sourceId: event.paymentId };
+  return null;
 }
 
 /** Whether a person has any live entitlement. The single question access asks. */

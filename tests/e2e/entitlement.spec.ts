@@ -67,6 +67,26 @@ test('a signed webhook opens a paid lesson once, and a replay changes nothing', 
     const opened = await learnerPage.goto(`/ar/lessons/${SLUG}`);
     expect(opened?.status()).toBe(200);
     await reply.visible(learnerPage.getByRole('heading', { level: 1, name: TITLE }));
+
+    // 4. A cancellation closes it immediately, and the same cancellation twice changes nothing: the
+    //    lesson is refused again on the very next request, not at the end of a period.
+    const cancelBody = JSON.stringify({
+      type: 'subscription.canceled',
+      subscriptionId: 'sub_gate_1',
+      userId: LEARNER,
+      priceId: 'price_gate_1',
+    });
+    const cancelSignature = createHmac('sha256', SECRET).update(cancelBody).digest('hex');
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const response = await learnerPage.request.post('/api/billing/webhook', {
+        headers: { 'x-signature': cancelSignature, 'content-type': 'application/json' },
+        data: cancelBody,
+      });
+      expect(response.status()).toBe(200);
+      const payload = (await response.json()) as { status: string };
+      expect(payload.status).toBe(attempt === 0 ? 'applied' : 'duplicate');
+    }
+    expect((await learnerPage.goto(`/ar/lessons/${SLUG}`))?.status()).toBe(404);
   } finally {
     if (published) {
       await ownerPage.goto('/ar/editor');

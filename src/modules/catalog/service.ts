@@ -120,6 +120,28 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
   };
 }
 
+/** Every published lesson, with the date it was published: what a sitemap lists and a crawler may index. A
+ *  draft is not in it, and neither is the gate's own fixture track. */
+export async function publishedLessonsForSitemap(): Promise<
+  readonly { readonly slug: string; readonly publishedAt: Date }[]
+> {
+  const rows = await db
+    .select({ slug: lessons.slug, publishedAt: lessons.publishedAt })
+    .from(lessons)
+    .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
+    .innerJoin(tracks, eq(tracks.id, chapters.trackId))
+    .where(
+      and(
+        eq(lessons.status, 'published'),
+        isNotNull(lessons.publishedAt),
+        lessonsOnly(),
+        ne(tracks.slug, 'test-fixtures'),
+      ),
+    )
+    .orderBy(tracks.position, chapters.position, lessons.position);
+  return rows.map((row) => ({ slug: row.slug, publishedAt: row.publishedAt as Date }));
+}
+
 export interface CatalogLesson {
   /** The row id: progress is keyed on it, so the catalogue can say "finished". */
   readonly id: string;

@@ -1688,3 +1688,18 @@ checkout that fails at the hosted page.
 Opening the merchant account is the owner's decision, not ours: the public docs name the stages (account
 creation, business and legal document review, technical integration, go-live approval, credentials) and the
 document list itself lives in the signup form, which we have not filled.
+
+## Crawlable: the sitemap, robots, and the facts of a page
+
+`/sitemap.xml` lists the fixed pages and every published lesson, in both languages, with `alternates` pointing
+the two languages at each other so one lesson is one page in two languages rather than two duplicates. It lists
+only what a visitor can open: a draft in a sitemap promises a page that answers 404, which is the one thing a
+sitemap must never do. It is built per request (`dynamic = 'force-dynamic'`) because a build-time sitemap freezes
+on the day it was compiled and cannot be built where the database is not running. `robots.txt` allows everything
+a person can reach and disallows the admin and account areas and `/api/`.
+
+Each lesson page now carries `LearningResource` structured data - name, summary, language, whether it is free,
+the academy as provider - and a canonical url with `hreflang` alternates. No `aggregateRating` is declared:
+publishing a rating about ourselves is the field that gets a site penalised when it is not backed by visible
+reviews. The absolute origin comes from `SITE_URL`, falling back to `BETTER_AUTH_URL`, because a sitemap with
+relative urls is silently ignored.

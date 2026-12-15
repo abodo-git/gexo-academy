@@ -6,6 +6,7 @@ import { ChallengeView } from '@/components/lesson/challenge-view';
 import { QuestionBank } from '@/components/lesson/question-bank';
 import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
+import { env } from '@/lib/env';
 import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { listQuestions } from '@/modules/assessment/bank';
@@ -16,6 +17,8 @@ import { listQuestions as listLearnerQuestions } from '@/modules/community/quest
 import { listRatings, myRating, ratingSummary } from '@/modules/community/ratings';
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
+import { siteOrigin } from '@/modules/seo/sitemap';
+import { lessonAlternates, lessonJsonLd } from '@/modules/seo/structured-data';
 import { markStepAction, submitProofAction } from './actions';
 
 /** A read-only lesson: what a learner reads, rendered from the stored version.
@@ -35,10 +38,17 @@ export async function generateMetadata({
 }: {
   readonly params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const { lesson } = await loadLesson(slug);
   if (!lesson) notFound();
-  return { title: lesson.title, description: lesson.summary };
+  // A canonical url and the other language, so one lesson is one page in two languages rather than two pages.
+  const origin = siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL);
+  const alternates = lessonAlternates(origin, locale, lesson.slug);
+  return {
+    title: lesson.title,
+    description: lesson.summary,
+    alternates: { canonical: alternates.canonical, languages: alternates.languages },
+  };
 }
 
 export default async function LessonPage({
@@ -162,27 +172,51 @@ export default async function LessonPage({
       ? [lesson.trackTitle, chapterCrumb]
       : [lesson.trackTitle];
 
+  // What a search engine may print about this lesson, said once in the page rather than guessed from the text.
+  const structuredData = lessonJsonLd({
+    slug: lesson.slug,
+    title: lesson.title,
+    summary: lesson.summary,
+    access: lesson.access,
+    locale,
+    origin: siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL),
+  });
+
   // A challenge is a row in `lessons`, so the proof, the queue and the reviewer's screen
   // are the same ones; only how the page reads is different.
   if (content.kind === 'challenge') {
     return (
-      <ChallengeView
-        slug={lesson.slug}
-        lesson={content}
-        locale={locale}
-        status={proofNow?.status ?? null}
-        feedback={proofNow?.feedback ?? null}
-        missing={missing}
-        labels={labels}
-        next={next}
-        action={submitProofAction}
-        assets={assets}
-      />
+      <>
+        <script
+          type="application/ld+json"
+          data-testid="lesson-structured-data"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is data, escaped by JSON.stringify
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+        <ChallengeView
+          slug={lesson.slug}
+          lesson={content}
+          locale={locale}
+          status={proofNow?.status ?? null}
+          feedback={proofNow?.feedback ?? null}
+          missing={missing}
+          labels={labels}
+          next={next}
+          action={submitProofAction}
+          assets={assets}
+        />
+      </>
     );
   }
 
   return (
     <article className="flex flex-col gap-8">
+      <script
+        type="application/ld+json"
+        data-testid="lesson-structured-data"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD is data, escaped by JSON.stringify
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <header className="border-b border-[var(--line)] pb-6">
         <p className="m-0 text-[length:var(--fs-xs)] font-semibold text-[var(--ink-faint)]">
           {trail.join(' / ')}

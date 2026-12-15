@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
+import type { Locator, Page } from '@playwright/test';
 import { signIn } from './auth';
-import { expect, ownedBy, reply, test } from './fixtures';
+import { ACTION_REPLY_MS, expect, ownedBy, reply, test } from './fixtures';
 
 /** An entitlement is the only thing that opens a paid lesson, and a replayed webhook does not double it.
  *
@@ -15,6 +16,28 @@ const LEARNER = 'learner@sample.invalid';
 const TITLE = 'درس مدفوع للعيّنة';
 const SLUG = 'zz-paid-fixture';
 const SECRET = process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret';
+
+/** Press a form's publish switch and read the reply it produces, without waiting for the page that
+ *  reply navigates to.
+ *
+ *  This spec is about what a signed webhook opens, not about how fast the editor renders. It used to
+ *  press the button and wait for `done=publish` to appear in the URL, which waits for the whole
+ *  editor page to load: that page took 55s in one gate while the POST itself answered in 2.9s, and
+ *  the wait's 30s budget (measured for a server action's reply) ran out - so the test failed at
+ *  3.1m for a reason that had nothing to do with entitlements. The redirect the POST answers with is
+ *  the same fact, read where it is produced.
+ *
+ *  `dispatchEvent` is deliberate: it submits the form like a click does, and unlike `click` it does
+ *  not wait for the navigation. `editor.spec` owns the button itself and the page it lands on. */
+async function pressPublish(page: Page, button: Locator): Promise<string> {
+  const replied = page.waitForResponse(
+    (response) => response.url().includes('/api/editor/publish') && response.request().method() === 'POST',
+    { timeout: ACTION_REPLY_MS },
+  );
+  await button.dispatchEvent('click');
+  const response = await replied;
+  return response.headers().location ?? '';
+}
 
 test('a signed webhook opens a paid lesson once, and a replay changes nothing', async ({ browser }) => {
   ownedBy('desktop');
@@ -35,8 +58,9 @@ test('a signed webhook opens a paid lesson once, and a replay changes nothing', 
     await ownerPage.goto('/ar/editor');
     const row = ownerPage.getByTestId('editor-row').filter({ hasText: TITLE });
     await reply.visible(row);
-    await row.getByRole('button', { name: 'انشر' }).click();
-    await reply.url(ownerPage, /done=publish/);
+    expect(await pressPublish(ownerPage, row.getByRole('button', { name: 'انشر' }))).toContain(
+      'done=publish',
+    );
     published = true;
 
     // Published, but still no entitlement: the page is refused, not missing.
@@ -92,8 +116,8 @@ test('a signed webhook opens a paid lesson once, and a replay changes nothing', 
       await ownerPage.goto('/ar/editor');
       const back = ownerPage.getByTestId('editor-row').filter({ hasText: TITLE });
       if ((await back.getByRole('button', { name: 'أوقف النشر' }).count()) > 0) {
-        await back.getByRole('button', { name: 'أوقف النشر' }).click();
-        await reply.url(ownerPage, /done=unpublish/);
+        // The same reply, not the same page load: cleanup must not eat the budget either.
+        await pressPublish(ownerPage, back.getByRole('button', { name: 'أوقف النشر' }));
       }
     }
     await owner.close();

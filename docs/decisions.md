@@ -1282,3 +1282,23 @@ broken rule.
 What this did not do: shorten the spec. If the flake survives the warm-up, the next honest step is to cut that
 spec's work - it signs in two people and publishes a lesson to prove an entitlement rule - and to say here
 exactly what it no longer proves.
+
+## The entitlement spec no longer publishes its own lesson
+
+`entitlement.spec` published `zz-paid-fixture` itself and unpublished it in a `finally`. The publish was not
+what it proves, and the editor page it had to open is the heaviest page in the app: at the gate's own p99 a
+navigation waited 96.6s, and in one gate the whole 180s went into that single `goto('/ar/editor')`. Two
+smaller fixes before this one (sign-in over HTTP, then reading the publish reply instead of the page load)
+each removed a real cost and neither removed the flake, because the cost was the page.
+
+So `scripts/e2e-fixture.ts` publishes the paid fixture before any spec runs, through the app's own
+`publishLesson` with the seeded owner actor - not by writing `status`/`publishedAt` by hand, which would be a
+shape no code path produces and would leave the entitlement assertions measuring a state the app cannot
+reach. The spec now signs in one learner, makes five requests and opens no editor page: 1.5s and three
+navigations on its own.
+
+**What it no longer proves:** that an owner can publish a paid lesson. `editor.spec` owns the publish button,
+the page it lands on, and the refusal an editor gets; the paid fixture goes through the same writer that spec
+exercises. **What it still proves, unchanged:** with no entitlement the paid lesson is a 404 even by its own
+URL, a signed `subscription.activated` opens it, the same event delivered twice is answered `duplicate` and
+applied once, and a cancel closes it on the very next request.

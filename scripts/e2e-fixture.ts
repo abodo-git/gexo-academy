@@ -11,8 +11,9 @@
 import './load-env.ts';
 import { eq } from 'drizzle-orm';
 import { buildLesson } from '../src/content/lmd/lesson.ts';
-import { lessonDraftRevisions, lessons, questions } from '../src/db/schema.ts';
+import { lessonDraftRevisions, lessons, questions, user } from '../src/db/schema.ts';
 import { db } from '../src/lib/db.ts';
+import { publishLesson } from '../src/modules/content/publication.ts';
 import { importLesson } from '../src/modules/lessons/import.ts';
 
 const publishSource = `---
@@ -236,6 +237,29 @@ for (const [source, note] of [
       ')',
   );
 }
+// The paid fixture is published before any spec runs, by the same writer an owner uses. It used to be
+// published by the spec that reads it, which meant opening the editor page - 96.6s at the gate's own
+// p99 - to prove something editor.spec already proves. Publishing here keeps that state produced by
+// the app's own code path, so the entitlement spec measures against a state the app can reach.
+const ownerRow = await db
+  .select({ id: user.id, email: user.email })
+  .from(user)
+  .where(eq(user.email, 'owner@sample.invalid'))
+  .limit(1);
+const paidRow = await db
+  .select({ id: lessons.id })
+  .from(lessons)
+  .where(eq(lessons.slug, 'zz-paid-fixture'))
+  .limit(1);
+if (!ownerRow[0]) throw new Error('the seeded owner is missing, so the paid fixture cannot be published');
+if (!paidRow[0]) throw new Error('the paid fixture was not imported');
+const published = await publishLesson(
+  { id: ownerRow[0].id, email: ownerRow[0].email, roles: ['owner'] },
+  paidRow[0].id,
+);
+if (!published.ok) throw new Error(`the paid fixture did not publish: ${published.reason}`);
+console.log('fixture: zz-paid-fixture published by the owner path');
+
 // One question on the revision fixture, so the gate can read the bank over the wire: the public
 // shape must carry no answer, and marking must happen on the server.
 const lessonRow = await db

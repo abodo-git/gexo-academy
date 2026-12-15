@@ -883,3 +883,36 @@ worse than no retry: it turns one slow run into a red gate.
 The spec now restores its own state at the start as well as at the end (revoke any role the newcomer
 holds, then assert), and it carries a measured 300s budget with the failing numbers in the comment.
 The rule was already written for writes; this is what it looks like when it is skipped.
+
+## Where a save's time goes: 37ms of work, 0.33s for the learner, 12-25s in the gate
+
+`revisions.spec:37` went flaky again after its budget was raised, which is the budget hiding a
+slowness instead of answering it. So the save was measured in pieces, on this box (`nproc` = 1):
+
+`scripts/measure-save.ts` runs the four things a save does, against a real database, three times:
+
+| phase | run 1 | run 2 | run 3 |
+| --- | --- | --- | --- |
+| lint | 10ms | 1ms | 2ms |
+| build | 7ms | 1ms | 1ms |
+| import (writes the version and its steps) | 46ms | 14ms | 12ms |
+| revision row | 5ms | 5ms | 5ms |
+
+37ms of work per save. Then the browser, against the production build on an idle box:
+
+| what | run 1 | run 2 | run 3 |
+| --- | --- | --- | --- |
+| open the editor | 261ms | 149ms | 101ms |
+| press save until the page says it saved | 373ms | 332ms | 314ms |
+
+So a save is a third of a second for a person on a machine that is not saturated, and the press
+timer's 12-25s inside the gate is 40-70x that, with the same code and the same database engine.
+That is contention, not the product: the gate runs a Next server, a Chromium renderer and PGlite
+(Postgres in WebAssembly) on one core, and every page of every test competes for it.
+
+Two conclusions, both acted on:
+
+- the product does not need a change to make saving fast;
+- the gate needs to do less per test. `revisions.spec` no longer opens a third browser context and a
+  third editor page to re-read two facts the open page already renders, and the tests that carry
+  their own budget say where the budget came from.

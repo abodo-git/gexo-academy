@@ -172,7 +172,9 @@
     "ratingStuck": "أكثر خطوة يتعثّر عندها الناس",
     "ratingHidden": "لا نجوم بعد: تحت الحد الأدنى للأصوات.",
     "ratingMine": "تقييمك الحالي",
-    "refused_stars-range": "النجوم من ١ إلى ٥."
+    "refused_stars-range": "النجوم من ١ إلى ٥.",
+    "stepLabel": "الخطوة",
+    "stuckStepPrefix": "الخطوة"
   },
   "catalog": {
     "title": "الدروس",

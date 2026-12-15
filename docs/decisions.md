@@ -1509,3 +1509,15 @@ The e2e proves the rule where it bites on a gate-owned lesson: one rating saves,
 the average is still withheld; a second person rates and the count moves to 2 with the stars still withheld;
 the rater sees their own rating back; a draft is refused 404. The threshold crossing itself is the unit
 test's job, where five rows cost nothing.
+
+## The rating form names steps by number, not by title
+
+The first version put each step's title in the "where did you get stuck" select, and CI went red on a test
+nobody had touched: `lesson.spec` asserts `getByText('نفّذ المهام الست')` is visible, and the select made that
+text appear twice on the page, so Playwright's strict mode refused to pick one. The lesson is not "a test was
+brittle" - the page had started repeating the lesson's own sentences inside a form, which a screen reader
+would read twice and which any locator would find twice.
+
+So the select and the summary name steps by number («الخطوة ٢»), and the value stays the step id. That is
+enough to answer the question the rating asks, and it keeps the lesson's text in one place. A test that finds
+a sentence once should keep finding it once.

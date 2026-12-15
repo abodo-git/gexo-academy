@@ -172,7 +172,9 @@
     "ratingStuck": "Step people get stuck on most",
     "ratingHidden": "No stars yet: under the minimum votes.",
     "ratingMine": "Your rating",
-    "refused_stars-range": "Stars are 1 to 5."
+    "refused_stars-range": "Stars are 1 to 5.",
+    "stepLabel": "Step",
+    "stuckStepPrefix": "Step"
   },
   "catalog": {
     "title": "Lessons",

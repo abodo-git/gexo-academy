@@ -112,7 +112,11 @@ export default async function LessonPage({
   const ratings = await listRatings(lesson.id);
   const rating = ratingSummary(ratings);
   const myRatingRow = actor ? await myRating(lesson.id, actor.id) : null;
-  const steps = content.do.steps.map((step) => ({ id: step.id ?? '', title: step.title }));
+  // The steps by id and number, not by title: the page must not repeat the lesson's own text in a form,
+  // both because a reader who cannot see it gets the same sentence twice from a screen reader and because
+  // a locator that finds a step title once should keep finding it once (lesson.spec learned that the hard
+  // way: a select of titles made getByText ambiguous and CI went red).
+  const steps = content.do.steps.map((step, index) => ({ id: step.id ?? '', number: index + 1 }));
   // The route answers with a fixed set of reasons; the page names each one instead of trusting a
   // translation key to exist for whatever string arrived.
   const refusedText = refused
@@ -569,8 +573,8 @@ export default async function LessonPage({
               </span>
               {rating.stuckStepId ? (
                 <span className="ms-2" data-testid="rating-stuck">
-                  {t('ratingStuck')}:{' '}
-                  {steps.find((step) => step.id === rating.stuckStepId)?.title ?? rating.stuckStepId}
+                  {t('ratingStuck')}: {t('stepLabel')}{' '}
+                  {steps.find((step) => step.id === rating.stuckStepId)?.number ?? rating.stuckStepId}
                 </span>
               ) : null}
             </>
@@ -620,7 +624,7 @@ export default async function LessonPage({
                 <option value="">{t('stuckNone')}</option>
                 {steps.map((step) => (
                   <option key={step.id} value={step.id}>
-                    {step.title}
+                    {t('stepLabel')} {step.number}
                   </option>
                 ))}
               </select>

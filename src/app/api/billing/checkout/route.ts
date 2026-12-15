@@ -8,13 +8,17 @@
 import { redirect } from 'next/navigation';
 import { getActor } from '@/lib/session';
 import { startCheckout } from '@/modules/billing/checkout';
-import { providerFor } from '@/modules/billing/provider';
+import { providerFor, registerConfiguredProviders } from '@/modules/billing/provider';
 
 export async function POST(request: Request): Promise<Response> {
   const form = await request.formData();
   const priceId = String(form.get('priceId') ?? '');
   const couponCode = String(form.get('couponCode') ?? '');
   const locale = String(form.get('locale') ?? 'ar') === 'en' ? 'en' : 'ar';
+
+  // The providers this deployment can use: the fake always, the signed test provider only when the gate
+  // set its secret. Registered here as well as in the webhook, because a route is its own entry point.
+  await registerConfiguredProviders();
 
   const actor = await getActor();
   if (!actor) redirect(`/${locale}/login`);

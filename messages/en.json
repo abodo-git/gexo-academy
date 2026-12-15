@@ -304,5 +304,36 @@
       "year": "per year",
       "once": "once"
     }
+  },
+  "subscribe": {
+    "title": "Subscribe",
+    "lead": "One plan opens the whole academy. Prices come from the database, and payment happens at the provider.",
+    "entitled": "You already have access.",
+    "saving": "Save {percent}% against paying monthly",
+    "choose": "Choose this plan",
+    "includesTitle": "What it includes",
+    "includesOne": "Every lesson and track, current and new.",
+    "includesTwo": "Proofs and their review, and the archive of your progress.",
+    "includesThree": "Content updates at no extra charge.",
+    "freeTier": "Or start with the free lessons",
+    "policyTitle": "Payment and refunds",
+    "refundPolicy": "Refund within 14 days of the first payment, unless you have completed more than one track.",
+    "paymentMethods": "Cards and local wallets through the payment provider. We never store your card.",
+    "faqTitle": "Short answers",
+    "faqCancelQ": "What happens when I cancel?",
+    "faqCancelA": "Your access lasts to the end of the paid period, then paid content closes immediately; your proofs and progress stay.",
+    "faqProofsQ": "Do I keep my proofs?",
+    "faqProofsA": "Yes. Your proofs and progress are yours and are not deleted when a subscription ends.",
+    "faqGroupQ": "Is there a group discount?",
+    "faqGroupA": "Yes, for groups of five or more. Write to us and we will send an offer.",
+    "pendingTitle": "Confirming payment",
+    "pendingWaiting": "The provider's confirmation has not arrived yet. Access is never opened from this page: the provider's confirmation opens it.",
+    "pendingDone": "The confirmation arrived, and access is open.",
+    "pendingCheck": "Check again",
+    "interval": {
+      "month": "per month",
+      "year": "per year",
+      "once": "once"
+    }
   }
 }

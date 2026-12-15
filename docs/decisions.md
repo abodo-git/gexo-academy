@@ -1194,3 +1194,24 @@ needs the other direction, so `endingOf` names the row an ending event reaches:
 `entitlement.spec.ts` now proves it on the page: the learner opens the paid lesson, a signed
 `subscription.canceled` arrives twice (`applied`, then `duplicate`), and the very next request for the
 same URL is 404 - closed immediately, not at the end of a period.
+
+## Phase 5, fifth delivery: the subscription page reads the rows
+
+Ref 08's design rules are the shape of `/ar/subscribe`, and the rule that matters most is «الأسعار الظاهرة
+تُقرأ من قاعدة البيانات، لا من النصوص الثابتة»: the page calls `listPricing()` and writes no amount of its
+own. The yearly saving is `yearlySavingPercent` - twelve monthly payments against the yearly one, computed
+from the minor-unit integers, and `null` rather than a made-up number when there is no monthly price or the
+yearly one is not cheaper (the seed's 19900/199000 is 17%).
+
+The page also says what a person needs before paying: a short «ما تشمله» list, the free tier as a secondary
+link, the refund window and the accepted payment methods in plain text, and three short answers (cancelling,
+keeping proofs, group discount). No countdown and no urgency, per the same section.
+
+Each price is a button posting its `priceId` to `/api/billing/checkout`. With the fake provider it lands on
+`/ar/subscribe/pending`, which is the page ref 08 describes: it reads the entitlement **once** and says
+«جارٍ تأكيد الدفع» while there is none, with one «تحقّق مرة أخرى» link - no polling loop, and no access granted
+from a return page, which is the rule that section states outright.
+
+Two things this caught in its own testing: an anonymous visitor pressing a plan is sent to the login page (a
+checkout belongs to a person), and the checkout route must register the configured providers itself, not rely
+on the webhook route having run first.

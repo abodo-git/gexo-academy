@@ -144,3 +144,18 @@ export async function findProduct(slug: string): Promise<{ id: string; title: st
     .limit(1);
   return rows[0] ?? null;
 }
+
+/** How much the yearly price saves against twelve months, as a whole percentage, from the integers.
+ *
+ *  Ref 08 asks the yearly plan to show the saving «كنسبة تحسب آليًا»: computed from the stored minor
+ *  units, never written by hand, and null when there is nothing honest to compare (no monthly price, or
+ *  a yearly one that is not cheaper). */
+export function yearlySavingPercent(
+  monthly: { amountMinor: number } | undefined,
+  yearly: { amountMinor: number } | undefined,
+): number | null {
+  if (!monthly || !yearly) return null;
+  const twelve = monthly.amountMinor * 12;
+  if (twelve <= 0 || yearly.amountMinor >= twelve) return null;
+  return Math.round(((twelve - yearly.amountMinor) / twelve) * 100);
+}

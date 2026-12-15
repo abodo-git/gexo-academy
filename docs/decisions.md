@@ -1739,3 +1739,14 @@ Two records survive, on purpose.
 The last owner cannot delete: an academy with nobody answerable for it is not a state to reach, so that case is
 refused rather than warned about. The e2e signs in a person who exists only for that spec, because it ends by
 deleting them and a seeded user the other specs rely on would make the suite order-dependent.
+
+## The installable app: a manifest with icons that resolve
+
+`/manifest.webmanifest` names the academy in Arabic (`lang: ar`, `dir: rtl`, `start_url: /ar`, `display:
+standalone`) with the product's own accent colour, and three icons: 192, 512, and a maskable 512 with the safe
+zone a launcher crops to. The mark is drawn - three ascending bars - rather than lettered, so it needs no Arabic
+shaping at build time and reads the same in both languages. The layout links the manifest and the two icons a
+phone asks for by name.
+
+The e2e fetches every icon the manifest lists instead of trusting the list: a manifest that names an icon nobody
+serves shows an install prompt that then fails, which is worse than no manifest at all.

@@ -295,6 +295,25 @@ export const questionAttempts = pgTable(
   (table) => [index('question_attempts_user_idx').on(table.userId, table.questionId, table.createdAt)],
 );
 
+/**
+ * An uploaded image, by the key a block refers to. The bytes live on disk; the row is the proof of
+ * what they are - the type sniffed from the first bytes, the size, and who uploaded them.
+ */
+export const assets = pgTable(
+  'assets',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** The block's `assetId`: lowercase words, unique, and the only thing a lesson names. */
+    key: text('key').notNull(),
+    kind: text('kind').notNull(),
+    mime: text('mime').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    createdBy: text('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('assets_key_key').on(table.key)],
+);
+
 export const auditLog = pgTable(
   'audit_log',
   {

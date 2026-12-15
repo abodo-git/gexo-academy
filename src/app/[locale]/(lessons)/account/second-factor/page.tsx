@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getActor } from '@/lib/session';
-import { secondFactorEnrolled } from '@/modules/auth/enrolment';
+import { backupCodesLeft, secondFactorEnrolled } from '@/modules/auth/enrolment';
 
 /** Enrolment: the one screen an account held at enrolment can reach, and the way out of the held state.
  *
@@ -26,11 +26,16 @@ export default async function EnrolSecondFactorPage({
 
   const enrolled = await secondFactorEnrolled(actor.id);
   if (enrolled) {
+    const left = await backupCodesLeft(actor.id);
     return (
       <div className="flex flex-col gap-4">
         <h1 className="m-0 text-[length:var(--fs-h1)]">{t('title')}</h1>
         <p className="m-0" data-testid="second-factor-already">
           {t('already')}
+        </p>
+        {/* The count, because a person who does not know how many codes are left finds out at the worst moment. */}
+        <p className="m-0 text-[var(--ink-muted)]" data-testid="second-factor-codes-left">
+          {t('codesLeft', { count: left })}
         </p>
       </div>
     );
@@ -48,7 +53,13 @@ export default async function EnrolSecondFactorPage({
 
       {refused ? (
         <p role="status" data-testid="second-factor-refused" className="m-0 text-[var(--danger)]">
-          {refused === 'code-wrong' ? t('codeWrong') : t('codeShape')}
+          {refused === 'code-wrong'
+            ? t('codeWrong')
+            : refused === 'code-used'
+              ? t('codeUsed')
+              : refused === 'too-many'
+                ? t('tooMany')
+                : t('codeShape')}
         </p>
       ) : null}
 

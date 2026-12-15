@@ -59,23 +59,78 @@ export function totpAt(secret: string, atMs: number): string {
   return String(binary % 10 ** TOTP_DIGITS).padStart(TOTP_DIGITS, '0');
 }
 
-/** Does this code belong to this secret, now? One period either side, because clocks drift by seconds. */
-export function verifyTotp(secret: string, code: string, atMs = Date.now()): boolean {
-  const given = code.trim();
-  if (!/^\d{6}$/.test(given)) return false;
-  for (const shift of [-1, 0, 1]) {
-    const expected = totpAt(secret, atMs + shift * TOTP_PERIOD_SECONDS * 1000);
-    const a = Buffer.from(expected, 'utf8');
-    const b = Buffer.from(given, 'utf8');
-    if (a.length === b.length && timingSafeEqual(a, b)) return true;
-  }
-  return false;
+/** The step a moment belongs to: which thirty-second window a code is for. */
+export function totpStep(atMs = Date.now()): number {
+  return Math.floor(atMs / 1000 / TOTP_PERIOD_SECONDS);
 }
 
-/** Ten backup codes, each eight characters: enough to get back in, few enough to write on paper. */
+/**
+ * Which step this code belongs to, or null.
+ *
+ * One period either side, because a phone's clock drifts by seconds - and no more than one, because every extra
+ * step is another thirty seconds in which a code someone glimpsed still works.
+ *
+ * It answers with the step rather than a yes, so the caller can refuse a step it has already accepted: a boolean
+ * here would leave the same code usable for the rest of its window, and nothing downstream could tell.
+ */
+export function verifyTotpStep(secret: string, code: string, atMs = Date.now()): number | null {
+  const given = code.trim();
+  if (!/^\d{6}$/.test(given)) return null;
+  const now = totpStep(atMs);
+  const b = Buffer.from(given, 'utf8');
+  let matched: number | null = null;
+  // Every candidate is compared even after a match, so the time taken does not say which step won.
+  for (const shift of [-1, 0, 1]) {
+    const step = now + shift;
+    const expected = Buffer.from(totpAt(secret, step * TOTP_PERIOD_SECONDS * 1000), 'utf8');
+    if (expected.length === b.length && timingSafeEqual(expected, b) && matched === null) matched = step;
+  }
+  return matched;
+}
+
+/** Does this code belong to this secret, now? Kept for the callers that only need the answer. */
+export function verifyTotp(secret: string, code: string, atMs = Date.now()): boolean {
+  return verifyTotpStep(secret, code, atMs) !== null;
+}
+
+/**
+ * Ten backup codes, each ten characters of the same alphabet: enough to get back in, few enough to write on paper.
+ *
+ * Ten characters is fifty bits, not the forty that eight would give: these are the one thing that works when the
+ * phone is gone, so the space they are guessed from is worth doubling four times over.
+ */
+export const BACKUP_CODE_LENGTH = 10;
+
 export function backupCodes(count = 10): string[] {
   return Array.from({ length: count }, () => {
-    const bytes = randomBytes(5);
+    const bytes = randomBytes(BACKUP_CODE_LENGTH);
+    // 256 is a multiple of 32, so taking the byte modulo the alphabet does not favour any character.
     return [...bytes].map((byte) => BASE32[byte % BASE32.length]).join('');
   });
+}
+
+/** What a person types, made comparable: case and dashes are a courtesy, not part of the code. */
+export function normalizeBackupCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z2-7]/g, '');
+}
+
+/**
+ * A backup code as the database keeps it: an HMAC under the server's own secret, never the code itself.
+ *
+ * Plain SHA-256 would not be enough - fifty bits is small enough to walk offline - so the pepper is the thing an
+ * attacker with a copy of the table does not have.
+ */
+export function hashBackupCode(code: string, pepper: string): string {
+  return createHmac('sha256', pepper).update(normalizeBackupCode(code)).digest('hex');
+}
+
+/** Which stored hash this input matches, or -1. Every hash is compared, so the time taken says nothing. */
+export function findBackupCode(hashes: readonly string[], input: string, pepper: string): number {
+  const given = Buffer.from(hashBackupCode(input, pepper), 'utf8');
+  let found = -1;
+  hashes.forEach((hash, index) => {
+    const stored = Buffer.from(hash, 'utf8');
+    if (stored.length === given.length && timingSafeEqual(stored, given) && found === -1) found = index;
+  });
+  return found;
 }

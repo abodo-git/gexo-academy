@@ -1,10 +1,11 @@
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
-import { twoFactor, user } from '@/db/schema';
+import { user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
+import { hit } from '@/lib/rate-limit';
 import { getActor } from '@/lib/session';
-import { verifyTotp } from '@/modules/auth/totp';
+import { proveCode } from '@/modules/auth/prove';
 
 /** Prove the secret once: a code from the authenticator turns the pending enrolment into a real one. */
 export async function POST(request: Request): Promise<Response> {
@@ -20,22 +21,17 @@ export async function POST(request: Request): Promise<Response> {
       303,
     );
 
-  if (!/^\d{6}$/.test(code)) return wrong('code-shape');
+  // Five tries per account per ten minutes. Against a six-digit code that makes guessing hopeless, and it is the
+  // limit a person never meets while typing a code from their own phone.
+  if (!hit(`second-factor:${actor.id}`, 5, 10 * 60 * 1000).allowed) return wrong('too-many');
 
-  const rows = await db
-    .select({ id: twoFactor.id, secret: twoFactor.secret, verified: twoFactor.verified })
-    .from(twoFactor)
-    .where(eq(twoFactor.userId, actor.id))
-    .limit(1);
-  const row = rows[0];
-  if (!row) return wrong('code-shape');
+  const result = await proveCode(actor.id, code);
+  if (result !== 'accepted') {
+    // 'spent' is its own word on purpose: it means this code was already used, which is what a person sees if they
+    // submit the same code twice - and what an attacker sees if they replay one they watched.
+    return wrong(result === 'spent' ? 'code-used' : result === 'wrong' ? 'code-wrong' : 'code-shape');
+  }
 
-  if (!verifyTotp(row.secret, code)) return wrong('code-wrong');
-
-  await db
-    .update(twoFactor)
-    .set({ verified: true })
-    .where(and(eq(twoFactor.id, row.id), eq(twoFactor.userId, actor.id)));
   await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, actor.id));
 
   const response = NextResponse.redirect(new URL(`/${locale}/account?enrolled=1`, env.BETTER_AUTH_URL), 303);

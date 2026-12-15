@@ -479,6 +479,9 @@
     "confirm": "Confirm enrolment",
     "already": "Two-step verification is already on for your account.",
     "codeWrong": "That code is not right: nothing was enabled, try the next one.",
-    "codeShape": "The code is six digits."
+    "codeShape": "The code is six digits.",
+    "codeUsed": "That code was already used. Codes work once: wait for the next one on your phone.",
+    "tooMany": "Too many tries. Wait ten minutes and try again.",
+    "codesLeft": "Backup codes left: {count}. Mint a new set before they run out."
   }
 }

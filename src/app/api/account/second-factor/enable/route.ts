@@ -5,6 +5,7 @@ import { twoFactor } from '@/db/schema';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
 import { getActor } from '@/lib/session';
+import { hashCodes } from '@/modules/auth/prove';
 import { backupCodes, generateSecret, totpUri } from '@/modules/auth/totp';
 
 /**
@@ -29,7 +30,10 @@ export async function POST(request: Request): Promise<Response> {
     id: randomUUID(),
     userId: actor.id,
     secret,
-    backupCodes: JSON.stringify(codes),
+    // The codes are shown once, in the cookie below, and only their hashes are kept: a leaked table of plain
+    // strings is ten sign-ins for whoever reads it.
+    backupCodes: JSON.stringify(hashCodes(codes)),
+    backupCodesRemaining: codes.length,
     verified: false,
   });
 

@@ -8,6 +8,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -752,6 +753,18 @@ export const twoFactor = pgTable(
     verified: boolean('verified').notNull().default(false),
     failedVerificationCount: integer('failed_verification_count').notNull().default(0),
     lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    /**
+     * The last thirty-second step this account's code was accepted for.
+     *
+     * A code is valid for every submission inside its window, so accepting one without recording the step leaves it
+     * usable by anyone who saw it - for the rest of the window, and again on the next page that asks. The caller
+     * writes this with a conditional update (`where last_used_step is null or last_used_step < step`), so two
+     * simultaneous submissions of the same code are a race the database settles rather than a read-then-write.
+     */
+    lastUsedStep: bigint('last_used_step', { mode: 'number' }),
+    /** How many backup codes are left, so a person can see when to mint a new set. The hashes are the authority;
+     *  this is the count the screens show. */
+    backupCodesRemaining: integer('backup_codes_remaining').notNull().default(0),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

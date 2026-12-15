@@ -737,3 +737,13 @@ is a server round trip that took **38.4s** inside the gate. The default sixty se
 measured 38s response plus the assertion waiting on it, so that test's budget is 120s with the
 numbers written beside it. This is the one place a timeout was raised, and it is sized to a
 measurement rather than to hope; the rule everywhere else is still to reduce the work.
+
+## Presses are measured, not just page loads
+
+The navigation log answered "which page load is slow" and could not answer "which press is slow",
+and the last three failures were presses: one click that submits a form and waits for the server took
+38.4s. `tests/e2e/fixtures.ts` now wraps the locator methods once per worker and prints any press
+over `SLOW_ACTION_MS` (default 3s) with its selector, into `/tmp/e2e-actions.log` as well as the gate
+log. The first version patched `page.click`, which specs never call - they press locators - and it
+printed nothing; the wrapper is on the locator prototype instead, and the proof is the four
+`[slow-action]` lines a run with `SLOW_ACTION_MS=1` prints.

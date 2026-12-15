@@ -51,8 +51,50 @@ function timeNavigations(page: Page): void {
   (page as unknown as { goto: typeof patched }).goto = patched;
 }
 
+/** Every click and fill, with the time it took.
+ *
+ * The navigation log answered "which page load is slow". It could not answer "which press is slow",
+ * and the last three failures were exactly that: one click that submits a form and waits for the
+ * server took 38.4s, and a proof submission timed out the same way. A press that takes longer than
+ * SLOW_ACTION_MS is printed with the control it pressed, so a timeout names the press and not only
+ * the test.
+ */
+const SLOW_ACTION_MS = Number(process.env.SLOW_ACTION_MS ?? 3000);
+export const ACTION_LOG = '/tmp/e2e-actions.log';
+
+const instrumented = Symbol('instrumented');
+
+/** Wrap the locator methods once per worker: specs press `locator.click()`, not `page.click()`, so
+ *  patching the page object measured nothing at all (the first version of this printed no lines). */
+function timeActions(page: Page): void {
+  const proto = Object.getPrototypeOf(page.locator('body')) as Record<string, unknown> & {
+    [instrumented]?: boolean;
+  };
+  if (proto[instrumented]) return;
+  proto[instrumented] = true;
+  for (const name of ['click', 'fill', 'check']) {
+    const original = proto[name] as (...args: unknown[]) => Promise<void>;
+    proto[name] = async function patched(this: unknown, ...args: unknown[]) {
+      const started = Date.now();
+      try {
+        return await original.apply(this, args);
+      } finally {
+        const took = Date.now() - started;
+        if (took >= SLOW_ACTION_MS) {
+          // A locator press carries options, not a selector: the useful part is the action and the
+          // time, and the trace holds the rest for the test that failed.
+          const selector = (this as { _selector?: string })._selector ?? '';
+          console.log(`[slow-action] ${took}ms ${name} ${selector}`.trimEnd());
+          appendFileSync(ACTION_LOG, `${took} ${name} ${selector}\n`);
+        }
+      }
+    };
+  }
+}
+
 function watch(page: Page): void {
   timeNavigations(page);
+  timeActions(page);
   page.on('requestfinished', (request) => {
     if (request.resourceType() !== 'document') return;
     const timing = request.timing();

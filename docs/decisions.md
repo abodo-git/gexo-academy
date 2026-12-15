@@ -754,3 +754,22 @@ The press timer measured review.spec's desktop contrast pass at **98.1s** inside
 that answers in milliseconds. Mobile owns the full axe sweep everywhere else in this suite, so the
 review queue now has its own mobile test that sweeps it once, and the desktop flow no longer pays for
 an accessibility pass it was not the owner of. Same pages, one owner, one sweep.
+
+## Where the gate's minutes actually go: one server action, 170x slower in company
+
+The same press was measured twice. Alone, `احفظ نسخة` in `revisions.spec` takes **66-73ms**. Inside
+the gate, the same press takes **11.3-14.3s** - and in the same run the server logged no slow query
+and no slow document. So the cost is neither the database nor the response: it is the browser
+handling a server action's reply, which re-renders the revalidated page and hydrates it, on a box
+with one core shared by the server, the database and the browser.
+
+That is the whole of the remaining flakiness: every test that submits a form pays 11-14s per
+submission, and a test with four submissions spends a minute on presses alone.
+
+Two honest levers, in order:
+- fewer server actions per test: a spec that submits four times to prove one rule should seed the
+  rest (the revision spec now does exactly that, 120s -> 8.7s);
+- a machine with more than one core. Nothing in the application needs to change for this.
+
+What is not a lever: raising timeouts (measured once, at 38.4s for a single round trip, and recorded
+where it was used), and skipping checks.

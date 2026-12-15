@@ -10,7 +10,7 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { assets } from '@/db/schema';
 import { db } from '@/lib/db';
 import { acceptImage, type ImageKind, type ImageRule, ruleFor } from '@/modules/assets/rules';
@@ -28,7 +28,7 @@ export function safeKey(key: string): string | null {
   return key;
 }
 
-export type StoreRefusal = 'bad-key' | 'too-large' | 'not-an-image' | 'empty' | 'taken';
+export type StoreRefusal = 'bad-key' | 'too-large' | 'not-an-image' | 'empty';
 
 export interface StoredAsset {
   readonly key: string;
@@ -49,20 +49,26 @@ export async function putAsset(
   const accepted = acceptImage(bytes);
   if (!accepted.ok) return { ok: false, reason: accepted.reason };
 
+  // The same key uploaded again replaces the image: an editor fixing a picture should not have to
+  // invent a new name and edit every lesson that points at the old one. The row is updated, and the
+  // file is overwritten - a second upload of the same key is a correction, not a conflict.
   const existing = await db.select({ id: assets.id }).from(assets).where(eq(assets.key, safe)).limit(1);
-  if (existing[0]) return { ok: false, reason: 'taken' };
 
   mkdirSync(ASSET_DIR, { recursive: true });
   // The file is named by the key, which `safeKey` has already proved is words and hyphens.
   writeFileSync(join(ASSET_DIR, `${safe}.${accepted.rule.extension}`), bytes);
 
-  await db.insert(assets).values({
-    key: safe,
+  const values = {
     kind: accepted.rule.kind,
     mime: accepted.rule.mime,
     byteSize: bytes.length,
     createdBy,
-  });
+  };
+  if (existing[0]) {
+    await db.update(assets).set(values).where(eq(assets.key, safe));
+  } else {
+    await db.insert(assets).values({ key: safe, ...values });
+  }
 
   return { ok: true, asset: { key: safe, rule: accepted.rule, byteSize: bytes.length } };
 }
@@ -90,6 +96,14 @@ export async function readAsset(
   } catch {
     return null;
   }
+}
+
+/** Which of these keys have bytes behind them. One query for a page, not one per image block. */
+export async function existingKeys(keys: readonly string[]): Promise<ReadonlySet<string>> {
+  const wanted = keys.map((key) => safeKey(key)).filter((key): key is string => key !== null);
+  if (wanted.length === 0) return new Set();
+  const rows = await db.select({ key: assets.key }).from(assets).where(inArray(assets.key, wanted));
+  return new Set(rows.map((row) => row.key));
 }
 
 /** Whether a lesson's image block has something to point at. Used by the renderer. */

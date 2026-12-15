@@ -27,6 +27,8 @@ export const user = pgTable('user', {
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
+  /** Set by the second-factor plugin when an account enrols a TOTP secret. */
+  twoFactorEnabled: boolean('two_factor_enabled').notNull().default(false),
   image: text('image'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -729,4 +731,29 @@ export const certificates = pgTable(
     uniqueIndex('certificates_code_key').on(table.code),
     uniqueIndex('certificates_serial_key').on(table.serial),
   ],
+);
+
+/**
+ * The second factor's own table, in the shape better-auth's `twoFactor` plugin writes.
+ *
+ * A secret per enrolled account, and the backup codes that let a person back in when the phone is gone. Both are
+ * returned to the person once and never read back out: `returned: false` in the plugin's schema is the same rule
+ * this table keeps by not having a reader anywhere in the app.
+ */
+export const twoFactor = pgTable(
+  'two_factor',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    secret: text('secret').notNull(),
+    backupCodes: text('backup_codes').notNull(),
+    /** The plugin's own bookkeeping: whether the secret was proved once at enrolment, and the attempt counter and
+     *  lockout it keeps so a six-digit code cannot be guessed by trying. */
+    verified: boolean('verified').notNull().default(false),
+    failedVerificationCount: integer('failed_verification_count').notNull().default(0),
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => [index('two_factor_secret_idx').on(table.secret), index('two_factor_user_idx').on(table.userId)],
 );

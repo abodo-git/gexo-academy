@@ -1798,3 +1798,22 @@ day it is more than one, this is the file that moves to a shared store.
 
 Past the limit the answer is a refusal, not a queue. A webhook that waits is a webhook that later does work nobody
 asked for, and the provider already retries.
+
+## The second factor: a list of roles, and the plugin underneath
+
+better-auth's `twoFactor` plugin is registered with `allowPasswordless` on, because no account here has a password -
+sign-in is a magic link - and the plugin otherwise asks for one before it will enrol a secret. Its table is in the
+schema in the plugin's own shape, including the three columns it keeps for itself: whether the secret was proved
+once, the failed-attempt counter and the lockout that stops a six-digit code being guessed by trying.
+
+Who has to use it lives in `src/modules/auth/second-factor.ts` as `SECOND_FACTOR_ROLES = ['admin', 'owner']`, and
+nothing else decides: `requiresSecondFactor`, `secondFactorState` and `signInRefusal` are pure functions with four
+unit cases, so widening the requirement to every account later is one line and not a second pass through the auth
+flow. Enrolment stays available to any account that wants it.
+
+The decision inside `signInRefusal` worth stating: an account that has enrolled is always stopped for a code, and a
+required role that has **not** enrolled is let in and told to enrol. Locking an owner out of the academy before they
+can reach the screen that enrols them would be a worse failure than one sign-in without a code.
+
+What this commit does not have, and the next one does: the enrolment screen and the verify step. Until those exist
+nobody can turn it on, so the requirement is written and tested but not yet enforced anywhere a person can see.

@@ -155,6 +155,20 @@
       "when": 1797365073454,
       "tag": "0021_narrow_kitty_pryde",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797374302386,
+      "tag": "0022_productive_lady_vermin",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797374437522,
+      "tag": "0023_bitter_quasimodo",
+      "breakpoints": true
     }
   ]
 }

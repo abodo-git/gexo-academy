@@ -1596,3 +1596,16 @@ are shown from the first one, because a path with one review has one thing to sa
 silence, not protection. The form lives on the catalogue where tracks render, so a reader reviews the path
 they just read instead of hunting for a page. Writing is a plain form post to `/api/community/track-reviews`;
 nothing here grants access, so the route needs only a session.
+
+## Search (phase 7, first item)
+
+`/ar/search` asks the catalogue's own question: a result is a lesson this reader may open, so a draft never
+appears and a paid lesson appears only with a live entitlement. Matching runs in memory over the published
+rows and their latest version's block text - one query for the rows, one for the versions - because the
+corpus is small and a text index would be a second copy of the prose to keep in step. `src/content/blocks/text.ts`
+walks the block tree for its strings instead of naming each block, so a new block joins search the day it
+ships; structural keys (a block's type, an image's src, a link's href) are skipped, because matching a URL
+would tell a reader they found a sentence they cannot see. Arabic is folded (hamza forms, taa marbuta, alef
+maqsura, diacritics, tatweel), so «صفحه» finds «صفحة». The fixture track stays out of results for the same
+reason the catalogue hides it. A positive end-to-end hit needs a published lesson, which this database does
+not have outside that track; the matching rules are covered at unit level instead.

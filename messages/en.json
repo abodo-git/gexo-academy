@@ -434,5 +434,14 @@
     "step": "Step",
     "count": "Stuck here",
     "openEditor": "Open the editor"
+  },
+  "search": {
+    "title": "Search the lessons",
+    "lead": "Type a word or a phrase: we look in titles, summaries and the lesson text, among the lessons you may open.",
+    "label": "What are you looking for?",
+    "submit": "Search",
+    "empty": "No lesson you may open holds those words.",
+    "count": "Results",
+    "capped": "(first 20)"
   }
 }

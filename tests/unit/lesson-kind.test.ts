@@ -21,6 +21,8 @@ const DECLARED = [
   'src/modules/assets/store.ts',
   // Reads lessons to name the one a stuck step belongs to, in the where-people-got-stuck report.
   'src/modules/community/ratings.ts',
+  // Search lists what a reader may open, so it asks for lessons and never a chapter's challenge.
+  'src/modules/catalog/search.ts',
 ];
 
 function sources(dir: string): { path: string; text: string }[] {

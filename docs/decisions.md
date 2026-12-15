@@ -931,3 +931,21 @@ worst case - so the work came out first:
 
 A test that needs one page and one press is as small as it gets. What is left is the number of page
 loads the suite needs, and that is a question about the gate's single core, not about any one test.
+
+## Cutting work: two page loads removed, no assertion lost
+
+Baseline before this pass (`c9d887b`, 12.9m): editor.spec 108s, lesson.spec «a step marked done» 102s,
+quiz.spec 78s, lesson.spec «a proof goes in» 78s, review.spec «404 from the queue» 72s (1.5s alone -
+that one is contention, not work). Two tests were doing a page load they did not need:
+
+- the proof test and the wrong-type test both loaded `/ar/lessons/start-01-six-tasks` and pressed the
+  same button; they are now one test that loads the page once and makes every assertion both made, in
+  the order a person meets them (wrong file refused, then sent and waiting for a reviewer);
+- `editor.spec` loaded the editor page after publishing, asserted «منشور», then loaded it again to
+  assert «منشور» before pressing «أوقف النشر». The second load is gone; the assertion stays where it
+  already passed.
+
+One restore was also smaller than it looked: `lesson.spec` «a step marked done» undid its step in a
+loop of three rounds "in case an earlier spec left it done". The test ends with the step un-done, so a
+second round can only follow a crash - one conditional undo covers exactly that, and the loop could
+cost three loads and three presses.

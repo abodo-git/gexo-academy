@@ -156,13 +156,15 @@ test('a step marked done survives a reload, because it is on the server', async 
   mark('lesson loaded');
 
   const step = page.locator('li', { hasText: 'افتح ملاحظة' }).first();
-  // Start from "not done": the gate reuses one database, and a step ticked by an earlier spec
-  // would otherwise be the state this test then fails on - it waits for a control that only
-  // exists on a step that is not yet done.
-  for (let i = 0; i < 3; i += 1) {
-    const undo = step.getByRole('button', { name: 'تراجع عن هذه الخطوة' });
-    if ((await undo.count()) === 0) break;
-    await undo.click();
+  // Start from "not done": the gate reuses one database, and a step ticked by an earlier spec - or
+  // by a run of this test that died before its last undo - would otherwise be the state this test
+  // then fails on, because it waits for a control that only exists on a step that is not yet done.
+  // One conditional undo is enough: the test ends with the step un-done, so a second round can only
+  // happen after a crash, and the loop of three cost up to three extra loads and presses for a case
+  // that the run itself never leaves behind.
+  const undoNow = step.getByRole('button', { name: 'تراجع عن هذه الخطوة' });
+  if ((await undoNow.count()) > 0) {
+    await undoNow.click();
     await page.reload();
   }
   mark('ticks cleared');
@@ -197,19 +199,29 @@ test('a step marked done survives a reload, because it is on the server', async 
   await expect(step.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toBeVisible();
 });
 
-test('a proof goes in, is stored, and says who will look at it', async ({ page }, testInfo) => {
+test('a proof file is refused when it is the wrong type, and stored when it is not', async ({
+  page,
+}, testInfo) => {
   ownedBy('desktop');
-  // The floor this test cannot go below, measured: one lesson page load (20-40s inside the gate)
-  // plus one server action (12-25s). 60s cannot cover both worst cases, so the budget is that
-  // floor with margin - and the work is at the floor too: the reload step is gone, because
-  // `review.spec` and `chain.spec` already read «بانتظار مراجعة» from a freshly loaded lesson and
-  // a proof that vanished on the next page load would fail them.
-  test.setTimeout(90_000);
-  // Named steps: when this test reaches its timeout, the report says which step ate the
-  // minute. A timeout without a step name is a guess, and this file has produced enough of
-  // those.
+  // Two checks that need the same page, so they share one load: inside the gate a lesson page
+  // costs 20-40s, and loading it twice to press the same button twice was the most expensive
+  // duplication in this file. Every assertion both tests made is here, in the order a person
+  // would meet them: the wrong file is refused, the right one is sent and waits for a reviewer.
+  //
+  // The budget is the floor: one load (20-40s) plus two presses (12-25s each) = 90s worst case.
+  test.setTimeout(120_000);
   await test.step('open the lesson', async () => {
     await page.goto('/ar/lessons/start-01-six-tasks');
+  });
+
+  await test.step('a file this lesson does not accept is refused, and the page says why', async () => {
+    await page.getByLabel('الملف').setInputFiles({
+      name: 'answers.exe',
+      mimeType: 'application/x-msdownload',
+      buffer: Buffer.from('not a proof'),
+    });
+    await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
+    await reply.visible(page.getByText('نوع الملف غير مقبول في هذا الدرس.'));
   });
 
   // The lesson's proof is a file with review=manual: it must end up waiting for a person.
@@ -239,18 +251,6 @@ test('a proof goes in, is stored, and says who will look at it', async ({ page }
       });
     }
   });
-});
-
-test('a proof file of the wrong type is refused, and says why', async ({ page }) => {
-  ownedBy('desktop');
-  await page.goto('/ar/lessons/start-01-six-tasks');
-  await page.getByLabel('الملف').setInputFiles({
-    name: 'answers.exe',
-    mimeType: 'application/x-msdownload',
-    buffer: Buffer.from('not a proof'),
-  });
-  await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
-  await reply.visible(page.getByText('نوع الملف غير مقبول في هذا الدرس.'));
 });
 
 test('a sample lesson says so on the page', async ({ page }) => {

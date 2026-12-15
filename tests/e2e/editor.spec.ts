@@ -129,10 +129,10 @@ test('a draft is invisible to a visitor, an editor cannot publish it, and the ow
       ownerPage.getByTestId('editor-row').filter({ hasText: LESSON_TITLE }).getByTestId('editor-state'),
     ).toHaveText('منشور');
 
-    // 6. Put it back: unpublished is unpublished on the page, not only in the row.
-    await ownerPage.goto('/ar/editor');
+    // 6. Put it back: unpublished is unpublished on the page, not only in the row. The editor page
+    // is the one loaded just above - it already reads «منشور», and loading it again to read the same
+    // word was a page load inside the gate for nothing.
     const backRow = ownerPage.getByTestId('editor-row').filter({ hasText: LESSON_TITLE });
-    await expect(backRow.getByTestId('editor-state')).toHaveText('منشور');
     await backRow.getByRole('button', { name: 'أوقف النشر' }).click();
     await expect(ownerPage).toHaveURL(/done=unpublish/);
     needsRestore = false;

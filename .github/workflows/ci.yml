@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run it by hand too: the E2E gate on a hosted runner is the only place its timing means
+  # anything (4 cores, zero navigations over 10s), so a person can ask for that reading without
+  # pushing a commit. See docs/decisions.md.
+  workflow_dispatch:
 
 jobs:
   gates:
@@ -51,6 +55,18 @@ jobs:
         run: npx playwright install --with-deps chrome
       - name: End to end, accessibility and RTL screenshots
         run: npm run test:e2e
+      # The latency and box lines are the gate's health reading. They print to the log, and the
+      # raw files come along so a reader can recount them instead of trusting the summary.
+      - name: Keep the gate's latency logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-latency
+          path: |
+            /tmp/e2e-nav.log
+            /tmp/e2e-actions.log
+            /tmp/e2e-load.log
+          if-no-files-found: ignore
       - name: Keep the screenshots
         if: always()
         uses: actions/upload-artifact@v4

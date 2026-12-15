@@ -1329,3 +1329,29 @@ stays), the page still passes the overflow check, and the undo still takes the s
 **What it stops proving:** that the undone state survives a page load. It now proves the undo's reply
 renders the un-ticked control, which is the same row read from the server. If the undo ever needs the
 stronger claim, it gets its own test with one load, not a fourth inside this one.
+
+## The hosted runner is the gate's timing instrument, and the local gate stays
+
+Measured on the same commit (`f69258e`), same suite, same day:
+
+| | this box | GitHub-hosted runner |
+| --- | --- | --- |
+| cores | 1 | 4 |
+| load average, start to end | 1.67 to 4.22 | 2.61 to 3.77 |
+| Playwright run | 8.2m | 50.9s |
+| navigations | 1553 | 2179 |
+| median / p90 / p99 / max | 0.4s / 5.7s / 36.2s / 36.2s | 0.2s / 0.2s / 0.2s / 0.3s |
+| navigations over 10s | 131 | 0 |
+| presses over 3s | 5 | 0 |
+| flaky | 1 (hotspot.spec:20) | 0 |
+
+So the E2E gate already runs on a hosted runner on every push to main - `ci.yml` has since the first
+commit, against a real Postgres 14 service rather than the PGlite shim, and it has been green on every push
+today - and there the gate is an instrument again: p99 0.2s, nothing over 10s, nothing flaky. The local gate
+is kept because it is the one that can be run before a push and without a network, and because the numbers
+above are only honest if the same suite runs in both places. What the local run measures is the box; what the
+hosted run measures is the app.
+
+`workflow_dispatch` was added so the reading can be asked for without pushing a commit, and the three
+latency logs (`/tmp/e2e-nav.log`, `/tmp/e2e-actions.log`, `/tmp/e2e-load.log`) are uploaded as an artifact
+beside the screenshots, so a reader can recount the summary rather than trust it.

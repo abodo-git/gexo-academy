@@ -1031,3 +1031,16 @@ name - not a query per row):
 and joins with `withChallenges()`: a challenge names an image exactly like a lesson does. The walk over
 a version's blocks is `assetKeysOf`, a pure function with its own unit test, so the rule that decides a
 delete is tested without a database.
+
+## The editor offers the keys instead of asking for them from memory
+
+`:::image{assetId=...}` used to be typed blind: an author had to remember a key that the asset page now
+lists. The editor shows those keys beside the source box, stored ones first with a thumbnail, then the
+keys this lesson names with nothing stored, marked «بلا بايتات» with the lessons that name them. The list
+is `pickableKeys`, a pure function with its own unit test, so the rule "each key once, stored first" is
+tested without a database.
+
+The button inserts the key at the cursor with `setRangeText` and leaves it selected. It does not use the
+clipboard: a refused clipboard permission would leave a keyboard user with nothing to do, and the insert
+is the thing the author actually wants. The selection that follows is the fallback - the key is right
+there to copy by hand.

@@ -1,9 +1,12 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { AssetPicker } from '@/components/editor/asset-picker';
 import { Link } from '@/i18n/navigation';
 import { type Actor, can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
+import { pickableKeys } from '@/modules/assets/picker';
+import { keysNamedByLessons, listAssets } from '@/modules/assets/store';
 import { DRAFT_COOKIE } from '@/modules/content/draft-cookie';
 import { getEditableLesson } from '@/modules/content/editor';
 import { listRevisions } from '@/modules/content/revisions';
@@ -54,6 +57,16 @@ export default async function EditLessonPage({
 
   const source = kept?.source ?? lesson.source ?? '';
   const mayPublish = can(actor, 'lesson:publish');
+  // What the author can pick instead of typing a key from memory: what is stored, and what this
+  // lesson names with nothing behind it. Two queries for the page, not one per key.
+  const storedKeys = (await listAssets()).map((asset) => asset.key);
+  const picker = pickableKeys(storedKeys, await keysNamedByLessons());
+  const pickerLabels = {
+    title: t('pickerTitle'),
+    use: t('pickerUse'),
+    noBytes: t('pickerNoBytes'),
+    empty: t('pickerEmpty'),
+  };
   const revisions = await listRevisions(actor, lesson.id);
   const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     dateStyle: 'short',
@@ -135,6 +148,7 @@ export default async function EditLessonPage({
           spellCheck={false}
           className="w-full rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface)] p-3 font-mono text-[length:var(--fs-sm)]"
         />
+        <AssetPicker keys={picker} labels={pickerLabels} />
         <label htmlFor="changeNote" className="font-semibold">
           {t('changeNote')}
         </label>

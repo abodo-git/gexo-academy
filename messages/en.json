@@ -240,7 +240,11 @@
     "revisionsEmpty": "No saves yet: the first save shows up here.",
     "restore": "Restore an earlier version",
     "restoredNotice": "An earlier version is in the editor. Nothing was saved: read it, then press \"Save a version\".",
-    "refused_missing-revision": "Not done: that revision is gone."
+    "refused_missing-revision": "Not done: that revision is gone.",
+    "pickerTitle": "Available keys",
+    "pickerUse": "Insert the key",
+    "pickerNoBytes": "no bytes",
+    "pickerEmpty": "Nothing stored yet: upload it on the images page."
   },
   "roles": {
     "title": "Roles",

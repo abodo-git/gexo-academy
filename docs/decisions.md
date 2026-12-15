@@ -1468,3 +1468,20 @@ calling it a missing section. The gate now owns a lesson a learner can read, and
 Still open, named: the notification when an answer is accepted (phase 6's acceptance line has four steps and
 this covers three), votes, moderation (`hidden` exists and is respected by the reader, nothing sets it yet),
 and the "where people got stuck" report.
+
+## The notification closes phase 6's acceptance line
+
+«سؤال ← إجابة ← قبول ← إشعار يعمل»: the fourth step is a row in `notifications`, written by `acceptAnswer`
+in the same call that accepts the answer - so a notification cannot exist for an acceptance that did not
+happen, and cannot be forgotten by a separate step. It goes to the answer's author, never to the person who
+accepted it, and never to nobody: `notificationDraft` is the pure rule and the unit test covers all three
+ways it can say no. The list shows on `/ar/me`; reading it does not mark anything read, because marking read
+is its own action and a page that silently clears its own list cannot be used to notice what arrived.
+
+Two things about the instrument, since they cost a run each. The first attempt at this unit was reverted
+because the notification never appeared, and the code was right: the build had not run. `npm run build | tail
+-1` returns tail's exit status, so a failed build reads as success and prints an empty line - silence where a
+route table should be. Builds now run with their output captured and both the exit code and the compiled
+line checked. The second: a `console.log` on the write path did not appear in the e2e run output, so the
+harness does not forward the server's stdout the way the `[slow-query]` lines suggested - a diagnostic that
+cannot be seen is not a diagnostic, and the passing spec was the instrument that finally spoke.

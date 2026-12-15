@@ -113,6 +113,13 @@
       "when": 1797346414722,
       "tag": "0015_cold_dorian_gray",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797348462572,
+      "tag": "0016_clammy_paladin",
+      "breakpoints": true
     }
   ]
 }

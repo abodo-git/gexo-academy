@@ -58,6 +58,17 @@ test('a learner asks, another answers, and only the asker can accept the answer'
     await reply.visible(accepted);
     await expect(accepted).toContainText('جواب معتمد');
     await expect(accepted.getByRole('button', { name: 'اعتمد هذا الجواب' })).toHaveCount(0);
+
+    // 4. The notification: the person whose answer was accepted hears about it, and the asker who acted
+    //    does not get one for their own action.
+    const minePage = await answererPage.goto('/ar/me');
+    expect(minePage?.status()).toBe(200);
+    const notifications = answererPage.getByTestId('notification');
+    await reply.visible(notifications.first());
+    await expect(notifications.first()).toContainText('اعتُمد جوابك');
+
+    await askerPage.goto('/ar/me');
+    await expect(askerPage.getByTestId('notification').filter({ hasText: 'اعتُمد جوابك' })).toHaveCount(0);
   } finally {
     await asker.close();
     await answerer.close();

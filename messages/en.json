@@ -203,7 +203,10 @@
     "proofsEmpty": "No proof sent yet",
     "proofsEmptyBody": "The proof is what carries you past a lesson.",
     "resumeNoneOpen": "Nothing open right now",
-    "resumeNoneOpenBody": "You have finished everything you started. Pick a new lesson from the map."
+    "resumeNoneOpenBody": "You have finished everything you started. Pick a new lesson from the map.",
+    "notificationsTitle": "Notifications",
+    "notificationsEmpty": "Nothing new.",
+    "notificationAnswerAccepted": "Your answer was accepted on a lesson question."
   },
   "challenge": {
     "badge": "Chapter task",

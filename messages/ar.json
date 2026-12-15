@@ -203,7 +203,10 @@
     "proofsEmpty": "لم ترسل إثباتًا بعد",
     "proofsEmptyBody": "الإثبات هو ما يجعلك تتجاوز الدرس.",
     "resumeNoneOpen": "لا شيء مفتوح الآن",
-    "resumeNoneOpenBody": "أكملت كل ما بدأته. اختر درسًا جديدًا من الخريطة."
+    "resumeNoneOpenBody": "أكملت كل ما بدأته. اختر درسًا جديدًا من الخريطة.",
+    "notificationsTitle": "التنبيهات",
+    "notificationsEmpty": "لا تنبيه جديد.",
+    "notificationAnswerAccepted": "اعتُمد جوابك على سؤال في درس."
   },
   "challenge": {
     "badge": "مهمة الفصل",

@@ -604,3 +604,27 @@ export const lessonQuestions = pgTable(
   },
   (table) => [index('lesson_questions_lesson_idx').on(table.lessonId, table.createdAt)],
 );
+
+/** One notification, for one person, about one thing that happened to their words.
+ *
+ *  Phase 6 asks for notifications on the Q&A path. The row is written by the same function that accepts an
+ *  answer, so the notification cannot exist without the event that caused it, and `readAt` is the only
+ *  column that changes afterwards. */
+export const notifications = pgTable(
+  'notifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    actorId: text('actor_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    questionId: uuid('question_id'),
+    lessonId: uuid('lesson_id'),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('notifications_user_idx').on(table.userId, table.createdAt)],
+);

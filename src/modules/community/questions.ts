@@ -14,6 +14,7 @@ import { and, asc, eq, isNull } from 'drizzle-orm';
 import { lessonQuestions } from '@/db/schema';
 import { db } from '@/lib/db';
 import type { Actor } from '@/lib/policy';
+import { notificationDraft, writeNotification } from './notifications';
 
 export const QUESTION_MIN = 10;
 export const QUESTION_MAX = 600;
@@ -132,14 +133,23 @@ export async function acceptAnswer(
   if (!question) return { ok: false, reason: 'question-missing' };
   if (question.userId !== actor.id) return { ok: false, reason: 'not-your-question' };
   const answers = await db
-    .select({ id: lessonQuestions.id })
+    .select({ id: lessonQuestions.id, userId: lessonQuestions.userId, lessonId: lessonQuestions.lessonId })
     .from(lessonQuestions)
     .where(and(eq(lessonQuestions.id, answerId), eq(lessonQuestions.parentId, questionId)))
     .limit(1);
-  if (!answers[0]) return { ok: false, reason: 'answer-missing' };
+  const answer = answers[0];
+  if (!answer) return { ok: false, reason: 'answer-missing' };
   await db
     .update(lessonQuestions)
     .set({ acceptedAnswerId: answerId })
     .where(eq(lessonQuestions.id, questionId));
+
+  // The person whose answer was accepted hears about it, in the same call that accepts it: a notification
+  // written by a separate step is one that can be forgotten, and one that can arrive for an acceptance that
+  // never happened.
+  const draft = notificationDraft({ actorId: actor.id, recipientId: answer.userId, kind: 'answer-accepted' });
+  console.log('[notify] draft', JSON.stringify(draft), 'actor', actor.id, 'answerBy', answer.userId);
+  if (draft)
+    console.log('[notify] wrote', await writeNotification(draft, { questionId, lessonId: answer.lessonId }));
   return { ok: true, id: answerId };
 }

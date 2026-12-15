@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui/states';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
 import { listCatalog } from '@/modules/catalog/service';
+import { listNotifications } from '@/modules/community/notifications';
 import { listResumeLessons } from '@/modules/lessons/progress';
 import { listMyProofs } from '@/modules/lessons/proofs';
 
@@ -25,6 +26,7 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
   const actor = await getActor();
   if (!actor) notFound();
 
+  const notifications = await listNotifications(actor.id);
   const [resume, catalog, proofs] = await Promise.all([
     listResumeLessons(actor, 5),
     listCatalog(actor),
@@ -46,6 +48,33 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
           {t('lead')}
         </p>
       </header>
+
+      {/* Phase 6's notification: the person whose answer was accepted hears about it here. */}
+      <section aria-labelledby="notifications" data-testid="notifications">
+        <h2 id="notifications" className="mb-3 text-[length:var(--fs-h2)]">
+          {t('notificationsTitle')}
+        </h2>
+        {notifications.length === 0 ? (
+          <p className="m-0 text-[var(--ink-muted)]">{t('notificationsEmpty')}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {notifications.map((notification) => (
+              <li
+                key={notification.id}
+                data-testid="notification"
+                className="rounded-[var(--radius-sm)] border border-[var(--line)] p-3"
+              >
+                {notification.kind === 'answer-accepted'
+                  ? t('notificationAnswerAccepted')
+                  : notification.kind}
+                <span className="ms-2 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
+                  {format.format(notification.createdAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section aria-labelledby="resume">
         <h2 id="resume" className="mb-3 text-[length:var(--fs-h2)]">

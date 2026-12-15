@@ -11,7 +11,7 @@
 import './load-env.ts';
 import { eq } from 'drizzle-orm';
 import { buildLesson } from '../src/content/lmd/lesson.ts';
-import { lessons, questions } from '../src/db/schema.ts';
+import { lessonDraftRevisions, lessons, questions } from '../src/db/schema.ts';
 import { db } from '../src/lib/db.ts';
 import { importLesson } from '../src/modules/lessons/import.ts';
 
@@ -184,6 +184,20 @@ if (lessonRow[0]) {
     })
     .onConflictDoNothing();
   console.log('fixture: two questions on zz-revision-fixture');
+
+  // Nine older saves, so the revision spec proves the ten-cap with three page saves instead of
+  // twelve. Twelve form round trips took 120s inside the gate and timed out; the cap is about the
+  // table, not about how many times a browser can press a button.
+  await db
+    .insert(lessonDraftRevisions)
+    .values(
+      Array.from({ length: 9 }, (_, index) => ({
+        lessonId: lessonRow[0]?.id ?? '',
+        source: '---\nid: zz-revision-fixture\ntitle: درس العيّنة للمراجعات\n---\n\nنصّ متغيّر: seed-' + index + '\n',
+        savedBy: 'gate',
+      })),
+    );
+  console.log('fixture: nine older saves on zz-revision-fixture');
 }
 
 process.exit(0);

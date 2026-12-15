@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { assets, lessons, lessonVersions } from '@/db/schema';
 import { db } from '@/lib/db';
-import { withChallenges } from '@/modules/catalog/lesson-kind';
 import { acceptImage, type ImageKind, type ImageRule, ruleFor } from '@/modules/assets/rules';
+import { withChallenges } from '@/modules/catalog/lesson-kind';
 
 /** Where the bytes go. A directory, not a bucket: the deployment story is a mounted volume. */
 export const ASSET_DIR = process.env.ASSET_DIR ?? '.dev/assets';

@@ -11,7 +11,11 @@ describe('a certificate code', () => {
 
   it('never spells a word and never carries a look-alike character', () => {
     // Every character of two hundred codes, not one draw: a single code says nothing about the alphabet.
-    const used = new Set(Array.from({ length: 200 }, () => newCode()).join('').split(''));
+    const used = new Set(
+      Array.from({ length: 200 }, () => newCode())
+        .join('')
+        .split(''),
+    );
     for (const character of used) expect('AEIOU01OIL'.includes(character)).toBe(false);
   });
 

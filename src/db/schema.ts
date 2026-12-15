@@ -577,3 +577,30 @@ export const payments = pgTable(
   },
   (table) => [uniqueIndex('payments_provider_payment_key').on(table.provider, table.paymentId)],
 );
+
+/** A question on a lesson, and the answers under it.
+ *
+ *  One table, one level: `parentId` points at the question an answer belongs to, and an answer is a row
+ *  with a parent. Ref 10's phase 6 asks for questions, answers, acceptance, votes and moderation; this is
+ *  the shape all of them fit, so the later columns do not need a second table.
+ *
+ *  `acceptedAnswerId` lives on the question rather than a flag on the answer: a question has at most one
+ *  accepted answer, and a flag on the answer would let two rows both claim it. */
+export const lessonQuestions = pgTable(
+  'lesson_questions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    parentId: uuid('parent_id'),
+    body: text('body').notNull(),
+    acceptedAnswerId: uuid('accepted_answer_id'),
+    hidden: boolean('hidden').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('lesson_questions_lesson_idx').on(table.lessonId, table.createdAt)],
+);

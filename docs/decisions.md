@@ -1424,3 +1424,31 @@ its limit.
 Still open, and named so it is not forgotten: coupons are not yet synced with a provider (there is no live
 provider - that waits on the selling account's country), and the redemption count is written when a payment
 lands, not at checkout. Both land with the first real provider.
+
+## A write path asks the read question, and a spec cannot claim anonymity it signed away
+
+Two defects surfaced while starting phase 6, both older than the Q&A they were found in.
+
+**The write path.** The Q&A route needs a lesson id. The obvious implementation resolves it by slug, and
+that would have let a learner post a question on a draft lesson they are refused by the page - a write that
+does not ask the read question, which is the same class as the publish switch and the paid-lesson gate this
+project has closed before. The route now resolves the lesson through `getLessonForReading`, the exact call
+the page makes, and refuses with 404 when it comes back null: a draft, a paid lesson without an entitlement,
+and a lesson that does not exist are one answer, so the two paths cannot drift. `tests/e2e/questions-guard.spec.ts`
+proves it on a draft the corpus already has - a learner is refused, the owner who may read a draft is not,
+and a slug that does not exist is refused the same way.
+
+**The instrument.** `lesson.spec` has a `beforeEach` that signs in the owner, and two of its tests read like
+anonymous checks; one is even titled «a sample lesson says so on the page». A report built on those tests
+said anonymous visitors could read the corpus lessons. They cannot: the lessons are drafts, and only people
+who edit content may read a draft. The test was fine; the file-level sign-in made its claim false, and
+nothing in the test's name said so. `tests/unit/spec-anonymity.test.ts` now fails when a spec that signs
+everyone in also has a test whose title claims an anonymous visitor, and it checks that it found at least
+one such file so the rule cannot pass by finding nothing.
+
+The lesson for both: a check is only worth what its instrument can actually observe. The guard test and the
+anonymity scan are cheap; the false confidence they replace was not.
+
+Still open in Q&A, named so it is not forgotten: the lesson page has no Q&A section yet (the route and the
+rows exist, the UI and the published-fixture flow come next), and votes, moderation and notifications are
+later units.

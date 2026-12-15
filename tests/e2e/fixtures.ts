@@ -8,8 +8,54 @@
  */
 import { appendFileSync } from 'node:fs';
 import { type Browser, test as base, expect, type Locator, type Page } from '@playwright/test';
+import { signIn } from './auth';
 
 export { expect };
+
+/** Everyone the specs sign in as, signed in once per worker before any test's clock starts.
+ *
+ * A sign-in is three HTTP requests per person. Standalone they cost about a second; in the gate
+ * they were measured at 20-50s each, because the browser, Next, the database and the test runner
+ * share one core. Inside a test that budget comes out of the test's own 180s: the failing
+ * entitlement attempt spent its first 167s on six sign-in requests and never reached its subject.
+ *
+ * Hook time is not charged to a test's timeout, and the session cache in `auth.ts` is module state
+ * that survives across spec files in a worker, so the first file pays and every later file's
+ * `signIn` is one `addCookies` plus one session check. Nothing is skipped and no budget moves:
+ * this is setup work, done where setup work belongs. */
+const FIXTURE_PEOPLE = [
+  'owner@sample.invalid',
+  'editor@sample.invalid',
+  'editor2@sample.invalid',
+  'editor3@sample.invalid',
+  'learner@sample.invalid',
+  'audit-fixture@sample.invalid',
+  'account-learner@sample.invalid',
+  'account-other@sample.invalid',
+  'roles-fixture@sample.invalid',
+  'playwright@sample.invalid',
+];
+
+let warmed: Promise<void> | null = null;
+
+base.beforeAll(async ({ browser }) => {
+  // Desktop only: it runs nearly every test, so ten people warmed once is paid back twenty times.
+  // The mobile project runs three viewport tests and its own sign-in stays inside their clocks,
+  // where it has always fitted; warming ten people there would add thirty requests to a gate that
+  // answers one in twenty seconds, to save three.
+  if (base.info().project.name !== 'desktop-1280') return;
+  warmed ??= (async () => {
+    for (const email of FIXTURE_PEOPLE) {
+      const context = await browser.newContext();
+      try {
+        await signIn(context, email);
+      } finally {
+        await context.close().catch(() => undefined);
+      }
+    }
+  })();
+  await warmed;
+});
 
 /** Which project owns a test.
  *

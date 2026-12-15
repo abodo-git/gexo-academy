@@ -24,6 +24,8 @@ export default defineConfig({
   // has not converted yet, so the class cannot come back one test at a time.
   expect: { timeout: 20_000 },
   reporter: [['list']],
+  // The gate ends with one line of what it waited for; see tests/e2e/teardown.ts.
+  globalTeardown: './tests/e2e/teardown.ts',
   use: {
     baseURL,
     channel: 'chrome',

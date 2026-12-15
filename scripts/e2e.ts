@@ -70,6 +70,11 @@ if (await portIsOpen(PORT)) {
 }
 
 rmSync(PGLITE_DIR, { recursive: true, force: true });
+// The timing logs describe one run, so one run clears them. tests/e2e/teardown.ts reads them back
+// as the gate's latency line; a cumulative file would report the box's history, not this gate.
+for (const log of ['/tmp/e2e-nav.log', '/tmp/e2e-actions.log', '/tmp/e2e-magic-links.log']) {
+  rmSync(log, { force: true });
+}
 
 const server = spawn('npx', ['tsx', 'scripts/db-server.ts'], {
   stdio: ['ignore', 'ignore', 'ignore'],

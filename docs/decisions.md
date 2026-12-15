@@ -1256,3 +1256,29 @@ with `/api/auth/get-session` rather than assumed, which is the server that owns 
 Measured: `entitlement.spec` went from 3.1m (flaky, retried) to 3.5s on its own, and the four specs run as a
 check asked for one link per person per project, not one per test. `auth.spec` still signs in through the
 login form and the verify link in a real browser: that is the flow under test there.
+
+## Setup work happens outside the test's clock, and the gate says what it waited for
+
+`entitlement.spec` flaked at 3.1m in five gates. The trace of one failing attempt says where the budget went:
+its first 167s were six HTTP requests, three per person, signing two people in, and the learner's first
+navigation started at 175.9s with four seconds of a 180s clock left. The same spec standalone takes 4.1s. The
+server answers the same requests in about a second; in the gate they cost 20-50s each, because the browser,
+Next, the database and the test runner share one core.
+
+So the sign-ins moved to `base.beforeAll` in `tests/e2e/fixtures.ts`: ten fixture people, once per desktop
+worker, before any test's clock starts. Hook time is not charged to a test, the session cache is module state
+that survives across spec files, and nothing is skipped and no budget moved - the work is the same work, done
+where setup belongs. Desktop only: it runs nearly every test, so ten warmed people are paid back twenty times,
+while the mobile project runs three viewport tests whose own sign-in has always fitted.
+
+That leaves the second half of the problem, which is bigger than the test: a box that answers in 20-50s makes
+every budget in the gate a measurement of contention. So the gate now ends with a latency line
+(`tests/e2e/teardown.ts`), printed next to the timings, from the same instrumentation the specs already carry:
+navigations with median, p90, p99 and max, presses over three seconds, sign-in links, and how many navigations
+waited over 10s. `scripts/e2e.ts` clears those logs at the start of a run, so the line describes this gate and
+not the history of the box. A reader who sees `flaky` beside that line reads an overloaded box rather than a
+broken rule.
+
+What this did not do: shorten the spec. If the flake survives the warm-up, the next honest step is to cut that
+spec's work - it signs in two people and publishes a lesson to prove an entitlement rule - and to say here
+exactly what it no longer proves.

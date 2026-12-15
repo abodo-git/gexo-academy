@@ -15,6 +15,17 @@ test('a response carries the security headers, and an embed runs without same-or
   expect(headers['permissions-policy']).toContain('camera=()');
   expect(headers['x-frame-options']).toBe('SAMEORIGIN');
 
+  // The content policy: a nonce per request, and no 'unsafe-inline' where a script could hide.
+  const policy = headers['content-security-policy'] ?? '';
+  expect(policy).toContain("script-src 'self' 'nonce-");
+  expect(policy).toContain("'strict-dynamic'");
+  expect(policy).toContain("object-src 'none'");
+  expect(policy).toContain("frame-ancestors 'self'");
+  expect(policy).not.toMatch(/script-src[^;]*unsafe-inline/);
+  // A second request is a second nonce: a reused one would let a cached page's script through.
+  const second = await page.request.get('/ar');
+  expect(second.headers()['content-security-policy']).not.toBe(policy);
+
   // The lesson that carries an embed-sim block: the frame may run scripts and may not be same-origin with us.
   await page.goto('/ar/lessons/zz-qa-fixture');
   const frame = page.locator('iframe');

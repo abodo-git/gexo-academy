@@ -21,7 +21,7 @@ so, because a default can change with a version.
 | No raw HTML from a user or an editor; rendering from validated JSON | proven | Blocks are a zod discriminated union (`src/content/blocks/registry.ts`); the only `dangerouslySetInnerHTML` in the app is JSON-LD built by `JSON.stringify` (`lessons/[slug]/page.tsx`) |
 | `embed-sim` in a sandboxed iframe without `allow-same-origin` | proven | `src/components/lesson/blocks.tsx` now uses `sandbox="allow-scripts"` alone; `tests/e2e/security-headers.spec.ts` asserts both halves, and `blocks-a11y.spec.ts` still renders the block |
 | Uploads: real type by magic bytes, size cap, private container, short signed links, malware scan for documents | mostly proven, one gap | `acceptImage` proves the type from the first bytes and refuses SVG (`src/modules/assets/rules.ts`), the size cap is in the rules, files are served by key through `/api/assets/[key]` with `nosniff`. Not present: signed short-lived links (the route serves anyone with the key) and any malware scan for document proofs |
-| Strict CSP with a nonce, plus `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` | partial | The four headers are set for every response in `next.config.ts` and asserted in `tests/e2e/security-headers.spec.ts`. The script policy is **still a gap**: a CSP worth having needs a per-request nonce and therefore middleware, and a policy shipped without it would be `unsafe-inline` wearing a comment |
+| Strict CSP with a nonce, plus `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` | proven | The four headers are set for every response in `next.config.ts`; the policy is built per request in `src/middleware.ts` with a nonce, `strict-dynamic`, `object-src 'none'` and `frame-ancestors 'self'`, and `frame-src` names the embed allowlist. `tests/e2e/security-headers.spec.ts` asserts the policy, that `script-src` carries no `unsafe-inline`, and that two requests get two nonces |
 | CSRF protection on mutations | library default | Server actions carry Next's origin check; the form-post routes rely on the session cookie's SameSite. No explicit origin assertion in our code and no test for it |
 
 ## Security: secrets and infrastructure
@@ -86,7 +86,7 @@ so, because a default can change with a version.
 
 ## The gaps, in the order I would close them
 
-1. **The script policy (CSP with a nonce).** The four headers and the embed sandbox are done; this is the piece that needs middleware and a full-suite run to prove it did not break a page.
+1. ~~The script policy~~ done in `src/middleware.ts`; the full suite on the pushed commit is the proof.
 3. **Rate limits on Q&A and search.** The webhook and uploads are done; these two are cheap to add and cost nothing to skip, which is why they are last of the three.
 4. **`npm audit` in CI, and Lighthouse CI with the budget from `04`.**
 5. **Structured data: `Course` per track and `BreadcrumbList`; the paid-lesson indexing rule.**

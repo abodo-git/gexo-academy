@@ -37,6 +37,15 @@ const SAMPLE = [
     email: 'admin-unenrolled@sample.invalid',
     role: 'admin' as const,
   },
+  // A third admin, for the enrolment spec: that spec ends with the account enrolled, so it must not share a person
+  // with the spec that proves the held state - spec files run in alphabetical order, and the enrolled one would
+  // silently disarm the other.
+  {
+    id: 'sample-admin-enrolling',
+    name: 'Sample Admin Enrolling',
+    email: 'admin-enrolling@sample.invalid',
+    role: 'admin' as const,
+  },
 ];
 
 async function main(): Promise<void> {

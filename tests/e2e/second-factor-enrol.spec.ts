@@ -9,7 +9,9 @@ import { expect, ownedBy, reply, test } from './fixtures';
  *  would, confirm, and then reach a page that only a privileged role can open. Without this flow the held state is
  *  a lockout, which is why it has to exist before anything is deployed.
  */
-const ADMIN = 'admin-unenrolled@sample.invalid';
+// Its own person, not the one the held spec uses: this spec ends with the account enrolled, and a shared person
+// would disarm the held spec the moment both ran in the same gate.
+const ADMIN = 'admin-enrolling@sample.invalid';
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 

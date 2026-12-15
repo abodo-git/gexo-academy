@@ -1657,3 +1657,34 @@ ever be finished. Two reasons, both now fixed in `syncCompletion`: a challenge r
 has no tickable steps, so the "every step done" half of the rule was unsatisfiable; and a person who sent a
 proof without ticking anything had no progress row at all, so the rule returned false before it looked at the
 proof. A challenge is now complete on an accepted proof, and the row is created when it is missing.
+
+## The payment provider: Paymob, and the three ruled out
+
+The product must not be tied to a provider (ref 08), so the boundary shipped first and the fake provider is
+still the only one the tests drive. This is the choice of the first live one, and each ruled-out reason is the
+provider's own current page rather than a remembered list.
+
+| Provider | Verdict | Evidence |
+| --- | --- | --- |
+| Tap | ruled out | Their support page says they "currently do not accept any new merchants from Egypt, Jordan, or Lebanon" - https://support.tap.company/en/support/solutions/articles/153000140298-what-countries-are-supported-by-tap-payments- (modified 28 Apr 2025). |
+| Stripe | ruled out | Egypt is absent from the global availability list - https://stripe.com/global. |
+| Fawry | fallback | Egyptian and real (Fawry Accept, https://www.fawry.com/business/acceptance/online-checkout/), but onboarding is sales-led rather than self-serve, so it is the second attempt and not the first. |
+| Paymob | chosen | Written for an Egypt merchant account: regional base URL `accept.paymob.com`, Egypt-only methods (wallets, valU, Sympl), merchant account plus completed business verification (https://developers.paymob.com/paymob-docs/getting-started/overview, 3 Aug 2026; https://developers.paymob.com/paymob-docs/getting-started/integration-checklist, 14 Jul 2026). |
+
+`src/modules/billing/paymob.ts` implements it behind the existing interface: the intention API takes the secret
+key as `Authorization: Token …` and answers with a client secret that launches the hosted checkout
+(https://developers.paymob.com/paymob-docs/developers/intention-apis/create-intention, 15 Oct 2026), and the
+transaction callback is authenticated by HMAC-SHA512 over the values of a fixed key list in the documented order
+(https://developers.paymob.com/paymob-docs/developers/webhook-callbacks-and-hmac/hmac/hmac-transaction-callback,
+1 Jun 2026). The order is a constant with a test asserting it field by field, because a verifier that
+concatenates the right values in the wrong order verifies nothing and a lenient one accepts forged payments.
+`CheckoutInput` now carries the amount and currency: a provider is never asked to work out a price, and a coupon
+is still checked on our side before it hears about one.
+
+The provider is registered only when `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET` and
+`PAYMOB_INTEGRATION_IDS` are all set, so a half-configured deployment has no Paymob to select instead of a
+checkout that fails at the hosted page.
+
+Opening the merchant account is the owner's decision, not ours: the public docs name the stages (account
+creation, business and legal document review, technical integration, go-live approval, credentials) and the
+document list itself lives in the signup form, which we have not filled.

@@ -43,6 +43,8 @@ describe('the fake provider', () => {
       userId: 'user-1',
       priceId: 'price-1',
       couponCode: 'LAUNCH',
+      amountMinor: 49_900,
+      currency: 'EGP',
       successUrl: '/ar/subscribe/done',
       cancelUrl: '/ar/subscribe',
     });
@@ -53,6 +55,8 @@ describe('the fake provider', () => {
         userId: 'user-1',
         priceId: 'price-1',
         couponCode: 'LAUNCH',
+        amountMinor: 49_900,
+        currency: 'EGP',
         successUrl: '/ar/subscribe/done',
         cancelUrl: '/ar/subscribe',
       },

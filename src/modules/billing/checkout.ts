@@ -78,6 +78,8 @@ export async function startCheckout(
   const checkout: CheckoutInput = {
     userId: input.userId,
     priceId: price.id,
+    amountMinor,
+    currency: price.currency,
     ...(couponCode ? { couponCode } : {}),
     successUrl: urls.successUrl,
     cancelUrl: urls.cancelUrl,

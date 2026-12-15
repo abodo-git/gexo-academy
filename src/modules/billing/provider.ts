@@ -16,6 +16,9 @@ export interface CheckoutInput {
   readonly userId: string;
   readonly priceId: string;
   readonly couponCode?: string;
+  /** What to charge, already discounted and already checked: a provider is never asked to work out a price. */
+  readonly amountMinor: number;
+  readonly currency: string;
   readonly successUrl: string;
   readonly cancelUrl: string;
 }
@@ -111,7 +114,29 @@ export function providerFor(id: string): BillingProvider {
  */
 export async function registerConfiguredProviders(): Promise<void> {
   const secret = process.env.BILLING_TEST_SECRET;
-  if (!secret) return;
-  const { createSignedTestProvider } = await import('./signed-provider');
-  registerProvider(createSignedTestProvider(secret));
+  if (secret) {
+    const { createSignedTestProvider } = await import('./signed-provider');
+    registerProvider(createSignedTestProvider(secret));
+  }
+
+  // The live provider exists only when its keys do. Without them there is no Paymob to select, and a checkout
+  // asked for it is a named error rather than a charge against a half-configured account.
+  const paymobSecret = process.env.PAYMOB_SECRET_KEY;
+  const paymobPublic = process.env.PAYMOB_PUBLIC_KEY;
+  const paymobHmac = process.env.PAYMOB_HMAC_SECRET;
+  const integrations = (process.env.PAYMOB_INTEGRATION_IDS ?? '')
+    .split(',')
+    .map((id) => Number(id.trim()))
+    .filter((id) => Number.isInteger(id) && id > 0);
+  if (paymobSecret && paymobPublic && paymobHmac && integrations.length > 0) {
+    const { createPaymobProvider } = await import('./paymob');
+    registerProvider(
+      createPaymobProvider({
+        secretKey: paymobSecret,
+        publicKey: paymobPublic,
+        hmacSecret: paymobHmac,
+        integrationIds: integrations,
+      }),
+    );
+  }
 }

@@ -28,6 +28,15 @@ const SAMPLE = [
     email: 'editor3@sample.invalid',
     role: 'editor' as const,
   },
+  // An admin who has NOT enrolled a second factor. The owner above counts as enrolled so the gate can publish;
+  // this one exists so the held state is testable - a required role that has not enrolled keeps no privileged role
+  // until it does, and a suite that only ever saw enrolled privileged accounts would hide that.
+  {
+    id: 'sample-admin-unenrolled',
+    name: 'Sample Admin Unenrolled',
+    email: 'admin-unenrolled@sample.invalid',
+    role: 'admin' as const,
+  },
 ];
 
 async function main(): Promise<void> {

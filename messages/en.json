@@ -435,7 +435,8 @@
     "deleteConfirmLabel": "Type your email to confirm",
     "deleteAction": "Delete my account",
     "deleteMismatch": "That is not your email: nothing was deleted.",
-    "deleteRefusedOther": "Nothing was deleted."
+    "deleteRefusedOther": "Nothing was deleted.",
+    "secondFactorHeld": "Your role requires a second factor and it is not switched on yet: your privileged abilities are paused until you enable it."
   },
   "insights": {
     "title": "Where people got stuck",

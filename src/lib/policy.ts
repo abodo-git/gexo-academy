@@ -32,7 +32,10 @@ export type Action =
 export interface Actor {
   readonly id: string;
   readonly email: string;
+  /** The roles this request may act with. A required second factor that has not been enrolled leaves these short. */
   readonly roles: readonly Role[];
+  /** The roles the person actually holds, before any withholding: the account page needs them to say why. */
+  readonly grantedRoles?: readonly Role[];
 }
 
 export type Resource =

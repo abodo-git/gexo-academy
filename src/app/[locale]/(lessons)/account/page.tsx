@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
+import { secondFactorEnrolled } from '@/modules/auth/enrolment';
+import { pendingSecondFactor } from '@/modules/auth/second-factor';
 import { hasEntitlement } from '@/modules/billing/access';
 import { listPayments } from '@/modules/billing/payments';
 import { formatMoney } from '@/modules/billing/pricing';
@@ -27,6 +29,11 @@ export default async function AccountPage({
   if (!actor) redirect(`/${locale}/login`);
 
   const entitled = await hasEntitlement(actor.email);
+
+  // The held state, said in one sentence rather than shown as a refusal somewhere else. An account in a required
+  // role that has not enrolled keeps no privileged role, so this is the only place it learns why.
+  const enrolled = await secondFactorEnrolled(actor.id);
+  const held = pendingSecondFactor({ roles: actor.grantedRoles ?? actor.roles, enrolled });
   const rows = await listPayments(actor.email);
 
   return (
@@ -35,6 +42,16 @@ export default async function AccountPage({
         <h1 className="m-0 text-[length:var(--fs-h1)]">{t('title')}</h1>
         <p className="mt-2 mb-0 text-[var(--ink-muted)]">{actor.email}</p>
       </header>
+
+      {held ? (
+        <p
+          role="status"
+          data-testid="second-factor-held"
+          className="m-0 rounded-[var(--radius)] border border-[var(--danger)] p-3 text-[var(--danger)]"
+        >
+          {t('secondFactorHeld')}
+        </p>
+      ) : null}
 
       <section>
         <h2 className="text-[length:var(--fs-h3)] font-bold">{t('accessTitle')}</h2>

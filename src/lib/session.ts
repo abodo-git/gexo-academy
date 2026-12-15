@@ -4,7 +4,8 @@
  */
 import { eq } from 'drizzle-orm';
 import { headers } from 'next/headers';
-import { user, userRoles } from '@/db/schema';
+import { userRoles } from '@/db/schema';
+import { secondFactorEnrolled } from '@/modules/auth/enrolment';
 import { pendingSecondFactor, rolesWhilePending } from '@/modules/auth/second-factor';
 import { auth } from './auth';
 import { db } from './db';
@@ -20,7 +21,7 @@ export async function getActor(): Promise<Actor | null> {
     .where(eq(userRoles.userId, current.user.id));
 
   const granted = rows.map((row) => row.role as Role);
-  const enrolled = await isSecondFactorEnrolled(current.user.id);
+  const enrolled = await secondFactorEnrolled(current.user.id);
 
   // The grace the owner asked for, in one place: a required role that has not enrolled keeps no privileged role,
   // so every capability in the product refuses by the rule it already had. Nothing here has to be remembered by
@@ -35,15 +36,6 @@ export async function getActor(): Promise<Actor | null> {
     id: current.user.id,
     email: current.user.email,
     roles: rolesWhilePending({ roles: granted, enrolled }),
+    grantedRoles: granted,
   };
-}
-
-/** Whether this account has proved a TOTP secret once. One column read; false for an account that never enrolled. */
-async function isSecondFactorEnrolled(userId: string): Promise<boolean> {
-  const rows = await db
-    .select({ enabled: user.twoFactorEnabled })
-    .from(user)
-    .where(eq(user.id, userId))
-    .limit(1);
-  return rows[0]?.enabled ?? false;
 }

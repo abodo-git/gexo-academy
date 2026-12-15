@@ -435,7 +435,8 @@
     "deleteConfirmLabel": "اكتب بريدك لتأكيد الحذف",
     "deleteAction": "احذف حسابي",
     "deleteMismatch": "البريد لا يطابق حسابك: لم يُحذف شيء.",
-    "deleteRefusedOther": "لم يُحذف شيء."
+    "deleteRefusedOther": "لم يُحذف شيء.",
+    "secondFactorHeld": "دورك يتطلّب تحقّقًا بخطوتين، ولم تُفعّله بعد: صلاحياتك موقوفة حتى تُفعّله."
   },
   "insights": {
     "title": "أين تعثّر الناس",

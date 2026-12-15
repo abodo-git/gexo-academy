@@ -1834,3 +1834,18 @@ than passing silently.
 
 The gate's seeded owner counts as enrolled, because a gate whose owner cannot publish tests nothing; the e2e specs
 that use the owner are the proof that the withholding is scoped to the unenrolled case.
+
+## The held state says why, in one sentence
+
+An account in a required role that has not enrolled keeps no privileged role, so the refusal it meets on a
+privileged page is indistinguishable from a learner's. That is the right enforcement and a bad experience on its
+own, so the account page carries one sentence: your role requires a second factor, it is not switched on, your
+privileged abilities are paused until you do. `Actor.grantedRoles` exists for that sentence - `roles` is what the
+request may act with, `grantedRoles` is what the person holds - so the page can explain a withholding that the
+actor itself no longer shows.
+
+The sentence deliberately promises nothing the product cannot yet do: the enrolment screen is the next slice, and
+copy that says "enable it here" before that screen exists would be a broken link in words.
+
+The seed now has an admin who is **not** enrolled, because the seeded owner counts as enrolled so the gate can
+publish, and a suite that only ever saw enrolled privileged accounts would never exercise the held state.

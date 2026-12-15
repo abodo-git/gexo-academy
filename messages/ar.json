@@ -461,5 +461,10 @@
     "track": "المسار",
     "issued": "تاريخ الإصدار",
     "serial": "الرقم التسلسلي"
+  },
+  "summaryImage": {
+    "criteriaTitle": "تنجح إذا",
+    "brand": "أكاديمية جيكسو",
+    "minutes": "{minutes} دقائق"
   }
 }

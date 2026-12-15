@@ -57,6 +57,8 @@ export interface LessonView {
   readonly sample: boolean;
   readonly access: 'free' | 'paid';
   readonly published: boolean;
+  /** How long the lesson says it takes: the poster prints it, and a card could. */
+  readonly estMinutes: number;
   readonly trackTitle: string;
   readonly chapterTitle: string;
   readonly content: Lesson;
@@ -75,6 +77,7 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
       access: lessons.access,
       status: lessons.status,
       publishedAt: lessons.publishedAt,
+      estMinutes: lessons.estMinutes,
       trackTitle: tracks.title,
       chapterTitle: chapters.title,
     })
@@ -114,6 +117,7 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
     sample: row.sample,
     access: row.access,
     published,
+    estMinutes: row.estMinutes,
     trackTitle: row.trackTitle,
     chapterTitle: row.chapterTitle,
     content,

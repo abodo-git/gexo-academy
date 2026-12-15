@@ -461,5 +461,10 @@
     "track": "Track",
     "issued": "Issued",
     "serial": "Serial"
+  },
+  "summaryImage": {
+    "criteriaTitle": "You succeed if",
+    "brand": "Gexo Academy",
+    "minutes": "{minutes} minutes"
   }
 }

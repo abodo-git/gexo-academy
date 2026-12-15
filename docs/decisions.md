@@ -1750,3 +1750,18 @@ phone asks for by name.
 
 The e2e fetches every icon the manifest lists instead of trusting the list: a manifest that names an icon nobody
 serves shows an install prompt that then fails, which is worse than no manifest at all.
+
+## The summary poster: a page the browser draws, not an image a library composes
+
+Ref 05 asks for one picture per lesson, about forty words, and ref 02 says the screenshot is Playwright's because
+the browser is the only thing here that shapes Arabic correctly. So `/ar/lessons/<slug>/summary-image` is a real
+page - title, summary, the first three criteria, the brand and the minutes, at a fixed 1080x1350 - and the
+screenshot is what turns it into an image. Nothing draws letters.
+
+It asks the lesson page's own read question, so a draft has no poster and a paid lesson a reader cannot open has
+none either. Three criteria at most: a poster that lists them all is a page, and nobody reads a page on a phone.
+
+What is not in this commit: storing the PNG. `putAsset(key, bytes, createdBy)` is the place it goes (key
+`summary-<slug>`), and the generator belongs in the publish path so the picture follows the version that was
+published rather than drifting from it. That is the next half of this item, and the poster page is what makes it
+possible.

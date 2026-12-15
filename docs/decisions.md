@@ -797,3 +797,40 @@ does not exist yet, and a block built without it is a block that looks right and
 They are a named later phase, not a forgotten list: the registry refuses each by name with its
 reason, so a lesson that uses one fails loudly instead of half-working. The asset pipeline is the
 first of the four to build, because it unblocks two blocks and the image block at the same time.
+
+## An image block renders its picture, and says when there is none
+
+The image block now renders an `<img src="/api/assets/<key>">` when the page has proved the key has
+bytes, and the «الصورة مفقودة» notice when it has not. The page asks once, `existingKeys` over every
+key its blocks name, and hands the set down: a renderer in a list cannot await, and one query per
+image would be one query per block.
+
+Three things this chooses:
+
+- `<img>`, not `next/image`. The bytes are already stored, typed by `acceptImage` and served with
+  `cache-control: immutable`; an optimiser in front of them would re-encode a picture that was
+  already decided, on a deployment with no image service. Biome warns about LCP and bandwidth, and
+  the warning stands: this is a self-hosted volume, not a CDN.
+- The asset route is public. Anyone who knows a key can read the bytes, including an image a draft
+  lesson names. The page stays behind the publication rule, and the bytes do not: an image is not
+  the lesson, and a URL that expired with the draft would leave a published lesson with a broken
+  picture after a re-publish. Keys are chosen by an editor and are not a secret.
+- The spec's write is the fixture's own image. `scripts/e2e-fixture.ts` gives `zz-revision-fixture`
+  an `:::image{assetId=fixture-cover}` block and `assets.spec.ts` uploads that one key, which
+  replaces on a second run. Nothing is left behind to delete, and no spec counts a row this one
+  added.
+
+## An unclosed directive used to swallow the block after it
+
+Writing `:::image{...}` and then `:::now` without the `:::` between them made the parser read the
+second directive and its body as the first one's body. The image block rendered nothing, the
+`:::now` block disappeared, and `buildLesson` answered `does not build ()`: a lesson with no
+reasons. Two guards, both with a unit test in `tests/unit/lmd-directive-close.test.ts`:
+
+- the parser reports `directive-unclosed` at the outer directive's line and closes it there, so the
+  next directive is parsed as itself;
+- `buildLesson` names the pieces a lesson is missing when it returns null and nothing else was
+  recorded, so an empty reason list cannot happen again.
+
+This is also the answer to a question I carried for a day: the fixture's image block was never
+reaching the page, and the cause was the fence, not the renderer.

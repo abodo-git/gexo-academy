@@ -41,6 +41,25 @@ export function buildLesson(source: string): BuiltLesson {
     !proof ||
     criteria.length !== 3
   ) {
+    // A guard that answers null with an empty list of reasons is a dead end: the importer and the
+    // fixture script can only say "does not build ()". So when nothing else was recorded, the
+    // missing pieces are named here.
+    if (issues.length === 0) {
+      const missing = [
+        frontmatter ? null : 'the frontmatter',
+        nowAction ? null : 'the :::now block',
+        blocks.length === 0 ? 'the read blocks' : null,
+        steps.length === 0 ? 'the steps under ## نفّذ' : null,
+        proof ? null : 'the :::proof block',
+        criteria.length === 3 ? null : 'three criteria under ## تحقّق',
+      ].filter((entry): entry is string => entry !== null);
+      issues.push({
+        severity: 'error',
+        code: 'lesson-incomplete',
+        line: 1,
+        message: `the lesson is missing ${missing.join(', ')}`,
+      });
+    }
     return { frontmatter, lesson: null, issues };
   }
 

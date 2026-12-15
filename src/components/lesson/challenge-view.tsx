@@ -22,6 +22,7 @@ export async function ChallengeView({
   labels,
   next,
   action,
+  assets,
 }: {
   readonly slug: string;
   readonly lesson: Lesson;
@@ -32,6 +33,8 @@ export async function ChallengeView({
   readonly labels: BlockLabels;
   readonly next: { readonly slug: string; readonly title: string } | null;
   readonly action: (formData: FormData) => Promise<void>;
+  /** The image keys this page proved exist, asked once by the page. */
+  readonly assets: ReadonlySet<string>;
 }) {
   const t = await getTranslations({ locale, namespace: 'challenge' });
   const lessonT = await getTranslations({ locale, namespace: 'lesson' });
@@ -62,8 +65,8 @@ export async function ChallengeView({
         <h2 id="brief" className="mb-3 text-[length:var(--fs-h2)]">
           {t('brief')}
         </h2>
-        <BlockList blocks={lesson.read.blocks} labels={labels} />
-        <BlockList blocks={[lesson.read.nowAction]} labels={labels} />
+        <BlockList blocks={lesson.read.blocks} labels={labels} assets={assets} />
+        <BlockList blocks={[lesson.read.nowAction]} labels={labels} assets={assets} />
       </section>
 
       <section aria-labelledby="criteria">

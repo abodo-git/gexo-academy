@@ -8,6 +8,8 @@ import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
 import { listQuestions } from '@/modules/assessment/bank';
+import { imageAssetIds } from '@/modules/assets/page-keys';
+import { existingKeys } from '@/modules/assets/store';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
@@ -67,6 +69,16 @@ export default async function LessonPage({
 
   const bank = await listQuestions(actor, lesson.slug);
   const { content } = lesson;
+  // One query for the whole page: which of the image keys these blocks name have bytes. A
+  // renderer cannot await, so the answer travels down as a set.
+  const assets = await existingKeys(
+    imageAssetIds([
+      content.read.blocks,
+      [content.read.nowAction],
+      ...content.do.steps.map((step) => step.blocks),
+      ...content.do.steps.flatMap((step) => (step.hint ? [step.hint] : [])),
+    ]),
+  );
   const needsFileInput = ['file', 'screenshot', 'recording'].includes(content.prove.kind);
   const acceptTypes = content.prove.accept?.types ?? [];
   const acceptAttribute = acceptTypes
@@ -108,6 +120,7 @@ export default async function LessonPage({
         labels={labels}
         next={next}
         action={submitProofAction}
+        assets={assets}
       />
     );
   }
@@ -155,8 +168,8 @@ export default async function LessonPage({
         <h2 id="read" className="mb-3 text-[length:var(--fs-h2)]">
           {t('sectionRead')}
         </h2>
-        <BlockList blocks={content.read.blocks} labels={labels} slug={lesson.slug} />
-        <BlockList blocks={[content.read.nowAction]} labels={labels} slug={lesson.slug} />
+        <BlockList blocks={content.read.blocks} labels={labels} slug={lesson.slug} assets={assets} />
+        <BlockList blocks={[content.read.nowAction]} labels={labels} slug={lesson.slug} assets={assets} />
       </section>
 
       <QuestionBank
@@ -213,8 +226,8 @@ export default async function LessonPage({
                     </form>
                   ) : null}
                 </div>
-                <BlockList blocks={step.blocks} labels={labels} />
-                {step.hint ? <BlockList blocks={step.hint} labels={labels} /> : null}
+                <BlockList blocks={step.blocks} labels={labels} assets={assets} />
+                {step.hint ? <BlockList blocks={step.hint} labels={labels} assets={assets} /> : null}
               </li>
             );
           })}

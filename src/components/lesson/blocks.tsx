@@ -56,12 +56,16 @@ export function BlockView({
   labels,
   slug,
   index,
+  assets,
 }: {
   readonly block: Block;
   readonly labels: BlockLabels;
   /** Where the block lives, so a quiz can ask the server to mark it. */
   readonly slug?: string;
   readonly index?: number;
+  /** The image keys this page proved exist, asked once by the page. A key that is not here is
+   *  rendered as missing rather than guessed at. */
+  readonly assets?: ReadonlySet<string>;
 }): ReactNode {
   const name = (block as { type: string }).type;
   const schema = (
@@ -108,6 +112,24 @@ export function BlockView({
         </div>
       );
     case 'image':
+      // A key with bytes behind it renders as an image; a key with nothing behind it says so,
+      // because a lesson that quietly drops its picture teaches less than it claims.
+      if (assets?.has(data.assetId)) {
+        return (
+          <figure className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
+            <img
+              src={`/api/assets/${data.assetId}`}
+              alt={data.alt}
+              className="m-0 h-auto w-full rounded-[var(--radius-sm)]"
+            />
+            {data.caption ? (
+              <figcaption className="mt-2 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
+                {data.caption}
+              </figcaption>
+            ) : null}
+          </figure>
+        );
+      }
       return (
         <figure className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
           <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink)]">{data.alt}</p>
@@ -264,10 +286,12 @@ export function BlockList({
   blocks,
   labels,
   slug,
+  assets,
 }: {
   readonly blocks: readonly Block[];
   readonly labels: BlockLabels;
   readonly slug?: string;
+  readonly assets?: ReadonlySet<string>;
 }) {
   // The index counts quizzes, not blocks: the server finds the quiz by its position among the
   // quizzes of the version, which is the same order this list renders them in.
@@ -277,7 +301,16 @@ export function BlockList({
       {blocks.map((block, index) => {
         const isQuiz = (block as { type: string }).type === 'quiz-inline';
         const quizIndex = isQuiz ? quizAt++ : undefined;
-        return <BlockView key={index} block={block} labels={labels} slug={slug} index={quizIndex} />;
+        return (
+          <BlockView
+            key={index}
+            block={block}
+            labels={labels}
+            slug={slug}
+            index={quizIndex}
+            assets={assets}
+          />
+        );
       })}
     </>
   );

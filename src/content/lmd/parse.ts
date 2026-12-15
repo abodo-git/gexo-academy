@@ -123,6 +123,23 @@ function parseDirectives(lines: readonly { text: string; line: number }[], issue
         cursor = innerEnd + 1;
         continue;
       }
+      // A directive of the same fence opened inside the body means the outer one was never
+      // closed: the author wrote `:::image{...}` and then `:::now` without a `:::` between them.
+      // Without this check the second directive becomes body text, the block it named disappears,
+      // and the lesson fails with no reason at all - which is how a fixture lesson lost its image
+      // and its :::now block with an empty list of issues.
+      const sibling = DIRECTIVE_OPEN.exec(candidate.text);
+      if (sibling && (sibling[1] ?? '').length === fence.length) {
+        issues.push({
+          severity: 'error',
+          code: 'directive-unclosed',
+          line: startLine,
+          message: `the directive :::${name} is not closed: :::${sibling[2] ?? ''} on line ${candidate.line} was read as its body`,
+        });
+        closed = true;
+        implicitClose = true;
+        break;
+      }
       body.push(candidate.text);
       cursor += 1;
     }

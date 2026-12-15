@@ -780,3 +780,20 @@ where it was used), and skipping checks.
 «محاولاتك: N» beside the verdict. The count is the person's own, read from `question_attempts`
 through the same writer that recorded it; an anonymous visitor is still marked and sees no count,
 because there is nobody to count for.
+
+## The four blocks that phase 4 lists and this build does not ship
+
+`hotspot`, `compare`, `diagram` and `code-playground` stay in `OUT_OF_SCOPE` in the block registry,
+with the reasons they were put there, and phase 4 ships without them. Each needs a capability that
+does not exist yet, and a block built without it is a block that looks right and is wrong:
+
+- `hotspot` and `compare` need an **asset pipeline** - upload, sanitiser, serving - and, for
+  `hotspot`, a placement preview so an author can see where a point lands. There is no asset path at
+  all today: the image block renders «الصورة مفقودة» with its alt text, which is honest about it.
+- `diagram` needs a sanitiser for its source. The specification names none, and rendering Mermaid
+  without one is an injection path into every lesson page.
+- `code-playground` executes code; it needs its own isolation story before it exists.
+
+They are a named later phase, not a forgotten list: the registry refuses each by name with its
+reason, so a lesson that uses one fails loudly instead of half-working. The asset pipeline is the
+first of the four to build, because it unblocks two blocks and the image block at the same time.

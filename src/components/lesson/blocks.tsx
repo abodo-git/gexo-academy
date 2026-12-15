@@ -308,7 +308,9 @@ export function BlockView({
           title={data.src}
           className="my-4 w-full rounded-[var(--radius)] border border-[var(--line)]"
           style={{ blockSize: data.height ?? 400 }}
-          sandbox="allow-scripts allow-same-origin"
+          // No `allow-same-origin`: the frame runs scripts, and same-origin would let those scripts read the
+          // page around it. `09` names the pair as the thing not to do.
+          sandbox="allow-scripts"
           loading="lazy"
         />
       ) : (

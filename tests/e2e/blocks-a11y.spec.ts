@@ -27,6 +27,12 @@ test('a lesson holding the interactive blocks passes axe', async ({ browser }) =
     await reply.visible(page.getByText('ما المقصود بالهدف؟'));
     await expect(page.getByText('أضف الرقم')).toBeVisible();
     await expect(page.getByText('كتبت موعدًا واحدًا')).toBeVisible();
+    // The reveal is a native disclosure, so it is keyboard-operable without a handler: its summary is
+    // the label, and opening it shows the block written inside it.
+    const summary = page.getByText('افتح التلميح');
+    await expect(summary).toBeVisible();
+    await summary.click();
+    await reply.visible(page.getByText('التلميح داخل الإظهار: ابدأ بخطوة واحدة.'));
 
     const results = await new AxeBuilder({ page }).analyze();
     const serious = results.violations.filter(

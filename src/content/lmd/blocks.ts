@@ -41,6 +41,8 @@ function attrsToBlock(
   body: string,
   line: number,
   issues: Issue[],
+  /** The directives nested inside this one, already parsed: a `::::callout` inside a `:::reveal`. */
+  inner: readonly Directive[] = [],
 ): Block | null {
   const lines = body
     .split('\n')
@@ -147,8 +149,33 @@ function attrsToBlock(
         afterLabel: attrs.afterLabel ?? '',
         ...(attrs.caption ? { caption: attrs.caption } : {}),
       };
-    case 'reveal':
-      return { type: 'reveal', label: attrs.label ?? '', blocks: [] };
+    case 'reveal': {
+      // A reveal hides blocks, so it has to hold some. They are converted by this same function, not by
+      // a second converter: a nested directive is a block like any other, and two converters would drift.
+      type Nestable = Extract<
+        Block,
+        { type: 'paragraph' | 'heading' | 'list' | 'callout' | 'image' | 'code' }
+      >;
+      // The schema for a reveal holds only the blocks that read as prose - the same list the registry
+      // calls NESTABLE - so a quiz or a hotspot inside one is refused by name rather than dropped.
+      const nestable = new Set(['paragraph', 'heading', 'list', 'callout', 'image', 'code']);
+      const nested: Nestable[] = [];
+      for (const entry of inner) {
+        const block = attrsToBlock(entry.name, entry.attrs, entry.body, entry.line, issues, entry.inner);
+        if (!block) continue;
+        if (!nestable.has(block.type)) {
+          issues.push({
+            severity: 'error',
+            code: 'reveal-not-nestable',
+            line: entry.line,
+            message: `"${block.type}" cannot live inside a reveal: paragraph, heading, list, callout, image or code`,
+          });
+          continue;
+        }
+        nested.push(block as Nestable);
+      }
+      return { type: 'reveal', label: attrs.label ?? '', blocks: nested };
+    }
     case 'embed-sim':
       return {
         type: 'embed-sim',
@@ -192,7 +219,14 @@ export function toBlocks(
       continue;
     }
     if (directive) {
-      const block = attrsToBlock(directive.name, directive.attrs, directive.body, directive.line, issues);
+      const block = attrsToBlock(
+        directive.name,
+        directive.attrs,
+        directive.body,
+        directive.line,
+        issues,
+        directive.inner,
+      );
       if (block) {
         blocks.push(block);
         words += countWords(directive.body);

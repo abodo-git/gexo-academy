@@ -359,6 +359,16 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         message: 'every image needs alt text',
       });
     }
+    if (block.type === 'reveal' && block.blocks.length === 0) {
+      // A reveal that hides nothing is a button that does nothing. The nested directive goes inside a
+      // longer fence: :::reveal around ::::callout.
+      issues.push({
+        severity: 'error',
+        code: 'reveal-empty',
+        line: 1,
+        message: 'a reveal needs at least one block inside it: :::reveal{label="..."} around ::::callout',
+      });
+    }
     if (block.type === 'hotspot') {
       // A point with no name, no explanation, or off the picture is a dot that teaches nothing: the
       // block looks finished either way, so each of those is an error.

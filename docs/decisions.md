@@ -1061,3 +1061,16 @@ Two things that came out of building it:
 - the fixture is now the page every block spec can lean on: `assets`, `compare`, `hotspot` and this one
   all open `zz-revision-fixture`, and each uploads the keys it needs, so no spec depends on which ran
   first.
+
+## `reveal` carries its blocks now
+
+The gap named in the last entry is closed: `:::reveal{label="..."}` holds a `::::callout` (or any of
+paragraph, heading, list, callout, image, code) and the block shows inside the disclosure. The converter
+builds the nested blocks through `attrsToBlock` itself - the same function a top-level block goes
+through - so there is still one converter and nothing to drift. A block that cannot live inside a reveal
+is refused **by name** (`reveal-not-nestable`) rather than dropped, and a reveal with nothing inside it
+is `reveal-empty` at its own line: a button that opens nothing is a defect that looks finished.
+
+The renderer was already a native `<details>`/`<summary>`, which is why the keyboard works without a
+handler; the fixture lesson now carries a reveal, and `blocks-a11y.spec.ts` opens it and reads the text
+inside before running axe.

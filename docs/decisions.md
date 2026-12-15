@@ -1372,3 +1372,13 @@ judged, and a red CI is fixed forward, which is what it always was on a box whos
 `npm run gate:e2e` still runs the suite locally, for someone who wants it before pushing; it is just not part
 of the push. The hosted run keeps `workflow_dispatch` and the uploaded latency logs, so the only timing
 evidence anyone should cite from now on is that runner's.
+
+## A red CI is fixed before the next unit starts
+
+The local gate no longer runs the browser suite, so a push is now a commit CI has not judged. Fix-forward is
+acceptable because nothing deploys from `main`; what is not acceptable is discovering the red three units
+later. So: the next unit does not start until CI on the pushed commit is green, and if it is red, that commit
+is the work until it is green. `main` stays at most one commit red, and the reading that matters - the
+hosted run's `gate latency` and `gate box` lines - is in `docs/state.md` along with the operational notes
+that keep costing time (a killed suite leaves 3100 and 5433 held, `pkill -f` matches its own shell, and a
+commit chained with the gate can outlive the shell's two-minute limit).

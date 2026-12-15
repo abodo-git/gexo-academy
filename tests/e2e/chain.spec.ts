@@ -1,5 +1,5 @@
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, ownedBy, reply, test } from './fixtures';
 
 /** The loop end to end, in one test: sign-in, a lesson, its steps, a proof, a person
  *  checking it, and on to the next lesson.
@@ -46,8 +46,8 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   await clickUntilNone(page, 'أنجزت هذه الخطوة');
   await page.getByLabel('ملاحظة مع الإثبات').fill('أرسل عشرة طلبات عمل قبل آخر الشهر.');
   await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
-  await expect(page).toHaveURL(/proof=sent/);
-  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  await reply.url(page, /proof=sent/);
+  await reply.visible(page.getByText('بانتظار مراجعة'));
   await expect(page.getByText('اكتمل الدرس')).toHaveCount(0);
 
   // A person checks the proof. The click opens the proof, and the test waits for that
@@ -63,7 +63,7 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   await reviewer.getByLabel(criterion).check();
   await reviewer.getByLabel('ملاحظة للمتعلّم').fill('الموعد ناقص.');
   await reviewer.getByRole('button', { name: 'أعده' }).click();
-  await expect(reviewer).toHaveURL(/done=redo/);
+  await reply.url(reviewer, /done=redo/);
 
   // The learner reads what is missing by name, and where it can be fixed - or is told
   // there is nowhere yet, which is the honest answer while one lesson teaches the skill.
@@ -81,14 +81,14 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   // Fixed, sent again, and this time accepted.
   await page.getByLabel('ملاحظة مع الإثبات').fill('أرسل عشرة طلبات عمل قبل آخر الشهر.');
   await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
-  await expect(page).toHaveURL(/proof=sent/);
+  await reply.url(page, /proof=sent/);
 
   await reviewer.goto('/ar/review');
   await reviewer.getByRole('link', { name: 'اكتب هدفك بجملة فيها رقم وموعد' }).first().click();
   await expect(reviewer).toHaveURL(/\/ar\/review\/[0-9a-f-]{36}$/);
   await reviewer.getByLabel('ملاحظة للمتعلّم').fill('جملة فيها فعل ورقم وموعد.');
   await reviewer.getByRole('button', { name: 'اقبل' }).click();
-  await expect(reviewer).toHaveURL(/done=accept/);
+  await reply.url(reviewer, /done=accept/);
   await reviewer.close();
 
   // The lesson is finished, and it offers the way on.

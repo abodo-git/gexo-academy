@@ -7,7 +7,7 @@
  * SLOW_PAGE_MS, so the slowest request in a run can be read off the log instead of guessed.
  */
 import { appendFileSync } from 'node:fs';
-import { type Browser, test as base, expect, type Page } from '@playwright/test';
+import { type Browser, test as base, expect, type Locator, type Page } from '@playwright/test';
 
 export { expect };
 
@@ -28,6 +28,36 @@ export function ownedBy(owner: 'mobile' | 'desktop' | 'both'): void {
     `owned by ${wanted}: the viewport is not what this test asserts (docs/decisions.md)`,
   );
 }
+
+/** What one server action costs before its reply is on the page.
+ *
+ * Measured, not assumed: the press timer below has recorded 11-14s for a single server action's
+ * reply inside the gate (the publish press at 12.1s, three editor saves at 11.3-14.3s), while
+ * Playwright's default expect budget is 10s. That gap is why a wait that follows a press went
+ * flaky three times in one afternoon, each time in a different test - lesson.spec:200 lost its
+ * «وصل الإثبات.» wait to it while the same test passed on the retry in 1.3s.
+ *
+ * So the budget lives here once. `reply` below is how a spec waits on what a press produced;
+ * `expect` stays for everything that does not follow a press, where 10s is right and a wrong
+ * selector should fail fast.
+ */
+export const ACTION_REPLY_MS = 30_000;
+
+/** Waits on the reply a server action produced, with the measured budget above.
+ *
+ * One function, four shapes, because those are the four things a reply does: it makes something
+ * visible, it changes a text, it changes a count, or it lands on a URL. */
+export const reply = {
+  visible: (locator: Locator): Promise<void> => expect(locator).toBeVisible({ timeout: ACTION_REPLY_MS }),
+  text: (locator: Locator, value: string | RegExp): Promise<void> =>
+    expect(locator).toHaveText(value, { timeout: ACTION_REPLY_MS }),
+  contains: (locator: Locator, value: string | RegExp): Promise<void> =>
+    expect(locator).toContainText(value, { timeout: ACTION_REPLY_MS }),
+  count: (locator: Locator, value: number): Promise<void> =>
+    expect(locator).toHaveCount(value, { timeout: ACTION_REPLY_MS }),
+  url: (page: Page, pattern: string | RegExp): Promise<void> =>
+    page.waitForURL(pattern, { timeout: ACTION_REPLY_MS }),
+};
 
 const SLOW_PAGE_MS = Number(process.env.SLOW_PAGE_MS ?? 2000);
 

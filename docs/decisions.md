@@ -851,3 +851,24 @@ said:
 Both numbers are inside the gate, where one core carries the server, the database and the browser at
 once; alone the same tests take 2.8s and 7.2s. The lever that would remove the class is more than one
 core, and that is a deployment fact, not a code change.
+
+## A wait on a server action's reply takes its budget from the measurement
+
+The third flaky in one afternoon was `lesson.spec:200`: after the proof was sent, `expect` waited
+10s for «وصل الإثبات.» while the press timer has measured one server action's reply at 11-14s inside
+the gate. The test passed on the retry in 1.3s. Fixing that one line would have left the next line
+for the next run, so the budget is now one thing:
+
+- `ACTION_REPLY_MS = 30_000` and `reply` in `tests/e2e/fixtures.ts`, with the measurement in the
+  comment. A spec that waits on what a press produced writes `reply.visible(...)`,
+  `reply.text(...)`, `reply.count(...)` or `reply.url(...)`; a spec that waits on something that
+  should already be there keeps `expect`, where 10s is right and a wrong selector fails fast.
+- the global `expect` timeout goes from 10s to 20s as a floor for the sites not yet converted, so
+  the class cannot come back one test at a time.
+- converted here: `lesson.spec` (the proof reply and the refused file), `chain.spec` (both proof
+  sends, the redo and the accept), `review.spec` (the send, the refused decision, the accept and the
+  completion), `revisions.spec` (the save and the restore), `assets.spec` (the upload and the
+  refusal).
+
+The rule this leaves behind: a wait's budget comes from a measurement of the thing it waits for,
+and it is written down where the number is used.

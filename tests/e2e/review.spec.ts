@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, ownedBy, reply, test } from './fixtures';
 
 /** The reviewer's side of the loop: a proof arrives, a person decides, and the lesson
  *  finishes only when the steps are done as well. The two halves are asserted in the
@@ -65,8 +65,8 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
   await page.goto(LESSON);
   await page.getByLabel('ملاحظة مع الإثبات').fill('أرسل عشرة طلبات عمل قبل آخر الشهر.');
   await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
-  await expect(page).toHaveURL(/proof=sent/);
-  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  await reply.url(page, /proof=sent/);
+  await reply.visible(page.getByText('بانتظار مراجعة'));
 
   // The queue lists it, and opening it shows what was sent.
   mark('proof sent');
@@ -95,24 +95,24 @@ test('a proof is accepted by a person, and the lesson finishes only with its ste
 
   // A redo with no reason is refused: a learner told "again" learns nothing.
   await page.getByRole('button', { name: 'أعده' }).click();
-  await expect(page.getByText('لم يُحفظ القرار')).toBeVisible();
-  await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+  await reply.visible(page.getByText('لم يُحفظ القرار'));
+  await reply.visible(page.getByText('بانتظار مراجعة'));
 
   // Accepted, and the lesson is still not finished, because no step is done.
   await page.getByLabel('ملاحظة للمتعلّم').fill('جملة واضحة، فيها فعل ورقم وموعد.');
   await page.getByRole('button', { name: 'اقبل' }).click();
-  await expect(page).toHaveURL(/\/ar\/review\?done=accept/);
+  await reply.url(page, /\/ar\/review\?done=accept/);
 
   await page.goto(LESSON);
-  await expect(page.getByText('مقبول')).toBeVisible();
-  await expect(page.getByText('اكتمل الدرس')).toHaveCount(0);
+  await reply.visible(page.getByText('مقبول'));
+  await reply.count(page.getByText('اكتمل الدرس'), 0);
   mark('accepted');
 
   // Now the steps: the last tick is the door that has to notice an accepted proof.
   await clickUntilNone(page, 'أنجزت هذه الخطوة');
-  await expect(page.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toHaveCount(0);
+  await reply.count(page.getByRole('button', { name: 'أنجزت هذه الخطوة' }), 0);
   mark('steps ticked');
-  await expect(page.getByText('اكتمل الدرس')).toBeVisible();
+  await reply.visible(page.getByText('اكتمل الدرس'));
   if (process.env.SHOTS === '1') {
     await page.screenshot({
       path: 'test-results/shots/lesson-completed.png',

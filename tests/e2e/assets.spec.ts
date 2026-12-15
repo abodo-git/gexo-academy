@@ -1,5 +1,5 @@
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, ownedBy, reply, test } from './fixtures';
 
 /** Images, proved on the page a learner reads.
  *
@@ -41,8 +41,8 @@ test('an uploaded image is served as what it is and shown in the lesson', async 
     await page.getByLabel('المفتاح').fill(KEY);
     await page.setInputFiles('#file', { name: 'cover.png', mimeType: 'image/png', buffer: PNG });
     await page.getByRole('button', { name: 'ارفع الصورة' }).click();
-    await page.waitForURL(/done=stored/);
-    await expect(page.getByRole('status')).toContainText(KEY);
+    await reply.url(page, /done=stored/);
+    await reply.contains(page.getByRole('status'), KEY);
 
     // 2. the route answers with the type the bytes proved, and refuses to be sniffed
     const served = await page.request.get(`/api/assets/${KEY}`);
@@ -68,9 +68,9 @@ test('an uploaded image is served as what it is and shown in the lesson', async 
       buffer: Buffer.from('this is not an image, whatever the name says'),
     });
     await page.getByRole('button', { name: 'ارفع الصورة' }).click();
-    await page.waitForURL(/done=not-an-image/);
+    await reply.url(page, /done=not-an-image/);
     // The refusal is the page's own alert: Next renders a route announcer with the same role.
-    await expect(page.getByRole('alert').filter({ hasText: 'not-an-image' })).toBeVisible();
+    await reply.visible(page.getByRole('alert').filter({ hasText: 'not-an-image' }));
     expect((await page.request.get('/api/assets/fixture-not-an-image')).status()).toBe(404);
   } finally {
     await context.close();

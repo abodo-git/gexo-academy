@@ -18,7 +18,11 @@ export default defineConfig({
   // database connection: a test that takes five seconds alone takes longer in company. The
   // default thirty seconds turned that load into failures that read like broken rules.
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // 10s is right for an element that should already be there, and wrong for one a server action
+  // produces: the press timer has measured one reply at 11-14s inside the gate. `reply` in
+  // tests/e2e/fixtures.ts is the helper for those waits (30s); this floor covers anything a spec
+  // has not converted yet, so the class cannot come back one test at a time.
+  expect: { timeout: 20_000 },
   reporter: [['list']],
   use: {
     baseURL,

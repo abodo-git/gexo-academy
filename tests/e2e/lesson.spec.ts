@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, ownedBy, reply, test } from './fixtures';
 
 /** The read-only lesson page: rendered from the stored version, with the sample
  *  marker the catalogue holds, for a reader who may see a draft. */
@@ -218,8 +218,8 @@ test('a proof goes in, is stored, and says who will look at it', async ({ page }
   });
 
   await test.step('the page says it is waiting for a person', async () => {
-    await expect(page.getByText('وصل الإثبات.')).toBeVisible();
-    await expect(page.getByText('بانتظار مراجعة')).toBeVisible();
+    await reply.visible(page.getByText('وصل الإثبات.'));
+    await reply.visible(page.getByText('بانتظار مراجعة'));
   });
 
   await test.step('it survives a reload', async () => {
@@ -249,7 +249,7 @@ test('a proof file of the wrong type is refused, and says why', async ({ page })
     buffer: Buffer.from('not a proof'),
   });
   await page.getByRole('button', { name: 'أرسل الإثبات' }).click();
-  await expect(page.getByText('نوع الملف غير مقبول في هذا الدرس.')).toBeVisible();
+  await reply.visible(page.getByText('نوع الملف غير مقبول في هذا الدرس.'));
 });
 
 test('a sample lesson says so on the page', async ({ page }) => {

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { signIn } from './auth';
-import { expect, ownedBy, test } from './fixtures';
+import { expect, ownedBy, reply, test } from './fixtures';
 
 /** Draft revisions, measured on the page.
  *
@@ -30,7 +30,7 @@ async function saveSource(page: Page, marker: string | null): Promise<string> {
   if (marker !== null) expect(next).not.toBe(current);
   await box.fill(next);
   await page.getByRole('button', { name: 'احفظ نسخة' }).click();
-  await page.waitForURL(/saved=/);
+  await reply.url(page, /saved=/);
   return new URL(page.url()).searchParams.get('saved') ?? '';
 }
 
@@ -82,8 +82,8 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
   mark('visitor saw nothing');
   const secondRow = page.getByTestId('revision-row').nth(1);
   await secondRow.getByRole('button', { name: 'استعادة نسخة سابقة' }).click();
-  await page.waitForURL(/restored=1/);
-  await expect(page.getByText('وضعت نسخة سابقة في المحرّر')).toBeVisible();
+  await reply.url(page, /restored=1/);
+  await reply.visible(page.getByText('وضعت نسخة سابقة في المحرّر'));
   const restoredSource = await page.locator('#source').inputValue();
   expect(restoredSource).not.toBe(storedSource);
 

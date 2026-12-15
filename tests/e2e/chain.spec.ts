@@ -99,8 +99,9 @@ test('sign in, do a lesson, prove it, have it checked, and walk on to the next',
   // لوحتي gathers the three facts: what is open, how far, what was sent.
   await page.goto('/ar/me');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('لوحتي');
-  // Arabic-Indic digits, like the dates on the same page: one numbering system per page.
-  await expect(page.getByText('أكملت ١ من ٤.')).toBeVisible();
+  // One lesson done, whatever the catalogue holds: the row this test cares about, not a total that another
+  // spec's fixture can change. Arabic-Indic digits, like the dates on the same page.
+  await expect(page.getByText(/أكملت ١ من [٠-٩]+\./)).toBeVisible();
   await expect(page.getByText('مقبول')).toBeVisible();
   // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
   // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.

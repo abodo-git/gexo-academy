@@ -243,22 +243,48 @@ export interface NextLesson {
 /**
  * The lesson that follows this one for this reader.
  *
- * Taken from the same list the catalogue renders, so the order a person sees is the
- * order the link follows, and a lesson the policy would not show them is not offered
- * as "next". The last lesson in the track has none, and the page says nothing rather
- * than linking somewhere that does not exist.
+ * The order is the path's, not the table's: the rest of this chapter, then the chapter's task, then the next
+ * chapter of the same track, then the next track. It used to be one flat list of everything the reader may
+ * read, which made any lesson added anywhere the "next" of whatever happened to sort before it - a lesson in
+ * another track could take the place of the chapter's own task. A path that a lesson from elsewhere can cut
+ * into is not a path.
+ *
+ * Taken from the same list the catalogue renders, so a lesson the policy would not show them is not offered
+ * as "next". The last lesson of the last track has none, and the page says nothing rather than linking
+ * somewhere that does not exist.
  */
 export async function nextLessonAfter(actor: Actor | null, slug: string): Promise<NextLesson | null> {
   const catalog = await listCatalog(actor);
-  const flat = catalog.flatMap((track) => track.chapters.flatMap((chapter) => chapter.lessons));
-  const index = flat.findIndex((lesson) => lesson.slug === slug);
-  if (index === -1) return null;
-  const next = flat[index + 1];
-  if (next) return { slug: next.slug, title: next.title };
+  for (const [trackIndex, track] of catalog.entries()) {
+    for (const [chapterIndex, chapter] of track.chapters.entries()) {
+      const at = chapter.lessons.findIndex((lesson) => lesson.slug === slug);
+      if (at === -1) continue;
 
-  // The last lesson of a chapter leads to the chapter's challenge: it is the end of the
-  // chapter, and a learner should reach it from the lesson before it rather than by
-  // guessing the slug.
+      // The rest of this chapter first.
+      const later = chapter.lessons[at + 1];
+      if (later) return { slug: later.slug, title: later.title };
+
+      // Then the chapter's own task, which is the end of the chapter and is reached from the lesson before it
+      // rather than by guessing the slug.
+      const challenge = await chapterChallenge(actor, slug);
+      if (challenge) return challenge;
+
+      // Then the next chapter of this track, then the first chapter of the next track.
+      const after = catalog
+        .slice(trackIndex)
+        .flatMap((nextTrack, offset) =>
+          offset === 0 ? nextTrack.chapters.slice(chapterIndex + 1) : nextTrack.chapters,
+        )
+        .find((candidate) => candidate.lessons.length > 0);
+      const first = after?.lessons[0];
+      return first ? { slug: first.slug, title: first.title } : null;
+    }
+  }
+  return null;
+}
+
+/** The chapter's task, when this reader may open it. */
+async function chapterChallenge(actor: Actor | null, slug: string): Promise<NextLesson | null> {
   const mine = await db
     .select({ chapterId: lessons.chapterId })
     .from(lessons)

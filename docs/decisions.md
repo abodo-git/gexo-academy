@@ -1619,3 +1619,14 @@ as a fact about the whole page. Those assertions now name the rows they care abo
 listed, these draft titles are not - instead of counting what the catalogue holds. A total is the assertion
 that breaks for a reason unrelated to the change: a fixture another spec publishes, a chapter someone adds. Any
 future spec that wants "how many" should name the rows instead.
+
+## The next link follows the path, not the table
+
+Publishing the search fixture exposed `nextLessonAfter` walking one flat list of everything a reader may open:
+any lesson added anywhere became the "next" of whatever sorted before it, so a lesson in another track took
+the place of the chapter's own task. The order is now the path's - the rest of this chapter, then the chapter's
+task, then the next chapter of this track, then the next track. A path a lesson from elsewhere can cut into is
+not a path.
+
+`chain.spec` also stopped asserting `أكملت ١ من ٤`: it now asserts one completed lesson and lets the total be
+whatever the catalogue holds, for the same reason as the section above.

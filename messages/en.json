@@ -249,7 +249,8 @@
     "resumeNoneOpenBody": "You have finished everything you started. Pick a new lesson from the map.",
     "notificationsTitle": "Notifications",
     "notificationsEmpty": "Nothing new.",
-    "notificationAnswerAccepted": "Your answer was accepted on a lesson question."
+    "notificationAnswerAccepted": "Your answer was accepted on a lesson question.",
+    "certificatesTitle": "My certificates"
   },
   "challenge": {
     "badge": "Chapter task",
@@ -443,5 +444,13 @@
     "empty": "No lesson you may open holds those words.",
     "count": "Results",
     "capped": "(first 20)"
+  },
+  "verify": {
+    "title": "Verify a certificate",
+    "lead": "This certificate was issued by the academy; the serial and the issue date are what it verifies.",
+    "holder": "Name",
+    "track": "Track",
+    "issued": "Issued",
+    "serial": "Serial"
   }
 }

@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/ui/states';
 import { Link } from '@/i18n/navigation';
 import { getActor } from '@/lib/session';
 import { listCatalog } from '@/modules/catalog/service';
+import { myCertificates } from '@/modules/certificates/service';
 import { listNotifications } from '@/modules/community/notifications';
 import { listResumeLessons } from '@/modules/lessons/progress';
 import { listMyProofs } from '@/modules/lessons/proofs';
@@ -27,10 +28,11 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
   if (!actor) notFound();
 
   const notifications = await listNotifications(actor.id);
-  const [resume, catalog, proofs] = await Promise.all([
+  const [resume, catalog, proofs, certificates] = await Promise.all([
     listResumeLessons(actor, 5),
     listCatalog(actor),
     listMyProofs(actor),
+    myCertificates(actor),
   ]);
   const lessons = catalog.flatMap((track) => track.chapters.flatMap((chapter) => chapter.lessons));
   const done = lessons.filter((lesson) => lesson.state === 'completed');
@@ -131,6 +133,31 @@ export default async function MyPage({ params }: { readonly params: Promise<{ lo
           ))}
         </ul>
       </section>
+
+      {/* A finished track, with the code that proves it: the same page a stranger opens. */}
+      {certificates.length > 0 ? (
+        <section aria-labelledby="certificates" data-testid="certificates">
+          <h2 id="certificates" className="mb-3 text-[length:var(--fs-h2)]">
+            {t('certificatesTitle')}
+          </h2>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {certificates.map((certificate) => (
+              <li
+                key={certificate.code}
+                data-testid="certificate-row"
+                className="rounded-[var(--radius-sm)] border border-[var(--line)] p-3"
+              >
+                <Link href={`/verify/${certificate.code}`} data-testid="certificate-link">
+                  {certificate.trackTitle}
+                </Link>
+                <span className="ms-2 text-[length:var(--fs-xs)] text-[var(--ink-faint)]">
+                  {certificate.serial} · {format.format(certificate.issuedAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="proofs">
         <h2 id="proofs" className="mb-3 text-[length:var(--fs-h2)]">

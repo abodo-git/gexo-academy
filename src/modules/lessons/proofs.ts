@@ -11,6 +11,7 @@ import { lessons, lessonVersions, progress, proofs, user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
 import { storage } from '@/lib/storage';
+import { issueIfTrackComplete } from '@/modules/certificates/service';
 import {
   initialStatus,
   needsFile,
@@ -362,6 +363,11 @@ export async function reviewProof(
     .where(eq(proofs.id, id));
 
   await syncCompletion(row.userId, row.lessonId, status);
+
+  // An accepted proof can finish a track. The certificate is issued here, by the path that made the fact true,
+  // rather than by a page that notices later: a learner who finished should not have to visit a screen for the
+  // record to exist.
+  if (status === 'accepted') await issueIfTrackComplete(row.userId, row.lessonId);
 
   return { ok: true, lessonSlug: row.lessonSlug };
 }

@@ -6,12 +6,14 @@
  * - the learner is the implicit default role, so `user_roles` is empty for most people;
  * - no secret is ever stored in a table; secrets are env only.
  */
+import { sql } from 'drizzle-orm';
 import {
   boolean,
   index,
   integer,
   jsonb,
   pgEnum,
+  pgSequence,
   pgTable,
   text,
   timestamp,
@@ -694,4 +696,37 @@ export const trackReviews = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex('track_reviews_track_user_key').on(table.trackId, table.userId)],
+);
+
+/** The serial numbers a certificate carries, in issue order: a certificate is a numbered document, and a
+ *  number that a database sequence hands out is the only kind that cannot repeat or skip silently. */
+export const certificateSerial = pgSequence('certificate_serial_seq');
+
+/**
+ * A certificate: a person finished a track, and can prove it with a public code.
+ *
+ * The holder's name is a snapshot, because a certificate is a record of a moment: renaming the account later
+ * must not rewrite a document someone already has. The code is what the public page is keyed on - short,
+ * unguessable enough not to be enumerable, and carrying nothing about the person who holds it.
+ */
+export const certificates = pgTable(
+  'certificates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    trackId: uuid('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    serial: integer('serial').notNull().default(sql`nextval('certificate_serial_seq')`),
+    code: text('code').notNull(),
+    holderName: text('holder_name').notNull(),
+    issuedAt: timestamp('issued_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('certificates_user_track_key').on(table.userId, table.trackId),
+    uniqueIndex('certificates_code_key').on(table.code),
+    uniqueIndex('certificates_serial_key').on(table.serial),
+  ],
 );

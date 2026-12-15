@@ -249,7 +249,8 @@
     "resumeNoneOpenBody": "أكملت كل ما بدأته. اختر درسًا جديدًا من الخريطة.",
     "notificationsTitle": "التنبيهات",
     "notificationsEmpty": "لا تنبيه جديد.",
-    "notificationAnswerAccepted": "اعتُمد جوابك على سؤال في درس."
+    "notificationAnswerAccepted": "اعتُمد جوابك على سؤال في درس.",
+    "certificatesTitle": "شهاداتي"
   },
   "challenge": {
     "badge": "مهمة الفصل",
@@ -443,5 +444,13 @@
     "empty": "لا درس متاح لك يحمل هذه الكلمات.",
     "count": "النتائج",
     "capped": "(أول ٢٠ نتيجة)"
+  },
+  "verify": {
+    "title": "التحقق من شهادة",
+    "lead": "هذه شهادة صادرة من الأكاديمية: الرقم التسلسلي وتاريخ الإصدار هما ما تحقّق منه.",
+    "holder": "الاسم",
+    "track": "المسار",
+    "issued": "تاريخ الإصدار",
+    "serial": "الرقم التسلسلي"
   }
 }

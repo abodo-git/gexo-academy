@@ -38,7 +38,11 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
   browser,
 }) => {
   ownedBy('desktop');
-  test.setTimeout(120_000);
+  // Sized to a measurement, not to hope: three saves on this page are three server actions, and the
+  // press timer has measured one at 11-14s inside the gate. Each phase prints what it cost.
+  test.setTimeout(180_000);
+  const t0 = Date.now();
+  const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
 
   const editor = await browser.newContext();
   await signIn(editor, OWNER);
@@ -53,6 +57,7 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
   expect(await saveSource(page, `حفظة ثانية ${Date.now()}`)).toBe('1');
   const rowsAtCap = 10;
   expect(await page.getByTestId('revision-row').count()).toBe(rowsAtCap);
+  mark('saved and capped');
 
   // A save that changes nothing is not a revision: the ten slots are for ten different texts.
   expect(await saveSource(page, null)).toBe('same');
@@ -60,6 +65,7 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
 
   // A learner and a count: the draft is not in the catalogue, its page is 404, and neither
   // page shows a revision.
+  mark('no-op save checked');
   const visitor = await browser.newContext();
   const visitorPage = await visitor.newPage();
   expect((await visitorPage.goto(`/ar/lessons/${REVISION_FIXTURE}`))?.status()).toBe(404);
@@ -72,6 +78,7 @@ test('ten saves are reachable, a restore writes nothing, and a learner sees none
   // The restore: the text comes back into the editor, and nothing is written.
   const versionText = await page.getByText(/نسخة/).first().textContent();
   const storedSource = await page.locator('#source').inputValue();
+  mark('visitor saw nothing');
   const secondRow = page.getByTestId('revision-row').nth(1);
   await secondRow.getByRole('button', { name: 'استعادة نسخة سابقة' }).click();
   await page.waitForURL(/restored=1/);

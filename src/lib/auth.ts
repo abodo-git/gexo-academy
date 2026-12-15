@@ -5,8 +5,8 @@
  */
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { magicLink, twoFactor } from 'better-auth/plugins';
-import { account, session, twoFactor as twoFactorTable, user, verification } from '@/db/schema';
+import { magicLink } from 'better-auth/plugins';
+import { account, session, user, verification } from '@/db/schema';
 import { ensureProfile } from '@/modules/users/service';
 import { db } from './db';
 import { env } from './env';
@@ -20,7 +20,7 @@ export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: drizzleAdapter(db, {
     provider: 'pg',
-    schema: { user, session, account, verification, twoFactor: twoFactorTable },
+    schema: { user, session, account, verification },
   }),
   session: {
     expiresIn: 60 * 60 * 24 * 30,
@@ -46,12 +46,6 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    /**
-     * The second factor. `allowPasswordless` is on because no account here has a password - sign-in is a magic link
-     * - and the plugin otherwise asks for one before it will enrol a secret. Who is *required* to use it lives in
-     * `src/modules/auth/second-factor.ts`, as a list rather than a check buried in this file.
-     */
-    twoFactor({ issuer: 'Gexo Academy', allowPasswordless: true }),
     magicLink({
       expiresIn: 60 * 15,
       storeToken: 'hashed',

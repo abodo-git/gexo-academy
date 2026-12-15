@@ -1849,3 +1849,21 @@ copy that says "enable it here" before that screen exists would be a broken link
 
 The seed now has an admin who is **not** enrolled, because the seeded owner counts as enrolled so the gate can
 publish, and a suite that only ever saw enrolled privileged accounts would never exercise the held state.
+
+## Enrolment, and why the plugin's own endpoints were dropped
+
+The flow is three steps, all server-rendered: start enrolment (mint a secret, keep it unverified in `two_factor`),
+show the otpauth uri and the ten backup codes once, then confirm with a six-digit code. Confirming sets the row
+verified and `user.two_factor_enabled`, which is the column `getActor` reads before it decides what roles a request
+carries - so the held state ends the moment the code is proved.
+
+The plugin's `enable` endpoint was the first attempt and it does not fit this app: it rotates the session cookie, and
+a plain form post has nowhere to carry a rotated cookie, so the next page answered "sign in" and the person lost
+their session mid-enrolment. Rather than chase the cookie dance, the algorithm is ours in
+`src/modules/auth/totp.ts` - thirty lines of `node:crypto`, unit-tested against the RFC 6238 vector - and the
+plugin's own endpoints are no longer in the path. Its table shape is kept, because that is where a secret belongs.
+
+What is still missing, and it is the other half: the **verify** step at sign-in for an account that has enrolled.
+Until it exists, enrolling proves the secret and ends the held state, but signing in again does not ask for a code.
+That is deliberate for tonight - a verify step with no way through it would be the lockout the owner warned about -
+and it is the next slice.

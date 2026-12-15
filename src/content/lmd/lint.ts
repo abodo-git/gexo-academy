@@ -359,6 +359,26 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         message: 'every image needs alt text',
       });
     }
+    if (block.type === 'compare') {
+      // A slider needs two different pictures and a name for each side: a comparison that shows the
+      // same key twice, or two unlabelled images, is a block that looks finished and teaches nothing.
+      if (block.beforeAssetId === block.afterAssetId) {
+        issues.push({
+          severity: 'error',
+          code: 'compare-same-key',
+          line: 1,
+          message: 'compare needs two different images: beforeAssetId and afterAssetId are the same key',
+        });
+      }
+      if (!block.beforeLabel.trim() || !block.afterLabel.trim()) {
+        issues.push({
+          severity: 'error',
+          code: 'compare-no-label',
+          line: 1,
+          message: 'compare needs beforeLabel and afterLabel: each side has to say what it is',
+        });
+      }
+    }
     if (block.type === 'embed-sim') {
       const allowlist = options.embedHosts;
       if (!isTrustedEmbedHost(block.src, allowlist)) {

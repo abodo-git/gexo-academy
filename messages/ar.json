@@ -133,7 +133,11 @@
     "quizChooseFirst": "اختر إجابة أولًا.",
     "bankTitle": "أسئلة الدرس",
     "bankShortPlaceholder": "اكتب إجابتك",
-    "bankAttempts": "محاولاتك: {count}"
+    "bankAttempts": "محاولاتك: {count}",
+    "compareLabel": "اسحب للمقارنة",
+    "compareBefore": "قبل",
+    "compareAfter": "بعد",
+    "compareMissing": "إحدى الصورتين غير مخزّنة بعد"
   },
   "catalog": {
     "title": "الدروس",

@@ -96,6 +96,9 @@ sample: true
 :::image{assetId=fixture-cover alt="صورة العيّنة للمراجعات" caption="صورة مخزّنة بمفتاح، لا رابط خارجي."}
 :::
 
+:::compare{beforeAssetId=fixture-before afterAssetId=fixture-after beforeLabel="قبل" afterLabel="بعد" caption="الشاشة نفسها قبل التعديل وبعده."}
+:::
+
 :::now
 افتح المحرّر واحفظ نسخة، ثم انظر إلى قائمة المراجعات.
 :::

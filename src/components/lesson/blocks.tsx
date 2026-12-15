@@ -11,6 +11,7 @@
  *   the same module, so there is no second list to drift.
  */
 import type { ReactNode } from 'react';
+import { CompareView } from '@/components/lesson/compare-view';
 import { QuizBlock } from '@/components/lesson/quiz-block';
 import { isTrustedEmbedHost } from '@/config/embeds';
 import { type Block, SHIPPED_BLOCKS } from '@/content/blocks/registry';
@@ -20,6 +21,8 @@ export interface BlockLabels {
   readonly malformedBlock: string;
   readonly embedRefused: string;
   readonly imageMissing: string;
+  readonly compareLabel: string;
+  readonly compareMissing: string;
   readonly videoMissing: string;
   readonly quizCheck: string;
   readonly quizRight: string;
@@ -139,6 +142,24 @@ export function BlockView({
           </figcaption>
         </figure>
       );
+    case 'compare': {
+      // Two stored keys, or the block says which one is missing: a slider over a broken image is a
+      // comparison nobody can make.
+      const missing = [data.beforeAssetId, data.afterAssetId].filter((key) => !assets?.has(key));
+      if (missing.length > 0) {
+        return <Notice tone="warn" title={labels.compareMissing} detail={missing.join(', ')} />;
+      }
+      return (
+        <CompareView
+          beforeSrc={`/api/assets/${data.beforeAssetId}`}
+          afterSrc={`/api/assets/${data.afterAssetId}`}
+          beforeLabel={data.beforeLabel}
+          afterLabel={data.afterLabel}
+          label={labels.compareLabel}
+          {...(data.caption ? { caption: data.caption } : {})}
+        />
+      );
+    }
     case 'video':
       return (
         <div className="my-4 rounded-[var(--radius)] border border-dashed border-[var(--line-strong)] px-4 py-3">

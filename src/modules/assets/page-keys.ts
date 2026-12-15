@@ -14,6 +14,10 @@ export function imageAssetIds(lists: readonly (readonly Block[])[]): string[] {
   for (const list of lists) {
     for (const block of list) {
       if (block.type === 'image' && block.assetId) seen.add(block.assetId);
+      if (block.type === 'compare') {
+        if (block.beforeAssetId) seen.add(block.beforeAssetId);
+        if (block.afterAssetId) seen.add(block.afterAssetId);
+      }
     }
   }
   return [...seen];

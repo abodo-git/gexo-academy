@@ -9,6 +9,7 @@ import {
   Callout,
   Checklist,
   Code,
+  Compare,
   EmbedSim,
   Flashcards,
   Heading,
@@ -40,6 +41,7 @@ export const SHIPPED_BLOCKS = {
   order: Order,
   reveal: Reveal,
   checklist: Checklist,
+  compare: Compare,
   'embed-sim': EmbedSim,
 } as const;
 
@@ -77,7 +79,6 @@ export const INTERACTIVE_BLOCKS: readonly BlockName[] = [
 export const OUT_OF_SCOPE: Readonly<Record<string, string>> = {
   hotspot:
     'an author cannot place coordinates without a preview, and a plausible lesson with the wrong hotspot is the worst thing this product could ship',
-  compare: 'no sanitised pair of assets and no view yet',
   diagram: 'no sanitiser is specified for the diagram source',
   'code-playground': 'the only block that executes code; it needs its own isolation story',
 };
@@ -97,6 +98,7 @@ export const Block = z.discriminatedUnion('type', [
   Match,
   Order,
   Reveal,
+  Compare,
   Checklist,
   EmbedSim,
 ]);

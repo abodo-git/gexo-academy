@@ -783,13 +783,13 @@ because there is nobody to count for.
 
 ## The four blocks that phase 4 lists and this build does not ship
 
-`hotspot`, `compare`, `diagram` and `code-playground` stay in `OUT_OF_SCOPE` in the block registry,
-with the reasons they were put there, and phase 4 ships without them. Each needs a capability that
+`hotspot`, `diagram` and `code-playground` stay in `OUT_OF_SCOPE` in the block registry, with the
+reasons they were put there, and phase 4 ships without them. (`compare` was one of the four until the
+asset pipeline existed; it ships now, below.) Each needs a capability that
 does not exist yet, and a block built without it is a block that looks right and is wrong:
 
-- `hotspot` and `compare` need an **asset pipeline** - upload, sanitiser, serving - and, for
-  `hotspot`, a placement preview so an author can see where a point lands. There is no asset path at
-  all today: the image block renders «الصورة مفقودة» with its alt text, which is honest about it.
+- `hotspot` needs an **asset pipeline** and a placement preview so an author can see where a point
+  lands. The pipeline exists now; the preview does not.
 - `diagram` needs a sanitiser for its source. The specification names none, and rendering Mermaid
   without one is an injection path into every lesson page.
 - `code-playground` executes code; it needs its own isolation story before it exists.
@@ -975,3 +975,19 @@ A single run cannot tell a change from the noise, so the cut is justified by wha
 page loads and a three-round restore, all counted - and not by the minutes. Reading the 12.9m → 15.8m
 difference as a regression would be reading noise as a result, which is the mistake this section
 exists to prevent.
+
+## `compare` ships: two stored images and one handle
+
+Ref 05 asks for `beforeAssetId`, `afterAssetId` and a drag handle. It ships now that the asset pipeline
+can store and serve the pair, with four decisions worth keeping:
+
+- the handle is a **range input**, not a dragged div: arrows, Home and End are what a keyboard already
+  knows, so the block is operable without a pointer and without a second control. The e2e spec moves it
+  with the keyboard and asserts the value, not just that a control exists;
+- each side carries its own **label**, rendered under the pair, and the labels are the `alt` text - so
+  the comparison still reads when the images do not load, and a screen reader announces two named
+  pictures instead of two anonymous ones;
+- a key with no bytes behind it renders the «إحدى الصورتين غير مخزّنة بعد» notice with the missing key,
+  the same rule the image block follows: never a slider over a broken image;
+- two lint errors, both because the block looks finished either way: the same key on both sides
+  (`compare-same-key`), and a side with no name (`compare-no-label`).

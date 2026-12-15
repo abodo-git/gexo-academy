@@ -118,6 +118,17 @@ export const EmbedSim = z.object({
 /** Textual blocks that may be nested one level inside `reveal`. */
 export const NESTABLE = [Paragraph, Heading, List, Callout, Image, Code] as const;
 
+export const Compare = z.object({
+  type: z.literal('compare'),
+  /** Two stored images: the one before the change, and the one after it. */
+  beforeAssetId: slug,
+  afterAssetId: slug,
+  /** What each side is. Without them a slider shows two pictures and says nothing. */
+  beforeLabel: z.string().min(1).max(60),
+  afterLabel: z.string().min(1).max(60),
+  caption: z.string().max(240).optional(),
+});
+
 export const Reveal = z.object({
   type: z.literal('reveal'),
   label: z.string().min(1).max(80),

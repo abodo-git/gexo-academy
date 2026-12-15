@@ -60,6 +60,8 @@ export default async function LessonPage({
     malformedBlock: t('malformedBlock'),
     embedRefused: t('embedRefused'),
     imageMissing: t('imageMissing'),
+    compareLabel: t('compareLabel'),
+    compareMissing: t('compareMissing'),
     videoMissing: t('videoMissing'),
     quizCheck: t('quizCheck'),
     quizRight: t('quizRight'),

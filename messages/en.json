@@ -133,7 +133,11 @@
     "quizChooseFirst": "Choose an answer first.",
     "bankTitle": "Lesson questions",
     "bankShortPlaceholder": "Type your answer",
-    "bankAttempts": "your attempts: {count}"
+    "bankAttempts": "your attempts: {count}",
+    "compareLabel": "Drag to compare",
+    "compareBefore": "Before",
+    "compareAfter": "After",
+    "compareMissing": "One of the two images is not stored yet"
   },
   "catalog": {
     "title": "Lessons",

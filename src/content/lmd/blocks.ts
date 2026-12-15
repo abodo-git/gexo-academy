@@ -122,6 +122,15 @@ function attrsToBlock(
       const items = lines.map((text) => text.replace(/^[-*]\s+/, ''));
       return { type: 'order', items, correctOrder: items.map((_, index) => index) };
     }
+    case 'compare':
+      return {
+        type: 'compare',
+        beforeAssetId: attrs.beforeAssetId ?? '',
+        afterAssetId: attrs.afterAssetId ?? '',
+        beforeLabel: attrs.beforeLabel ?? '',
+        afterLabel: attrs.afterLabel ?? '',
+        ...(attrs.caption ? { caption: attrs.caption } : {}),
+      };
     case 'reveal':
       return { type: 'reveal', label: attrs.label ?? '', blocks: [] };
     case 'embed-sim':

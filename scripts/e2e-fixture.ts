@@ -178,7 +178,7 @@ chapter_title: المدفوع
 order: 1
 minutes: 3
 access: paid
-skills: [goal-setting]
+skills: [paid-sample]
 summary: درس عيّنة مدفوع، يفتحه استحقاق حيّ فقط.
 sample: true
 ---

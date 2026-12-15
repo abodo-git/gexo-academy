@@ -1166,3 +1166,11 @@ reach another run.
 
 Two things this leaves for the next delivery: ending access (a cancellation or a refund must close the
 lesson, which is its own event path), and the subscription page reading these rows.
+
+## A fixture lesson must not share a skill with the corpus
+
+The paid fixture broke `chain.spec` twice in one gate: the "missing criteria" block offers the lessons
+that share a skill, ordered by position and cut to nine rows before the policy filter, so a new fixture
+lesson that shares `goal-setting` took a slot and pushed the real lesson out of the list. The fix is not
+a bigger limit - it is that a fixture never claims a skill the corpus teaches: `zz-paid-fixture` now
+carries `skills: [paid-sample]`, which nothing else names, so it cannot appear in anyone's shared list.

@@ -12,6 +12,7 @@
  * clears the three files at the start of every run, so this describes this run only.
  */
 import { readFileSync } from 'node:fs';
+import { cpus, loadavg } from 'node:os';
 
 function lines(path: string): string[] {
   try {
@@ -39,6 +40,10 @@ export default function teardown(): void {
   const links = lines('/tmp/e2e-magic-links.log').length;
 
   const slow = navs.filter((ms) => ms > 10_000).length;
+  const start = lines('/tmp/e2e-load.log')[0] ?? 'unknown';
+  const end = `${cpus().length} core${cpus().length === 1 ? '' : 's'} at end, load ${loadavg()
+    .map((value) => value.toFixed(2))
+    .join(' ')}`;
   const fmt = (ms: number): string => `${(ms / 1000).toFixed(1)}s`;
   console.log(
     `\ngate latency: ${navs.length} navigations - median ${fmt(percentile(navs, 50))}, ` +
@@ -46,6 +51,7 @@ export default function teardown(): void {
       `max ${fmt(navs.at(-1) ?? 0)}; ${presses.length} presses over 3s, ` +
       `max ${fmt(presses.at(-1) ?? 0)}; ${links} sign-in links`,
   );
+  console.log(`gate box: ${start}; ${end}`);
   if (slow > 0) {
     console.log(
       `gate latency: ${slow} of ${navs.length} navigations waited over 10s while the server answered ` +

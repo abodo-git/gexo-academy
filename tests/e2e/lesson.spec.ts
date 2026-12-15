@@ -165,7 +165,10 @@ test('a step marked done survives a reload, because it is on the server', async 
   const undoNow = step.getByRole('button', { name: 'تراجع عن هذه الخطوة' });
   if ((await undoNow.count()) > 0) {
     await undoNow.click();
-    await page.reload();
+    // No reload after the undo: the control swaps in place, which the assertions below already
+    // rely on. Four full loads of the longest lesson was the cost of this test in the gate (26s
+    // each), and the undo's reload was buying nothing the server's own reply does not say.
+    await reply.visible(step.getByRole('button', { name: 'أنجزت هذه الخطوة' }));
   }
   mark('ticks cleared');
   const tick = step.getByRole('button', { name: 'أنجزت هذه الخطوة' });
@@ -193,10 +196,11 @@ test('a step marked done survives a reload, because it is on the server', async 
   await page.reload();
   await expect(step.getByRole('button', { name: 'تراجع عن هذه الخطوة' })).toBeVisible();
 
-  // And it is reversible: the same control takes it back.
+  // And it is reversible: the same control takes it back. The check is the server's reply, not a
+  // third load: the button that comes back is rendered from the row the server just wrote, which is
+  // the same fact the reload was standing in for.
   await step.getByRole('button', { name: 'تراجع عن هذه الخطوة' }).click();
-  await page.reload();
-  await expect(step.getByRole('button', { name: 'أنجزت هذه الخطوة' })).toBeVisible();
+  await reply.visible(step.getByRole('button', { name: 'أنجزت هذه الخطوة' }));
 });
 
 test('a proof file is refused when it is the wrong type, and stored when it is not', async ({

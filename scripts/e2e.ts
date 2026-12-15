@@ -6,8 +6,9 @@
  * Pass Playwright arguments after `--`, e.g. `npm run test:e2e -- auth.spec.ts`.
  */
 import { spawn } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
+import { cpus, loadavg } from 'node:os';
 
 const PORT = Number(process.env.PGLITE_PORT ?? 5433);
 const DATABASE_URL = process.env.DATABASE_URL ?? `postgres://postgres:postgres@127.0.0.1:${PORT}/postgres`;
@@ -17,6 +18,9 @@ const DATABASE_URL = process.env.DATABASE_URL ?? `postgres://postgres:postgres@1
  *  reason that has nothing to do with the code. The developer's .dev/pgdata is left
  *  alone, so running the gate never costs anyone their local data. */
 const PGLITE_DIR = process.env.PGLITE_DIR ?? '.dev/pgdata-e2e';
+/** Where the box's core count and load average land, for the gate's latency line. */
+const cores = (): string => `${cpus().length} core${cpus().length === 1 ? '' : 's'}`;
+const LOAD_LOG = '/tmp/e2e-load.log';
 const env = { ...process.env, DATABASE_URL, PGLITE_DIR };
 const extra = process.argv.slice(2);
 
@@ -75,6 +79,15 @@ rmSync(PGLITE_DIR, { recursive: true, force: true });
 for (const log of ['/tmp/e2e-nav.log', '/tmp/e2e-actions.log', '/tmp/e2e-magic-links.log']) {
   rmSync(log, { force: true });
 }
+// The box, recorded at both ends of the run: one core and a load average of four is the reading a
+// reader needs beside a latency line, and it is the difference between "the app got slower" and
+// "something else was using the machine".
+writeFileSync(
+  LOAD_LOG,
+  `${cpus().length} cores, load ${loadavg()
+    .map((value) => value.toFixed(2))
+    .join(' ')} at start\n`,
+);
 
 const server = spawn('npx', ['tsx', 'scripts/db-server.ts'], {
   stdio: ['ignore', 'ignore', 'ignore'],

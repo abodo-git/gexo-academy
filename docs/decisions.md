@@ -1302,3 +1302,30 @@ the page it lands on, and the refusal an editor gets; the paid fixture goes thro
 exercises. **What it still proves, unchanged:** with no entitlement the paid lesson is a 404 even by its own
 URL, a signed `subscription.activated` opens it, the same event delivered twice is answered `duplicate` and
 applied once, and a cancel closes it on the very next request.
+
+## On this box the E2E gate is a smoke test, not a timing instrument
+
+Recorded in those words because a per-test clock invites the opposite reading. The suite runs on one core,
+behind a shared load average that sat between 3.2 and 3.4 while a gate was running - three other processes
+for every core the gate has - and the same code measured 37 navigations over 10s in one gate and 243 of 1508
+in the next. A test that takes 1.5s alone takes 1.3-2.4 minutes in company, and the failing test moves
+between runs without anything about it changing.
+
+So: a green gate says the app works end to end; it does not say how fast. No budget in this repository is
+evidence about the app's speed, and none should be written as if the box had more than one core. The gate's
+own output now carries the reading - navigations with median/p90/p99/max, presses over three seconds, sign-in
+links, how many navigations waited over 10s, and the core count with the load average at both ends of the
+run - so a reader sees a loaded box next to a `flaky` name instead of a broken rule.
+
+## The step-persistence spec no longer reloads four times
+
+`lesson.spec:139` proves a ticked step is on the server. It did that with four full loads of the longest
+lesson - 26s each in the gate - including a reload after the conditional undo and a third one at the end.
+Both of those reloads were standing in for a fact the server's reply already carries: the tick and undo
+controls are server-rendered, and the test itself already relies on them swapping in place after the tick.
+Both reloads are gone, the assertions are not: the done state still survives a real reload (the middle one
+stays), the page still passes the overflow check, and the undo still takes the step back.
+
+**What it stops proving:** that the undone state survives a page load. It now proves the undo's reply
+renders the un-ticked control, which is the same row read from the server. If the undo ever needs the
+stronger claim, it gets its own test with one load, not a fourth inside this one.

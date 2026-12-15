@@ -157,7 +157,22 @@
     "refused_question-missing": "That question no longer exists.",
     "refused_answer-missing": "That answer no longer exists.",
     "refused_not-your-question": "Only the person who asked can accept an answer.",
-    "refused_not-signed-in": "Sign in first."
+    "refused_not-signed-in": "Sign in first.",
+    "ratingTitle": "Rate this lesson",
+    "ratingLead": "Stars show after five ratings; before that the page shows how many people rated it.",
+    "starsLabel": "Stars (1-5)",
+    "usefulLabel": "Did the lesson help?",
+    "stuckLabel": "Where did you get stuck? (optional)",
+    "stuckNone": "Nowhere",
+    "rate": "Send rating",
+    "rated": "Thank you: your rating is saved.",
+    "ratingCount": "Ratings",
+    "ratingAverage": "Average",
+    "ratingUseful": "Said it helped",
+    "ratingStuck": "Step people get stuck on most",
+    "ratingHidden": "No stars yet: under the minimum votes.",
+    "ratingMine": "Your rating",
+    "refused_stars-range": "Stars are 1 to 5."
   },
   "catalog": {
     "title": "Lessons",

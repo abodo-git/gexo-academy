@@ -120,6 +120,13 @@
       "when": 1797348462572,
       "tag": "0016_clammy_paladin",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797349630215,
+      "tag": "0017_wide_kinsey_walden",
+      "breakpoints": true
     }
   ]
 }

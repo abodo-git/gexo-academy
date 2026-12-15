@@ -628,3 +628,27 @@ export const notifications = pgTable(
   },
   (table) => [index('notifications_user_idx').on(table.userId, table.createdAt)],
 );
+
+/** One rating per person per lesson: the stars, whether it helped, and where they got stuck.
+ *
+ *  Ref 10's phase 6 asks for «تقييم الدرس (مفيد/أين تعثّرت/نجوم)» and one acceptance rule: «لا نجوم عامة
+ *  تحت الحد الأدنى للأصوات». The unique index is what makes a person's rating a rating rather than a vote
+ *  they can repeat, and `stuckStepId` is the step id from the lesson, not a position, so an edit that
+ *  inserts a step above it does not move the answer. */
+export const lessonRatings = pgTable(
+  'lesson_ratings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    lessonId: uuid('lesson_id')
+      .notNull()
+      .references(() => lessons.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    stars: integer('stars').notNull(),
+    useful: boolean('useful').notNull(),
+    stuckStepId: text('stuck_step_id'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('lesson_ratings_lesson_user_key').on(table.lessonId, table.userId)],
+);

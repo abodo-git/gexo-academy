@@ -1485,3 +1485,27 @@ route table should be. Builds now run with their output captured and both the ex
 line checked. The second: a `console.log` on the write path did not appear in the e2e run output, so the
 harness does not forward the server's stdout the way the `[slow-query]` lines suggested - a diagnostic that
 cannot be seen is not a diagnostic, and the passing spec was the instrument that finally spoke.
+
+## Lesson ratings, and the number that is withheld until it means something
+
+Ref 10's phase 6 asks for «تقييم الدرس (مفيد/أين تعثّرت/نجوم)» and states the acceptance rule itself: «لا
+نجوم عامة تحت الحد الأدنى للأصوات». So a rating is one row per person per lesson - the unique index on
+(lesson, user) is the rule and `rateLesson` upserts, so changing your mind corrects your rating instead of
+voting twice - carrying the stars, whether it helped, and the step you got stuck on as a **step id**, not a
+position, so an edit that inserts a step above it does not move the answer.
+
+**The minimum is five.** That is a judgement, not a measurement, and it is written down so the next person
+can argue with it: below five, one person's rating is a quarter of the number, and a lesson with two ratings
+would show «٤٫٥» to every visitor as if it were the verdict of its readers. Five is the smallest count where
+no single rating can move the average by more than ten points. Under it the page prints how many people
+rated and says the stars are not shown yet; it does not print a number with a caveat, because a number with
+a caveat is still a number.
+
+The aggregate is pure (`ratingSummary`) and tested at, below and above the threshold, including the stuck
+step: naming the step most people chose only once there are enough votes, because one person's stumble is
+not a pattern. The route asks the page's own read question before writing, so a draft cannot be rated.
+
+The e2e proves the rule where it bites on a gate-owned lesson: one rating saves, the count moves to 1, and
+the average is still withheld; a second person rates and the count moves to 2 with the stars still withheld;
+the rater sees their own rating back; a draft is refused 404. The threshold crossing itself is the unit
+test's job, where five rows cost nothing.

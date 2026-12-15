@@ -157,7 +157,22 @@
     "refused_question-missing": "هذا السؤال لم يعد موجودًا.",
     "refused_answer-missing": "هذا الجواب لم يعد موجودًا.",
     "refused_not-your-question": "لا يعتمد الجواب إلا من سأل.",
-    "refused_not-signed-in": "سجّل الدخول أولًا."
+    "refused_not-signed-in": "سجّل الدخول أولًا.",
+    "ratingTitle": "قيّم الدرس",
+    "ratingLead": "النجوم تُعرض بعد خمسة تقييمات؛ قبل ذلك يظهر عدد من قيّموا فقط.",
+    "starsLabel": "النجوم (١-٥)",
+    "usefulLabel": "هل أفادك الدرس؟",
+    "stuckLabel": "أين تعثّرت؟ (اختياري)",
+    "stuckNone": "لم أتعثّر",
+    "rate": "أرسل التقييم",
+    "rated": "شكرًا: حُفظ تقييمك.",
+    "ratingCount": "عدد التقييمات",
+    "ratingAverage": "المتوسط",
+    "ratingUseful": "قالوا إنه أفادهم",
+    "ratingStuck": "أكثر خطوة يتعثّر عندها الناس",
+    "ratingHidden": "لا نجوم بعد: تحت الحد الأدنى للأصوات.",
+    "ratingMine": "تقييمك الحالي",
+    "refused_stars-range": "النجوم من ١ إلى ٥."
   },
   "catalog": {
     "title": "الدروس",

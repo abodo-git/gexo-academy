@@ -12,6 +12,7 @@ import { imageAssetIds } from '@/modules/assets/page-keys';
 import { existingKeys } from '@/modules/assets/store';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { listQuestions as listLearnerQuestions } from '@/modules/community/questions';
+import { listRatings, myRating, ratingSummary } from '@/modules/community/ratings';
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
 import { markStepAction, submitProofAction } from './actions';
@@ -50,10 +51,18 @@ export default async function LessonPage({
     readonly answered?: string;
     readonly accepted?: string;
     readonly refused?: string;
+    readonly rated?: string;
   }>;
 }) {
   const { locale, slug } = await params;
-  const { proof: proofNotice, asked, answered, accepted: acceptedNotice, refused } = await searchParams;
+  const {
+    proof: proofNotice,
+    asked,
+    answered,
+    accepted: acceptedNotice,
+    refused,
+    rated,
+  } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
   const { actor, lesson } = await loadLesson(slug);
@@ -100,6 +109,10 @@ export default async function LessonPage({
   // What a reviewer marked as missing, and where it can be fixed. Read only when the
   // proof was sent back: a list of refusals under an accepted proof would be a ghost.
   const askedOnLesson = await listLearnerQuestions(lesson.id, actor);
+  const ratings = await listRatings(lesson.id);
+  const rating = ratingSummary(ratings);
+  const myRatingRow = actor ? await myRating(lesson.id, actor.id) : null;
+  const steps = content.do.steps.map((step) => ({ id: step.id ?? '', title: step.title }));
   // The route answers with a fixed set of reasons; the page names each one instead of trusting a
   // translation key to exist for whatever string arrived.
   const refusedText = refused
@@ -517,6 +530,106 @@ export default async function LessonPage({
               className="self-start rounded-[var(--radius-sm)] border border-[var(--line)] px-3 py-1.5"
             >
               {t('ask')}
+            </button>
+          </form>
+        ) : null}
+      </section>
+
+      {/* Phase 6's lesson rating: stars, whether it helped, and where people got stuck. The stars are
+          withheld under MIN_VOTES - the acceptance rule is «لا نجوم عامة تحت الحد الأدنى للأصوات», and a
+          number printed for two votes would be one person's mood wearing an average. */}
+      <section
+        id="rating"
+        aria-labelledby="rating-title"
+        className="flex flex-col gap-3"
+        data-testid="rating"
+      >
+        <h2 id="rating-title" className="m-0 text-[length:var(--fs-h2)]">
+          {t('ratingTitle')}
+        </h2>
+        <p className="m-0 text-[var(--ink-muted)]">{t('ratingLead')}</p>
+
+        {rated ? (
+          <p role="status" data-testid="rating-saved" className="m-0">
+            {t('rated')}
+          </p>
+        ) : null}
+
+        <p className="m-0 text-[length:var(--fs-sm)]" data-testid="rating-summary">
+          {t('ratingCount')}: {rating.count}
+          {rating.averageStars === null ? (
+            <span className="ms-2 text-[var(--ink-muted)]">{t('ratingHidden')}</span>
+          ) : (
+            <>
+              <span className="ms-2">
+                {t('ratingAverage')}: {rating.averageStars}
+              </span>
+              <span className="ms-2">
+                {t('ratingUseful')}: {rating.usefulPercent}%
+              </span>
+              {rating.stuckStepId ? (
+                <span className="ms-2" data-testid="rating-stuck">
+                  {t('ratingStuck')}:{' '}
+                  {steps.find((step) => step.id === rating.stuckStepId)?.title ?? rating.stuckStepId}
+                </span>
+              ) : null}
+            </>
+          )}
+        </p>
+
+        {myRatingRow ? (
+          <p className="m-0 text-[length:var(--fs-sm)] text-[var(--ink-muted)]">
+            {t('ratingMine')}: {myRatingRow.stars}/5
+          </p>
+        ) : null}
+
+        {actor ? (
+          <form
+            action="/api/community/ratings"
+            method="post"
+            className="flex flex-wrap items-end gap-3"
+            data-testid="rating-form"
+          >
+            <input type="hidden" name="slug" value={lesson.slug} />
+            <input type="hidden" name="locale" value={locale} />
+            <label className="flex flex-col gap-1 text-[length:var(--fs-sm)]">
+              {t('starsLabel')}
+              <select
+                name="stars"
+                defaultValue={myRatingRow?.stars ?? 5}
+                className="rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+              >
+                {[5, 4, 3, 2, 1].map((value) => (
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-[length:var(--fs-sm)]">
+              <input type="checkbox" name="useful" defaultChecked={myRatingRow?.useful ?? true} />
+              {t('usefulLabel')}
+            </label>
+            <label className="flex flex-col gap-1 text-[length:var(--fs-sm)]">
+              {t('stuckLabel')}
+              <select
+                name="stuckStepId"
+                defaultValue={myRatingRow?.stuckStepId ?? ''}
+                className="rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+              >
+                <option value="">{t('stuckNone')}</option>
+                {steps.map((step) => (
+                  <option key={step.id} value={step.id}>
+                    {step.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="submit"
+              className="rounded-[var(--radius-sm)] border border-[var(--line)] px-3 py-1.5"
+            >
+              {t('rate')}
             </button>
           </form>
         ) : null}

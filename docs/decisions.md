@@ -916,3 +916,18 @@ Two conclusions, both acted on:
 - the gate needs to do less per test. `revisions.spec` no longer opens a third browser context and a
   third editor page to re-read two facts the open page already renders, and the tests that carry
   their own budget say where the budget came from.
+
+## The flaky at zero: the floor, not a bigger budget
+
+`lesson.spec:200` was the last one. Its trace said the 30s reply wait had been reached and the
+*test's* 60s budget ran out under it, so the budget was the binding constraint. The test cannot go
+below one lesson page load (20-40s inside the gate) and one server action (12-25s) - that is 65s of
+worst case - so the work came out first:
+
+- the reload step is gone. `review.spec` and `chain.spec` both read «بانتظار مراجعة» from a freshly
+  loaded lesson page, so a proof that disappeared on the next load fails there; keeping a third
+  full render here bought nothing;
+- the budget is 90s: the 65s floor with margin, and the arithmetic is in the comment.
+
+A test that needs one page and one press is as small as it gets. What is left is the number of page
+loads the suite needs, and that is a question about the gate's single core, not about any one test.

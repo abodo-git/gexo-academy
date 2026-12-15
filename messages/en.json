@@ -256,5 +256,16 @@
     "title": "Audit log",
     "lead": "Every administrative change: who made it, when, and what it touched.",
     "empty": "No changes yet."
+  },
+  "assets": {
+    "back": "Back to content",
+    "title": "Images",
+    "lead": "One image per key: the key is what a lesson names. PNG, JPEG and WebP only; SVG is refused because it is a document that can carry script.",
+    "keyLabel": "Key",
+    "keyHint": "lowercase letters, digits and hyphens, like lesson-cover.",
+    "fileLabel": "File",
+    "upload": "Upload the image",
+    "stored": "Stored under the key {key}.",
+    "refused": "Not stored"
   }
 }

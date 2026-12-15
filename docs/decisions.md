@@ -991,3 +991,24 @@ can store and serve the pair, with four decisions worth keeping:
   the same rule the image block follows: never a slider over a broken image;
 - two lint errors, both because the block looks finished either way: the same key on both sides
   (`compare-same-key`), and a side with no name (`compare-no-label`).
+
+## `hotspot` ships: points that a keyboard can open
+
+Ref 05 asks for `assetId` and `spots[{x,y,title,body}]`. It ships on the asset pipeline, with the same
+rules `compare` got:
+
+- a point is stored as a **percentage of the image's own box**, so it lands where the author put it at
+  any width. The directive writes one spot per body line - `- x=12 y=40 | العنوان | الشرح` - because
+  that is the shape the parser can check line by line and an author can read;
+- every point is a `<button>`: Enter and Space already work, and the tab order is the order the author
+  wrote. Nothing is revealed on hover, because a touch screen has no hover and a keyboard has no
+  pointer;
+- the same text is a numbered **list under the picture**: the alternative for anyone who cannot use the
+  points, and the thing that still teaches when the image does not load;
+- the image's `alt` is the list of point titles, so the picture is not announced as anonymous;
+- three lint errors, all of them cases that look finished: a point outside 0-100 on either axis
+  (`hotspot-off-image`), a point with no title or no explanation, and a block with no points
+  (`hotspot-no-spots`).
+
+`hotspot` is out of `OUT_OF_SCOPE`. What remains deferred is `diagram` (no sanitiser is specified for
+its source) and `code-playground` (the only block that executes code; it needs its own isolation story).

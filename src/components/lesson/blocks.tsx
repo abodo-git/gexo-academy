@@ -12,6 +12,7 @@
  */
 import type { ReactNode } from 'react';
 import { CompareView } from '@/components/lesson/compare-view';
+import { HotspotView } from '@/components/lesson/hotspot-view';
 import { QuizBlock } from '@/components/lesson/quiz-block';
 import { isTrustedEmbedHost } from '@/config/embeds';
 import { type Block, SHIPPED_BLOCKS } from '@/content/blocks/registry';
@@ -23,6 +24,8 @@ export interface BlockLabels {
   readonly imageMissing: string;
   readonly compareLabel: string;
   readonly compareMissing: string;
+  readonly hotspotMissing: string;
+  readonly hotspotSpots: string;
   readonly videoMissing: string;
   readonly quizCheck: string;
   readonly quizRight: string;
@@ -142,6 +145,19 @@ export function BlockView({
           </figcaption>
         </figure>
       );
+    case 'hotspot': {
+      if (!assets?.has(data.assetId)) {
+        return <Notice tone="warn" title={labels.hotspotMissing} detail={data.assetId} />;
+      }
+      return (
+        <HotspotView
+          src={`/api/assets/${data.assetId}`}
+          alt={data.spots.map((spot) => spot.title).join('، ')}
+          spots={data.spots}
+          spotsLabel={labels.hotspotSpots}
+        />
+      );
+    }
     case 'compare': {
       // Two stored keys, or the block says which one is missing: a slider over a broken image is a
       // comparison nobody can make.

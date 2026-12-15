@@ -13,6 +13,7 @@ import {
   EmbedSim,
   Flashcards,
   Heading,
+  Hotspot,
   Image,
   List,
   Match,
@@ -42,6 +43,7 @@ export const SHIPPED_BLOCKS = {
   reveal: Reveal,
   checklist: Checklist,
   compare: Compare,
+  hotspot: Hotspot,
   'embed-sim': EmbedSim,
 } as const;
 
@@ -77,8 +79,6 @@ export const INTERACTIVE_BLOCKS: readonly BlockName[] = [
  * outcome: half-supporting a block is worse than refusing it.
  */
 export const OUT_OF_SCOPE: Readonly<Record<string, string>> = {
-  hotspot:
-    'an author cannot place coordinates without a preview, and a plausible lesson with the wrong hotspot is the worst thing this product could ship',
   diagram: 'no sanitiser is specified for the diagram source',
   'code-playground': 'the only block that executes code; it needs its own isolation story',
 };
@@ -99,6 +99,7 @@ export const Block = z.discriminatedUnion('type', [
   Order,
   Reveal,
   Compare,
+  Hotspot,
   Checklist,
   EmbedSim,
 ]);

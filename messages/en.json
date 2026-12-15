@@ -137,7 +137,9 @@
     "compareLabel": "Drag to compare",
     "compareBefore": "Before",
     "compareAfter": "After",
-    "compareMissing": "One of the two images is not stored yet"
+    "compareMissing": "One of the two images is not stored yet",
+    "hotspotMissing": "The hotspot image is not stored yet",
+    "hotspotSpots": "Points on the image"
   },
   "catalog": {
     "title": "Lessons",

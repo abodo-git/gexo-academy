@@ -118,6 +118,20 @@ export const EmbedSim = z.object({
 /** Textual blocks that may be nested one level inside `reveal`. */
 export const NESTABLE = [Paragraph, Heading, List, Callout, Image, Code] as const;
 
+export const HotspotSpot = z.object({
+  /** Percentages of the image's own box, so a point lands where the author put it at any width. */
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  title: z.string().min(1).max(80),
+  body: z.string().min(1).max(300),
+});
+
+export const Hotspot = z.object({
+  type: z.literal('hotspot'),
+  assetId: slug,
+  spots: z.array(HotspotSpot).min(1).max(8),
+});
+
 export const Compare = z.object({
   type: z.literal('compare'),
   /** Two stored images: the one before the change, and the one after it. */

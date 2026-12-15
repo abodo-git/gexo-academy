@@ -62,6 +62,8 @@ export default async function LessonPage({
     imageMissing: t('imageMissing'),
     compareLabel: t('compareLabel'),
     compareMissing: t('compareMissing'),
+    hotspotMissing: t('hotspotMissing'),
+    hotspotSpots: t('hotspotSpots'),
     videoMissing: t('videoMissing'),
     quizCheck: t('quizCheck'),
     quizRight: t('quizRight'),

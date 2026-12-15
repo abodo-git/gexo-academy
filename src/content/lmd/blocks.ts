@@ -122,6 +122,22 @@ function attrsToBlock(
       const items = lines.map((text) => text.replace(/^[-*]\s+/, ''));
       return { type: 'order', items, correctOrder: items.map((_, index) => index) };
     }
+    case 'hotspot': {
+      // One spot per body line: `- x=12 y=40 | العنوان | الشرح`. The coordinates are numbers in the
+      // text because an author types them that way, and they are checked in the schema, not here.
+      const spots = lines
+        .map((text) =>
+          /^[-*]\s*x=(\d+(?:\.\d+)?)\s+y=(\d+(?:\.\d+)?)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/.exec(text),
+        )
+        .filter((match): match is RegExpExecArray => match !== null)
+        .map((match) => ({
+          x: Number(match[1]),
+          y: Number(match[2]),
+          title: (match[3] ?? '').trim(),
+          body: (match[4] ?? '').trim(),
+        }));
+      return { type: 'hotspot', assetId: attrs.assetId ?? '', spots };
+    }
     case 'compare':
       return {
         type: 'compare',

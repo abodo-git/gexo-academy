@@ -137,7 +137,9 @@
     "compareLabel": "اسحب للمقارنة",
     "compareBefore": "قبل",
     "compareAfter": "بعد",
-    "compareMissing": "إحدى الصورتين غير مخزّنة بعد"
+    "compareMissing": "إحدى الصورتين غير مخزّنة بعد",
+    "hotspotMissing": "صورة النقاط غير مخزّنة بعد",
+    "hotspotSpots": "نقاط الصورة"
   },
   "catalog": {
     "title": "الدروس",

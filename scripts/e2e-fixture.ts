@@ -99,6 +99,11 @@ sample: true
 :::compare{beforeAssetId=fixture-before afterAssetId=fixture-after beforeLabel="قبل" afterLabel="بعد" caption="الشاشة نفسها قبل التعديل وبعده."}
 :::
 
+:::hotspot{assetId=fixture-hotspot}
+- x=25 y=30 | زر القائمة | يفتح قائمة التنقّل.
+- x=75 y=60 | شارة الحالة | تُظهر حالة الاتصال.
+:::
+
 :::now
 افتح المحرّر واحفظ نسخة، ثم انظر إلى قائمة المراجعات.
 :::

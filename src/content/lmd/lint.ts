@@ -359,6 +359,36 @@ export function lintLesson(source: string, options: LintOptions = {}): Issue[] {
         message: 'every image needs alt text',
       });
     }
+    if (block.type === 'hotspot') {
+      // A point with no name, no explanation, or off the picture is a dot that teaches nothing: the
+      // block looks finished either way, so each of those is an error.
+      if (block.spots.length === 0) {
+        issues.push({
+          severity: 'error',
+          code: 'hotspot-no-spots',
+          line: 1,
+          message: 'a hotspot needs at least one spot: - x=12 y=40 | العنوان | الشرح',
+        });
+      }
+      for (const spot of block.spots) {
+        if (spot.x < 0 || spot.x > 100 || spot.y < 0 || spot.y > 100) {
+          issues.push({
+            severity: 'error',
+            code: 'hotspot-off-image',
+            line: 1,
+            message: `the spot «${spot.title}» is at ${spot.x}%,${spot.y}%: both are percentages of the image, 0 to 100`,
+          });
+        }
+        if (!spot.title || !spot.body) {
+          issues.push({
+            severity: 'error',
+            code: 'hotspot-no-text',
+            line: 1,
+            message: 'every spot needs a title and an explanation: - x=12 y=40 | العنوان | الشرح',
+          });
+        }
+      }
+    }
     if (block.type === 'compare') {
       // A slider needs two different pictures and a name for each side: a comparison that shows the
       // same key twice, or two unlabelled images, is a block that looks finished and teaches nothing.

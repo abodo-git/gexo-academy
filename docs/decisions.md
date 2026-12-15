@@ -872,3 +872,14 @@ for the next run, so the budget is now one thing:
 
 The rule this leaves behind: a wait's budget comes from a measurement of the thing it waits for,
 and it is written down where the number is used.
+
+## A crashed attempt must not poison the retry
+
+`roles.spec` grants a role and revokes it at the end. At `dd5427b` the first attempt timed out after
+granting (2.1m on a navigation that costs 0.2s alone), so the retry started with the newcomer already
+an editor and failed on its first assertion - 200 where it expected 404. A retry that cannot pass is
+worse than no retry: it turns one slow run into a red gate.
+
+The spec now restores its own state at the start as well as at the end (revoke any role the newcomer
+holds, then assert), and it carries a measured 300s budget with the failing numbers in the comment.
+The rule was already written for writes; this is what it looks like when it is skipped.

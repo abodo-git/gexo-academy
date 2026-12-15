@@ -198,7 +198,20 @@
     "sample": "Sample lesson",
     "finished": "Finished",
     "started": "Open",
-    "chapterDrafts": "None of these is published yet"
+    "chapterDrafts": "None of these is published yet",
+    "reviewsTitle": "Track reviews",
+    "reviewsCount": "Reviews",
+    "reviewsHidden": "No stars yet: under the minimum votes.",
+    "reviewsAverage": "Average",
+    "reviewsStars": "Stars (1-5)",
+    "reviewsBody": "What did you think of the whole path?",
+    "reviewsSend": "Send review",
+    "reviewed": "Thank you: your review is saved.",
+    "refused_body-short": "That is too short to be understood.",
+    "refused_body-long": "That is longer than allowed.",
+    "refused_stars-range": "Stars are 1 to 5.",
+    "refused_track-missing": "That track no longer exists.",
+    "refused_not-signed-in": "Sign in first."
   },
   "review": {
     "title": "Proof review",

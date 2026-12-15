@@ -1579,7 +1579,20 @@ Two refusals are the point of the unit test:
 A hidden row stays visible to its author, which is what makes hiding honest rather than deleting: the person
 who wrote it can still see what they said and, if they disagree, say so.
 
-One asymmetry the e2e surfaced and now records: an editor may moderate (`admin:access`) but may not read the
-audit log (`audit:read` is admin and owner). So a moderator's action is audited where they cannot read it.
-That is the matrix's choice, not an oversight to route around - the spec reads the log as the owner and says
-why - but if moderators are expected to audit their own work, the matrix is the place to change it.
+One asymmetry the e2e surfaced, and the answer to it: an editor may moderate (`admin:access`) but may not read
+the audit log (`audit:read` is admin and owner). That is deliberate and stays - the log is the record of
+everyone's actions and belongs to whoever answers for the whole thing, and an editor who can moderate does not
+need to read other editors' actions to do their job. A moderator sees the consequence of their own action
+where it matters: the row is hidden, and the reason is recorded for the person who reads the log. Widening
+`audit:read` would be a role change with its own argument, not a page fix, so the matrix is untouched and this
+is closed rather than open.
+
+## Track reviews (phase 6 close)
+
+A track now takes a review: one to five stars and words, one review per person per track (unique on
+`(track_id, user_id)`), rewritten in place when they come back. The stars reuse the lesson rule and its
+`MIN_VOTES` threshold, so a track shows a count from the first review and an average only at five; the words
+are shown from the first one, because a path with one review has one thing to say and hiding it would be
+silence, not protection. The form lives on the catalogue where tracks render, so a reader reviews the path
+they just read instead of hunting for a page. Writing is a plain form post to `/api/community/track-reviews`;
+nothing here grants access, so the route needs only a session.

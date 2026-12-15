@@ -134,6 +134,13 @@
       "when": 1797354274830,
       "tag": "0018_noisy_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797356385938,
+      "tag": "0019_slimy_shooting_star",
+      "breakpoints": true
     }
   ]
 }

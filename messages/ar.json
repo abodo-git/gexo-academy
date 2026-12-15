@@ -198,7 +198,20 @@
     "sample": "درس نموذجي",
     "finished": "اكتمل",
     "started": "مفتوح",
-    "chapterDrafts": "لم يُنشر منها شيء بعد"
+    "chapterDrafts": "لم يُنشر منها شيء بعد",
+    "reviewsTitle": "مراجعات المسار",
+    "reviewsCount": "عدد المراجعات",
+    "reviewsHidden": "لا نجوم بعد: تحت الحد الأدنى للأصوات.",
+    "reviewsAverage": "المتوسط",
+    "reviewsStars": "النجوم (١-٥)",
+    "reviewsBody": "ما رأيك في المسار كاملًا؟",
+    "reviewsSend": "أرسل المراجعة",
+    "reviewed": "شكرًا: حُفظت مراجعتك.",
+    "refused_body-short": "المراجعة أقصر من أن تُفهم.",
+    "refused_body-long": "المراجعة أطول من المسموح.",
+    "refused_stars-range": "النجوم من ١ إلى ٥.",
+    "refused_track-missing": "هذا المسار لم يعد موجودًا.",
+    "refused_not-signed-in": "سجّل الدخول أولًا."
   },
   "review": {
     "title": "مراجعة الإثباتات",

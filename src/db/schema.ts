@@ -673,3 +673,25 @@ export const questionVotes = pgTable(
   },
   (table) => [uniqueIndex('question_votes_question_user_key').on(table.questionId, table.userId)],
 );
+
+/** One review per person per track: the stars, and what they said about the whole path.
+ *
+ *  Ref 10's phase 6 asks for «مراجعات المسارات» beside the lesson rating, and the same acceptance rule applies
+ *  to the stars - no public average under a minimum - so this table carries the same shape as `lesson_ratings`
+ *  with the track instead of the lesson, and the unique index makes a review a review rather than a stream. */
+export const trackReviews = pgTable(
+  'track_reviews',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    trackId: uuid('track_id')
+      .notNull()
+      .references(() => tracks.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    stars: integer('stars').notNull(),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('track_reviews_track_user_key').on(table.trackId, table.userId)],
+);

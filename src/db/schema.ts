@@ -457,3 +457,64 @@ export const schema = {
   progress,
   proofs,
 };
+
+/** What is sold, what it costs, and the codes that change the price.
+ *
+ *  Ref 08's model: a Product carries what it grants, a Price is an immutable snapshot in one currency
+ *  (amounts are integers in the minor unit - piastres, cents - never a float), and a Coupon is a
+ *  percentage or a fixed amount, never both. A price that changes is a new row, so a customer who
+ *  already bought stays on the row they bought. */
+export const productKind = pgEnum('product_kind', ['subscription', 'bundle', 'one_time']);
+export const priceInterval = pgEnum('price_interval', ['month', 'year', 'once']);
+
+export const products = pgTable(
+  'products',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    kind: productKind('kind').notNull().default('subscription'),
+    /** What buying this opens: the slugs of the tracks or the whole catalogue. */
+    grants: jsonb('grants').notNull().default({ tracks: [] }),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('products_slug_key').on(table.slug)],
+);
+
+export const prices = pgTable(
+  'prices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    productId: uuid('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    /** ISO 4217, three letters. */
+    currency: text('currency').notNull(),
+    /** The minor unit, as an integer: 19900 is 199.00 EGP. */
+    amountMinor: integer('amount_minor').notNull(),
+    interval: priceInterval('interval').notNull().default('month'),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('prices_product_currency_interval_key').on(table.productId, table.currency, table.interval),
+  ],
+);
+
+export const coupons = pgTable(
+  'coupons',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    code: text('code').notNull(),
+    /** One of the two, never both: a percentage, or an amount in a currency. */
+    percentOff: integer('percent_off'),
+    amountOffMinor: integer('amount_off_minor'),
+    currency: text('currency'),
+    maxRedemptions: integer('max_redemptions'),
+    redemptions: integer('redemptions').notNull().default(0),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('coupons_code_key').on(table.code)],
+);

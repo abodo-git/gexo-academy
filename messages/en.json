@@ -283,5 +283,26 @@
     "missingLead": "Lessons name these keys and no image exists: upload them before publishing.",
     "noBytes": "no bytes",
     "delete": "Delete"
+  },
+  "pricing": {
+    "title": "Pricing",
+    "lead": "What we sell and for how much. Amounts are in the minor unit: 19900 means 199.00.",
+    "empty": "No product yet.",
+    "active": "active",
+    "inactive": "inactive",
+    "noPrice": "No price: it cannot be sold.",
+    "couponsTitle": "Coupons",
+    "noCoupons": "No coupon yet.",
+    "noValue": "no value",
+    "kind": {
+      "subscription": "subscription",
+      "bundle": "bundle",
+      "one_time": "one-time"
+    },
+    "interval": {
+      "month": "per month",
+      "year": "per year",
+      "once": "once"
+    }
   }
 }

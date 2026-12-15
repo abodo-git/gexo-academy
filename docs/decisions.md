@@ -1074,3 +1074,25 @@ is `reveal-empty` at its own line: a button that opens nothing is a defect that 
 The renderer was already a native `<details>`/`<summary>`, which is why the keyboard works without a
 handler; the fixture lesson now carries a reveal, and `blocks-a11y.spec.ts` opens it and reads the text
 inside before running axe.
+
+## Phase 5, first delivery: what is sold, what it costs, and who may set it
+
+Ref 08's model is `Product → Price → Checkout`, with `grants` on the product and entitlements created
+only by the provider. This delivery is the first row of that diagram: `products`, `prices` and `coupons`,
+the pure rules that guard them, and the owner's screen at `/ar/admin/pricing`.
+
+- amounts are **integers in the minor unit** (`amount_minor`), never a float: `formatMoney` prints
+  19900 as «199.00 EGP» by integer division, and `checkMoney` refuses a non-integer, a non-positive, a
+  currency this build does not sell in, and a number large enough to be a typo;
+- a **price is a snapshot**: a new amount is a new row, so a customer who already bought stays on the
+  row they bought. That is ref 08's grandfathering rule expressed as a shape, not a policy;
+- a **coupon is a percentage or an amount, never both** (`checkCoupon`): a coupon with both is a
+  discount nobody can predict, and it would be applied twice by whichever code read it first;
+- the page is guarded by `price:manage`, which the permissions table gives to the owner alone, and it
+  prints only what the database holds - no price is written in a component.
+
+The seed writes one product with a monthly and a yearly price and one coupon, so the page (and later the
+subscription page) reads rows instead of hard-coded text.
+
+Not in this delivery, and next in ref 08's order: the provider layer with the first provider, the hosted
+checkout, the webhook that creates entitlements, and the gating of paid lessons.

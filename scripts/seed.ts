@@ -5,7 +5,7 @@
  */
 import './load-env.ts';
 import { eq } from 'drizzle-orm';
-import { profiles, user, userRoles } from '../src/db/schema.ts';
+import { coupons, prices, products, profiles, user, userRoles } from '../src/db/schema.ts';
 import { db } from '../src/lib/db.ts';
 
 const SAMPLE = [
@@ -63,6 +63,36 @@ async function main(): Promise<void> {
   console.log(
     `seed ok: ${people.length} users: ${people.map((row: { email: string }) => row.email).join(', ')}`,
   );
+
+  // One product with two prices and one coupon, so the pricing page has something to read and the
+  // subscription page later reads rows instead of hard-coded text (ref 08).
+  const [plan] = await db
+    .insert(products)
+    .values({
+      slug: 'full-access',
+      title: 'الأكاديمية كاملة',
+      kind: 'subscription',
+      grants: { tracks: ['*'] },
+    })
+    .onConflictDoNothing()
+    .returning({ id: products.id });
+  const planRow =
+    plan ??
+    (await db.select({ id: products.id }).from(products).where(eq(products.slug, 'full-access')).limit(1))[0];
+  if (planRow) {
+    await db
+      .insert(prices)
+      .values([
+        { productId: planRow.id, currency: 'EGP', amountMinor: 19900, interval: 'month' },
+        { productId: planRow.id, currency: 'EGP', amountMinor: 199000, interval: 'year' },
+      ])
+      .onConflictDoNothing();
+  }
+  await db
+    .insert(coupons)
+    .values({ code: 'LAUNCH', percentOff: 20, maxRedemptions: 100 })
+    .onConflictDoNothing();
+  console.log('seed: one product, two prices, one coupon');
   process.exit(0);
 }
 

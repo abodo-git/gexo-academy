@@ -773,3 +773,10 @@ Two honest levers, in order:
 
 What is not a lever: raising timeouts (measured once, at 38.4s for a single round trip, and recorded
 where it was used), and skipping checks.
+
+## A learner sees how many times they have tried
+
+`submitAnswer` records the attempt and answers with the count, and the question on the page prints
+«محاولاتك: N» beside the verdict. The count is the person's own, read from `question_attempts`
+through the same writer that recorded it; an anonymous visitor is still marked and sees no count,
+because there is nobody to count for.

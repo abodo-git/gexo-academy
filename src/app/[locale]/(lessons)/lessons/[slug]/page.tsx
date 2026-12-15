@@ -168,6 +168,7 @@ export default async function LessonPage({
           wrong: t('quizWrong'),
           chooseFirst: t('quizChooseFirst'),
           shortPlaceholder: t('bankShortPlaceholder'),
+          attempts: t('bankAttempts'),
         }}
       />
 

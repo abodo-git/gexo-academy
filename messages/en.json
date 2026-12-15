@@ -132,7 +132,8 @@
     "quizWrong": "Not correct.",
     "quizChooseFirst": "Choose an answer first.",
     "bankTitle": "Lesson questions",
-    "bankShortPlaceholder": "Type your answer"
+    "bankShortPlaceholder": "Type your answer",
+    "bankAttempts": "your attempts: {count}"
   },
   "catalog": {
     "title": "Lessons",

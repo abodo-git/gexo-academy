@@ -17,11 +17,13 @@ export interface QuestionBankLabels {
   readonly wrong: string;
   readonly chooseFirst: string;
   readonly shortPlaceholder: string;
+  readonly attempts: string;
 }
 
 interface Verdict {
   readonly correct: boolean;
   readonly expected: string;
+  readonly attempts: number;
 }
 
 function answerFor(question: PublicQuestion, chosen: number[], text: string): unknown | null {
@@ -177,6 +179,11 @@ export function QuestionBank({
                     className="m-0 mt-2 text-[length:var(--fs-sm)] font-semibold"
                   >
                     {verdict.correct ? labels.right : `${labels.wrong} ${verdict.expected}`}
+                    {verdict.attempts > 0 ? (
+                      <span className="ms-2 font-normal text-[var(--ink-muted)]">
+                        {labels.attempts.replace('{count}', String(verdict.attempts))}
+                      </span>
+                    ) : null}
                   </p>
                 ) : null}
               </form>

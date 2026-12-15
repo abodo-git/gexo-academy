@@ -29,6 +29,8 @@ export interface PublicQuestion {
 
 export interface AttemptResult extends Verdict {
   readonly questionId: string;
+  /** How many times this person has answered this question, this attempt included. */
+  readonly attempts: number;
 }
 
 function isQuestion(value: unknown): value is Question {
@@ -118,7 +120,8 @@ export async function submitAnswer(
       answer,
     });
   }
-  return { questionId, ...verdict };
+  const attempts = actor ? (await recentAttempts(actor, questionId, 100)).length : 0;
+  return { questionId, attempts, ...verdict };
 }
 
 /** The newest attempts of one person on one question, for a page that shows what they tried. */

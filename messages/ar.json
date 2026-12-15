@@ -132,7 +132,8 @@
     "quizWrong": "ليس صحيحًا.",
     "quizChooseFirst": "اختر إجابة أولًا.",
     "bankTitle": "أسئلة الدرس",
-    "bankShortPlaceholder": "اكتب إجابتك"
+    "bankShortPlaceholder": "اكتب إجابتك",
+    "bankAttempts": "محاولاتك: {count}"
   },
   "catalog": {
     "title": "الدروس",

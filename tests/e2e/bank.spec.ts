@@ -57,6 +57,9 @@ test('the bank sends no answer, and the server marks what comes back', async ({ 
   await shown.getByRole('radio').first().check();
   await shown.getByRole('button', { name: 'تحقّق' }).click();
   await expect(shown.getByTestId('question-verdict')).toContainText('ليس صحيحًا');
+  // The attempt is recorded and shown: a person sees how many times they have tried.
+  // The count is the person's, not the test's: the two posts above already recorded attempts.
+  await expect(shown.getByTestId('question-verdict')).toContainText(/محاولاتك: \d+/);
 
   // The short answer, typed the way a keyboard types it: 'مدرسه' is 'مدرسة'.
   const short = page.getByTestId('question').nth(1);

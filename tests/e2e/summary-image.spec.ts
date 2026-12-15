@@ -21,8 +21,9 @@ test('the poster page shows a published lesson and refuses a draft', async ({ pa
   // A draft has no poster: the page asks the lesson page's own read question.
   expect((await page.goto('/ar/lessons/start-02-goal-sentence/summary-image'))?.status()).toBe(404);
 
-  // And the picture itself, taken the way the generator takes it.
-  await page.setViewportSize({ width: 1080, height: 1350 });
+  // And the picture itself, taken the way the generator takes it: the poster element, not the page, so the site's
+  // own header never lands in the image.
   await page.goto('/ar/lessons/zz-search-fixture/summary-image');
-  await page.screenshot({ path: 'test-results/shots/summary-poster.png' });
+  await reply.visible(poster);
+  await poster.screenshot({ path: 'test-results/shots/summary-poster.png' });
 });

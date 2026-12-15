@@ -1761,6 +1761,9 @@ screenshot is what turns it into an image. Nothing draws letters.
 It asks the lesson page's own read question, so a draft has no poster and a paid lesson a reader cannot open has
 none either. Three criteria at most: a poster that lists them all is a page, and nobody reads a page on a phone.
 
+The screenshot is taken of the poster element, not of the page: the site's own header is chrome, and a poster
+with a navigation bar in it is a screenshot of the site rather than of the lesson.
+
 What is not in this commit: storing the PNG. `putAsset(key, bytes, createdBy)` is the place it goes (key
 `summary-<slug>`), and the generator belongs in the publish path so the picture follows the version that was
 published rather than drifting from it. That is the next half of this item, and the poster page is what makes it

@@ -87,6 +87,11 @@ test('an owner reads the imported lesson, four sections and all', async ({ page 
 
 test('the catalogue lists the three lessons with their state', async ({ page }, testInfo) => {
   ownedBy('desktop');
+  // This test's own budget, measured rather than guessed: inside the gate the catalogue page took
+  // 23.5s to load and the first assertion 12.2s more, so the 60s default was spent before the
+  // click that follows. The numbers are in the trace of the run that went flaky; the assertions
+  // are unchanged, and the goBack that used to re-render the catalogue a second time is gone.
+  test.setTimeout(120_000);
   const response = await page.goto('/ar/lessons');
   expect(response?.status()).toBe(200);
 
@@ -110,15 +115,16 @@ test('the catalogue lists the three lessons with their state', async ({ page }, 
   await expect(page.getByText('لم يُنشر منها شيء بعد')).toBeVisible();
   await expect(page.getByText('مسودة', { exact: true })).toHaveCount(0);
 
-  // The link is the way in: it opens the lesson it names.
-  await page.getByRole('link', { name: /جرّب ست مهام/ }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('جرّب ست مهام قبل أن تتعلم');
-
-  await page.goBack();
+  // Measured on the page this test is about, before leaving it: a goBack would render the
+  // catalogue a second time for the same number.
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+
+  // The link is the way in: it opens the lesson it names.
+  await page.getByRole('link', { name: /جرّب ست مهام/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('جرّب ست مهام قبل أن تتعلم');
   // Evidence for a person, not an assertion: a full-page PNG cost 104s inside the gate
   // and 3.1s alone (measured in review.spec), so pictures are taken only with SHOTS=1.
   if (process.env.SHOTS === '1') {

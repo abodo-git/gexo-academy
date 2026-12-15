@@ -1044,3 +1044,20 @@ The button inserts the key at the cursor with `setRangeText` and leaves it selec
 clipboard: a refused clipboard permission would leave a keyboard user with nothing to do, and the insert
 is the thing the author actually wants. The selection that follows is the fallback - the key is right
 there to copy by hand.
+
+## Phase 4's accessibility line, measured on the page that holds the blocks
+
+Ref 10 asks of phase 4: «كل كتلة تعمل بلوحة المفاتيح وتجتاز axe». Each block has its own spec; what was
+missing is the page that holds them together. The fixture lesson now carries `quiz-inline`, `flashcards`,
+`match`, `order`, `checklist`, `compare` and `hotspot` on one page, and `blocks-a11y.spec.ts` runs axe on
+it at 375px, failing on serious and critical only - the same rule the other axe checks use. It passes.
+
+Two things that came out of building it:
+
+- `reveal` cannot carry blocks from LMD: the converter returns `{ blocks: [] }`, the schema requires at
+  least one, so a `:::reveal` in a lesson renders the «malformed block» notice. That is a named gap, not a
+  silent one - the block is not in the fixture and not claimed as working. It needs the nested-directive
+  parse (`::::` inside `:::`) that `parse.ts` already supports for one level.
+- the fixture is now the page every block spec can lean on: `assets`, `compare`, `hotspot` and this one
+  all open `zz-revision-fixture`, and each uploads the keys it needs, so no spec depends on which ran
+  first.

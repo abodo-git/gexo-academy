@@ -1452,3 +1452,19 @@ anonymity scan are cheap; the false confidence they replace was not.
 Still open in Q&A, named so it is not forgotten: the lesson page has no Q&A section yet (the route and the
 rows exist, the UI and the published-fixture flow come next), and votes, moderation and notifications are
 later units.
+
+## Q&A's read side, on a lesson a learner can actually read
+
+The route and the guard landed first; this adds the section a person uses: the questions on a lesson, each
+with its answers, an ask form, an answer form under each question, and an accept button that only the person
+who asked sees. Accepting marks the answer and removes the button - the row's `acceptedAnswerId` is the only
+place that fact lives, so two answers cannot both claim it.
+
+The e2e runs on `zz-qa-fixture`, a free lesson `scripts/e2e-fixture.ts` imports and publishes through the
+app's own `publishLesson`, for the same reason the paid fixture is published there: the corpus lessons are
+drafts, a learner is refused on a draft, and a spec that signed a learner into one was testing a 404 and
+calling it a missing section. The gate now owns a lesson a learner can read, and nothing in the corpus moves.
+
+Still open, named: the notification when an answer is accepted (phase 6's acceptance line has four steps and
+this covers three), votes, moderation (`hidden` exists and is respected by the reader, nothing sets it yet),
+and the "where people got stuck" report.

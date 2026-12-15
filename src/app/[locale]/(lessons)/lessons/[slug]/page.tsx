@@ -11,6 +11,7 @@ import { listQuestions } from '@/modules/assessment/bank';
 import { imageAssetIds } from '@/modules/assets/page-keys';
 import { existingKeys } from '@/modules/assets/store';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
+import { listQuestions as listLearnerQuestions } from '@/modules/community/questions';
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
 import { markStepAction, submitProofAction } from './actions';
@@ -43,10 +44,16 @@ export default async function LessonPage({
   searchParams,
 }: {
   readonly params: Promise<{ locale: string; slug: string }>;
-  readonly searchParams: Promise<{ readonly proof?: string }>;
+  readonly searchParams: Promise<{
+    readonly proof?: string;
+    readonly asked?: string;
+    readonly answered?: string;
+    readonly accepted?: string;
+    readonly refused?: string;
+  }>;
 }) {
   const { locale, slug } = await params;
-  const { proof: proofNotice } = await searchParams;
+  const { proof: proofNotice, asked, answered, accepted: acceptedNotice, refused } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
   const { actor, lesson } = await loadLesson(slug);
@@ -92,6 +99,21 @@ export default async function LessonPage({
   const next = await nextLessonAfter(actor, lesson.slug);
   // What a reviewer marked as missing, and where it can be fixed. Read only when the
   // proof was sent back: a list of refusals under an accepted proof would be a ghost.
+  const askedOnLesson = await listLearnerQuestions(lesson.id, actor);
+  // The route answers with a fixed set of reasons; the page names each one instead of trusting a
+  // translation key to exist for whatever string arrived.
+  const refusedText = refused
+    ? ((
+        {
+          'body-short': t('refused_body-short'),
+          'body-long': t('refused_body-long'),
+          'question-missing': t('refused_question-missing'),
+          'answer-missing': t('refused_answer-missing'),
+          'not-your-question': t('refused_not-your-question'),
+          'not-signed-in': t('refused_not-signed-in'),
+        } as Record<string, string | undefined>
+      )[refused] ?? refused)
+    : null;
   const proofNow = await getProof(actor, lesson.id);
   const missing = proofNow?.status === 'redo' ? await getMissingCriteria(actor, lesson.id) : [];
   const fixes = missing.length > 0 ? await lessonsSharingSkills(actor, lesson.id) : [];
@@ -372,6 +394,132 @@ export default async function LessonPage({
             <li key={index}>{criterion}</li>
           ))}
         </ul>
+      </section>
+
+      {/* Phase 6's Q&A, read side: asking, answering and accepting. Votes, moderation and
+          notifications are later units and hang off the same rows. */}
+      <section id="questions" aria-labelledby="questions-title" className="flex flex-col gap-4">
+        <h2 id="questions-title" className="m-0 text-[length:var(--fs-h2)]">
+          {t('questionsTitle')}
+        </h2>
+        <p className="m-0 text-[var(--ink-muted)]">{t('questionsLead')}</p>
+
+        {asked ? (
+          <p role="status" data-testid="question-asked" className="m-0">
+            {t('asked')}
+          </p>
+        ) : null}
+        {answered ? (
+          <p role="status" data-testid="answer-sent" className="m-0">
+            {t('answered')}
+          </p>
+        ) : null}
+        {acceptedNotice ? (
+          <p role="status" data-testid="answer-accepted" className="m-0">
+            {t('acceptedNotice')}
+          </p>
+        ) : null}
+        {refusedText ? (
+          <p role="alert" className="m-0 text-[var(--warn-ink)]">
+            {refusedText}
+          </p>
+        ) : null}
+
+        {askedOnLesson.length === 0 ? (
+          <p className="m-0 text-[var(--ink-muted)]">{t('noQuestions')}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
+            {askedOnLesson.map((question) => (
+              <li
+                key={question.id}
+                data-testid="question"
+                className="rounded-[var(--radius)] border border-[var(--line)] p-4"
+              >
+                <p className="m-0 font-semibold">{question.body}</p>
+                {question.accepted ? (
+                  <p className="m-0 mt-1 text-[length:var(--fs-xs)] text-[var(--accent)]">{t('accepted')}</p>
+                ) : null}
+                {question.answers.length > 0 ? (
+                  <ul className="mt-2 mb-0 flex list-none flex-col gap-2 p-0 ps-4">
+                    {question.answers.map((answer) => (
+                      <li
+                        key={answer.id}
+                        data-testid="answer"
+                        className={`border-s-2 ps-3 ${answer.accepted ? 'border-[var(--accent)]' : 'border-[var(--line)]'}`}
+                      >
+                        <span className="text-[length:var(--fs-sm)]">{answer.body}</span>
+                        {question.askedByMe && !answer.accepted ? (
+                          <form action="/api/community/questions" method="post" className="mt-1">
+                            <input type="hidden" name="slug" value={lesson.slug} />
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="intent" value="accept" />
+                            <input type="hidden" name="questionId" value={question.id} />
+                            <input type="hidden" name="answerId" value={answer.id} />
+                            <button type="submit" className="text-[length:var(--fs-xs)] underline">
+                              {t('accept')}
+                            </button>
+                          </form>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+
+                {actor ? (
+                  <form action="/api/community/questions" method="post" className="mt-2 flex flex-col gap-2">
+                    <input type="hidden" name="slug" value={lesson.slug} />
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="intent" value="answer" />
+                    <input type="hidden" name="questionId" value={question.id} />
+                    <textarea
+                      name="body"
+                      required
+                      minLength={10}
+                      maxLength={600}
+                      rows={2}
+                      aria-label={t('answerLabel')}
+                      className="rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+                    />
+                    <button
+                      type="submit"
+                      className="self-start rounded-[var(--radius-sm)] border border-[var(--line)] px-3 py-1.5"
+                    >
+                      {t('answer')}
+                    </button>
+                  </form>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {actor ? (
+          <form
+            action="/api/community/questions"
+            method="post"
+            className="flex flex-col gap-2"
+            data-testid="ask-form"
+          >
+            <input type="hidden" name="slug" value={lesson.slug} />
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="intent" value="ask" />
+            <textarea
+              name="body"
+              required
+              minLength={10}
+              maxLength={600}
+              rows={3}
+              aria-label={t('askLabel')}
+              className="rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+            />
+            <button
+              type="submit"
+              className="self-start rounded-[var(--radius-sm)] border border-[var(--line)] px-3 py-1.5"
+            >
+              {t('ask')}
+            </button>
+          </form>
+        ) : null}
       </section>
     </article>
   );

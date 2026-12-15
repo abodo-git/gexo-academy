@@ -169,6 +169,50 @@ sample: true
 
 /** A paid lesson, for the entitlement specs: the same shape as the others, `access: paid`. It lives in
  *  the fixture track, so no catalogue count ever sees it. */
+/** A free lesson the Q&A specs can read as a learner. It is published by the gate like the paid one,
+ *  so no spec has to publish it: the corpus lessons are drafts, and a learner is refused on a draft. */
+const qaSource = `---
+id: zz-qa-fixture
+title: درس أسئلة العيّنة
+track: test-fixtures
+track_title: عيّنات الاختبار
+chapter: qa
+chapter_title: الأسئلة
+order: 1
+minutes: 3
+access: free
+skills: [qa-sample]
+summary: درس عيّنة مجاني، يتساءل عليه المتعلّمون.
+---
+
+## اقرأ
+
+:::callout{tone=note}
+درس عيّنة للأسئلة: اقرأه ثم اسأل على خطوة منه.
+:::
+
+:::now
+افتح صفحة الدرس.
+:::
+
+## نفّذ
+
+### اسأل
+سؤال واحد يكفي.
+
+## أثبت
+
+:::proof{kind=file accept=".txt" maxMB=2 review=manual}
+أرسل ملفًا واحدًا.
+- [ ] الملف مفتوح
+
+## تحقّق
+
+- أنجزتها إذا ظهر.
+- أنجزتها إذا حُفظ.
+- أنجزتها إذا بقي العدد.
+`;
+
 const paidSource = `---
 id: zz-paid-fixture
 title: درس مدفوع للعيّنة
@@ -216,6 +260,7 @@ for (const [source, note] of [
   [publishSource, 'the publishing specs need a lesson of their own'],
   [revisionSource, 'the revision specs need a lesson of their own'],
   [paidSource, 'the entitlement specs need a paid lesson of their own'],
+  [qaSource, 'the Q&A specs need a lesson a learner can read'],
 ] as const) {
   const built = buildLesson(source);
   if (!built.frontmatter || !built.lesson) {
@@ -246,19 +291,15 @@ const ownerRow = await db
   .from(user)
   .where(eq(user.email, 'owner@sample.invalid'))
   .limit(1);
-const paidRow = await db
-  .select({ id: lessons.id })
-  .from(lessons)
-  .where(eq(lessons.slug, 'zz-paid-fixture'))
-  .limit(1);
-if (!ownerRow[0]) throw new Error('the seeded owner is missing, so the paid fixture cannot be published');
-if (!paidRow[0]) throw new Error('the paid fixture was not imported');
-const published = await publishLesson(
-  { id: ownerRow[0].id, email: ownerRow[0].email, roles: ['owner'] },
-  paidRow[0].id,
-);
-if (!published.ok) throw new Error(`the paid fixture did not publish: ${published.reason}`);
-console.log('fixture: zz-paid-fixture published by the owner path');
+if (!ownerRow[0]) throw new Error('the seeded owner is missing, so the fixtures cannot be published');
+const owner = { id: ownerRow[0].id, email: ownerRow[0].email, roles: ['owner'] as const };
+for (const slug of ['zz-paid-fixture', 'zz-qa-fixture']) {
+  const row = await db.select({ id: lessons.id }).from(lessons).where(eq(lessons.slug, slug)).limit(1);
+  if (!row[0]) throw new Error(`the fixture ${slug} was not imported`);
+  const result = await publishLesson({ ...owner, roles: [...owner.roles] }, row[0].id);
+  if (!result.ok) throw new Error(`the fixture ${slug} did not publish: ${result.reason}`);
+  console.log(`fixture: ${slug} published by the owner path`);
+}
 
 // One question on the revision fixture, so the gate can read the bank over the wire: the public
 // shape must carry no answer, and marking must happen on the server.

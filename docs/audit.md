@@ -9,10 +9,26 @@ so, because a default can change with a version.
 | Item (`09`) | Status | Evidence |
 | --- | --- | --- |
 | Every server action goes through `can()`, and a direct request cannot get past it (IDOR) | proven for what exists | `can(` appears in 31 files under `src`; the permission matrix is asserted in `tests/unit/policy.test.ts` (14 cases) and the specs that touch another person's rows are `tests/e2e/questions-guard.spec.ts`, `lesson-refused.spec.ts`, `proof-access.spec.ts`, `roles.spec.ts`, `audit.spec.ts` |
-| Mandatory second factor for `admin` and `owner` | **gap** | No TOTP/WebAuthn anywhere (`rg -i "two.?factor|mfa|totp" src` is empty). Sign-in is a magic link to the address, which is one factor and not two |
+| Mandatory second factor for `admin` and `owner` | proven, with one deliberate limit | TOTP is ours (`src/modules/auth/totp.ts`, RFC 6238 vector in `tests/unit/totp.test.ts`), the requirement is a list (`SECOND_FACTOR_ROLES` in `src/modules/auth/second-factor.ts`), and both halves are enforced in `getActor` by withholding roles rather than by a check each capability must remember: an unenrolled required role keeps no privileged role, and an enrolled account's session carries no role at all until it gives a code. Proof: `tests/e2e/second-factor-held.spec.ts`, `second-factor-enrol.spec.ts`, `second-factor-verify.spec.ts`. The limit is the next section |
 | Sessions HttpOnly + Secure + SameSite, with rotation | library default, not asserted | The cookie is better-auth's (`src/lib/auth.ts`); we configure only `expiresIn`/`updateAge`. No test asserts the flags. `Secure` depends on the deployment being https |
 | Rate limiting on sign-in, Q&A, uploads, search, webhooks | partial | Sign-in: better-auth's own (`src/lib/auth.ts`). Webhook: 60 a minute per address, checked before the signature, answered with 429 and `Retry-After` (`src/app/api/billing/webhook/route.ts`, proven by `tests/e2e/webhook-limit.spec.ts`). Uploads: 30 a minute per person (`src/app/api/editor/assets/route.ts`). Q&A and search still have none |
 | The server decides; hiding a button is not a rule | proven | Every refusal has a spec that posts directly and expects a refusal: `lesson-refused`, `questions-guard`, `proof-access`, `entitlement` |
+
+### What the second factor costs an enrolled learner
+
+This is the sentence to argue with, so it is written down rather than left in a commit message.
+
+A learner who turns two-step verification on loses their own progress pages until they prove a code on each new
+session. `getActor` withholds **every** role, not only `admin` and `owner`, because the promise the second factor
+makes is about the whole account: if a learner's session could update progress and submit proofs without a code, then
+the second factor would protect the account's privileges and not the account. The cost is real - a person whose
+phone is lost meets the verify page on a page that used to open - and the way through is on that page from the first
+day: a backup code, ten of them, hashed, single-use, with the count left shown.
+
+The alternative reading, that the second factor should only gate the privileged half, is defensible and is one line
+away (`rolesWhilePending` already does exactly that for the enrolment grace). It was not taken because a stolen
+session cookie that can still act as the person is the thing the second factor exists to stop, and "acts as the
+person but only on their own progress" is not a smaller promise.
 
 ## Security: content and input
 
@@ -90,7 +106,8 @@ so, because a default can change with a version.
 3. **Rate limits on Q&A and search.** The webhook and uploads are done; these two are cheap to add and cost nothing to skip, which is why they are last of the three.
 4. **`npm audit` in CI, and Lighthouse CI with the budget from `04`.**
 5. **Structured data: `Course` per track and `BreadcrumbList`; the paid-lesson indexing rule.**
-6. **Second factor for admin and owner, and an assertion on the cookie flags** rather than a library default.
+6. ~~Second factor for admin and owner~~ done: enrolment, the held state, and the verify step at sign-in. What is
+   left of this item is the **assertion on the cookie flags** rather than trusting a library default.
 7. **Backup and a rehearsed restore.** This is the item that cannot be undone when it is missing.
 8. **Structured logs and the four alerts.** Needs a host decision, which belongs to the owner.
 9. **Legal pages.** The owner's words, reviewed by a lawyer.

@@ -9,6 +9,7 @@ import type { Lesson } from '@/content/lesson/schema';
 import { chapters, lessonSkills, lessons, lessonVersions, tracks } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { hasEntitlement } from '@/modules/billing/access';
 import { isPublished } from '@/modules/content/publication';
 import { progressByLesson } from '@/modules/lessons/progress';
 import { lessonsOnly } from './lesson-kind';
@@ -90,7 +91,10 @@ export async function getLessonForReading(actor: Actor | null, slug: string): Pr
   // alone showed an archived lesson to anonymous visitors while every count had
   // stopped counting it; that disagreement is what this predicate exists to end.
   const published = isPublished(row);
-  if (!can(actor, 'lesson:read', { kind: 'lesson', access: row.access, published })) return null;
+  // The policy decides; this hands it the one fact it cannot know - whether the reader holds a live
+  // entitlement. Only asked for a paid lesson, so a free page costs no query.
+  const entitled = row.access === 'paid' && actor !== null ? await hasEntitlement(actor.email) : false;
+  if (!can(actor, 'lesson:read', { kind: 'lesson', access: row.access, published, entitled })) return null;
 
   const version = await db
     .select({ content: lessonVersions.content })
@@ -209,7 +213,8 @@ export async function listCatalog(actor: Actor | null): Promise<readonly Catalog
       row.lessonStatus !== null &&
       isPublished({ status: row.lessonStatus, publishedAt: row.lessonPublishedAt });
     const access = row.lessonAccess === 'paid' ? 'paid' : 'free';
-    if (!can(actor, 'lesson:read', { kind: 'lesson', access, published })) continue;
+    const entitled = access === 'paid' && actor !== null ? await hasEntitlement(actor.email) : false;
+    if (!can(actor, 'lesson:read', { kind: 'lesson', access, published, entitled })) continue;
     chapter.lessons.push({
       id: row.lessonId,
       slug: row.lessonSlug,

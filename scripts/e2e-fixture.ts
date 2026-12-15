@@ -166,9 +166,55 @@ sample: true
 - أنجزتها إذا بقي عدد النسخ كما هو بعد الاستعادة.
 `;
 
+/** A paid lesson, for the entitlement specs: the same shape as the others, `access: paid`. It lives in
+ *  the fixture track, so no catalogue count ever sees it. */
+const paidSource = `---
+id: zz-paid-fixture
+title: درس مدفوع للعيّنة
+track: test-fixtures
+track_title: عيّنات الاختبار
+chapter: paid
+chapter_title: المدفوع
+order: 1
+minutes: 3
+access: paid
+skills: [goal-setting]
+summary: درس عيّنة مدفوع، يفتحه استحقاق حيّ فقط.
+sample: true
+---
+
+## اقرأ
+
+:::callout{tone=note}
+هذا الدرس مدفوع: لا يقرأه إلا من له استحقاق حيّ.
+:::
+
+:::now
+افتح صفحة الاشتراك.
+:::
+
+## نفّذ
+
+### افتحه
+سطر واحد يكفي.
+
+## أثبت
+
+:::proof{kind=file accept=".txt" maxMB=2 review=manual}
+أرسل ملفًا واحدًا.
+- [ ] الملف مفتوح
+
+## تحقّق
+
+- أنجزتها إذا ظهر.
+- أنجزتها إذا حُفظ.
+- أنجزتها إذا بقي العدد.
+`;
+
 for (const [source, note] of [
   [publishSource, 'the publishing specs need a lesson of their own'],
   [revisionSource, 'the revision specs need a lesson of their own'],
+  [paidSource, 'the entitlement specs need a paid lesson of their own'],
 ] as const) {
   const built = buildLesson(source);
   if (!built.frontmatter || !built.lesson) {

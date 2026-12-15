@@ -1143,3 +1143,26 @@ signature did not verify" is only worth testing if something actually verifies.
 What is not proved yet, and is the next delivery: the replay property is held by the unique index, and
 its effect on the table is asserted where a database exists - once entitlements are read for access, one
 e2e will post the same signed event twice and assert one entitlement and one open lesson.
+
+## Phase 5, fourth delivery: the entitlement is the only thing that opens a paid lesson
+
+The policy already had the branch (`resource.entitled`); what was missing was the fact. `can()` stays
+the single writer of the decision, and the catalogue hands it one answer it cannot know:
+
+- `entitlementIsLive` is a pure function of `active`, `starts_at` and `ends_at`, and `hasEntitlement`
+  asks it of every live row for the person. An entitlement that has ended stops opening anything the
+  moment it ends - ref 08's «انتهاء الاستحقاق يحجب المحتوى فورًا» - which a bare `where active` would
+  have quietly broken;
+- the catalogue asks the question **only for a paid lesson** and only for someone signed in, so a free
+  page still costs no extra query, and the lesson page never decides access itself.
+
+The replay rule is now proved against the table, not only argued from the schema: the gate starts the
+server with the signed test provider (`BILLING_PROVIDER=signed-test`, registered only when
+`BILLING_TEST_SECRET` is set), and `entitlement.spec.ts` signs a `subscription.activated`, posts it
+**twice**, and asserts `applied` then `duplicate` - then that the learner opens the paid lesson and an
+unentitled learner gets 404 from the same URL. The spec publishes the paid fixture lesson and
+unpublishes it in a `finally`; the gate's database is destroyed per run, so the rows it writes cannot
+reach another run.
+
+Two things this leaves for the next delivery: ending access (a cancellation or a refund must close the
+lesson, which is its own event path), and the subscription page reading these rows.

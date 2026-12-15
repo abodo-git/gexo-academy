@@ -101,3 +101,17 @@ export function providerFor(id: string): BillingProvider {
   if (!provider) throw new UnknownProviderError(id);
   return provider;
 }
+
+/** The providers this deployment can actually use.
+ *
+ *  The fake is always there (nothing is charged). The signed test provider is registered only when
+ *  `BILLING_TEST_SECRET` is set - it exists so the gate can post a real signed webhook and prove the
+ *  replay rule against the table, and it is not selectable in production because the secret is not set
+ *  there.
+ */
+export async function registerConfiguredProviders(): Promise<void> {
+  const secret = process.env.BILLING_TEST_SECRET;
+  if (!secret) return;
+  const { createSignedTestProvider } = await import('./signed-provider');
+  registerProvider(createSignedTestProvider(secret));
+}

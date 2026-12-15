@@ -140,6 +140,11 @@ test('a step marked done survives a reload, because it is on the server', async 
   // is a guess, and this one has to say which load ate the minute.
   const t0 = Date.now();
   const mark = (what: string) => console.log(`[mark] ${what} ${Date.now() - t0}ms`);
+  // The measured budget: the page loads in 0.4s and the ticks clear in 1.0s, but the one click that
+  // marks a step is a server round trip that took 38.4s inside the gate. The default sixty seconds
+  // cannot cover a measured 38s response plus the assertions after it, and the assertion that
+  // failed was the one waiting on that response. This is sizing to a number, not hiding a hang.
+  test.setTimeout(120_000);
 
   await page.goto('/ar/lessons/start-01-six-tasks');
   mark('lesson loaded');

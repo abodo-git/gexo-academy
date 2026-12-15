@@ -728,3 +728,12 @@ gate against 3.1s alone, and the rest of the test was 3.3s. A full-page PNG of a
 picture for me, not an assertion for the product, so the gate keeps the axe check and takes the
 pictures only when asked: `SHOTS=1 npm run test:e2e`. The evidence still exists on demand; the gate
 stopped paying for it on every run.
+
+## One timeout, sized to a measured round trip
+
+`lesson.spec`'s step test has failed first and passed on retry three times. The phase marks finally
+named it: the page loads in 0.4s, the ticks clear in 1.0s, and the single click that marks a step
+is a server round trip that took **38.4s** inside the gate. The default sixty seconds cannot cover a
+measured 38s response plus the assertion waiting on it, so that test's budget is 120s with the
+numbers written beside it. This is the one place a timeout was raised, and it is sized to a
+measurement rather than to hope; the rule everywhere else is still to reduce the work.

@@ -11,7 +11,7 @@ so, because a default can change with a version.
 | Every server action goes through `can()`, and a direct request cannot get past it (IDOR) | proven for what exists | `can(` appears in 31 files under `src`; the permission matrix is asserted in `tests/unit/policy.test.ts` (14 cases) and the specs that touch another person's rows are `tests/e2e/questions-guard.spec.ts`, `lesson-refused.spec.ts`, `proof-access.spec.ts`, `roles.spec.ts`, `audit.spec.ts` |
 | Mandatory second factor for `admin` and `owner` | **gap** | No TOTP/WebAuthn anywhere (`rg -i "two.?factor|mfa|totp" src` is empty). Sign-in is a magic link to the address, which is one factor and not two |
 | Sessions HttpOnly + Secure + SameSite, with rotation | library default, not asserted | The cookie is better-auth's (`src/lib/auth.ts`); we configure only `expiresIn`/`updateAge`. No test asserts the flags. `Secure` depends on the deployment being https |
-| Rate limiting on sign-in, Q&A, uploads, search, webhooks | partial | better-auth's own limit is on for sign-in (`src/lib/auth.ts`, disabled on the gate by `GATE_RATE_LIMIT_OFF`). Q&A, uploads, search and the webhook have none |
+| Rate limiting on sign-in, Q&A, uploads, search, webhooks | partial | Sign-in: better-auth's own (`src/lib/auth.ts`). Webhook: 60 a minute per address, checked before the signature, answered with 429 and `Retry-After` (`src/app/api/billing/webhook/route.ts`, proven by `tests/e2e/webhook-limit.spec.ts`). Uploads: 30 a minute per person (`src/app/api/editor/assets/route.ts`). Q&A and search still have none |
 | The server decides; hiding a button is not a rule | proven | Every refusal has a spec that posts directly and expects a refusal: `lesson-refused`, `questions-guard`, `proof-access`, `entitlement` |
 
 ## Security: content and input
@@ -87,7 +87,7 @@ so, because a default can change with a version.
 ## The gaps, in the order I would close them
 
 1. **The script policy (CSP with a nonce).** The four headers and the embed sandbox are done; this is the piece that needs middleware and a full-suite run to prove it did not break a page.
-3. **Rate limits on Q&A, uploads, search and the webhook.** The webhook is the one that spends money.
+3. **Rate limits on Q&A and search.** The webhook and uploads are done; these two are cheap to add and cost nothing to skip, which is why they are last of the three.
 4. **`npm audit` in CI, and Lighthouse CI with the budget from `04`.**
 5. **Structured data: `Course` per track and `BreadcrumbList`; the paid-lesson indexing rule.**
 6. **Second factor for admin and owner, and an assertion on the cookie flags** rather than a library default.

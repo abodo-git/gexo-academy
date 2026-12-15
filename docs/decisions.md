@@ -1786,3 +1786,15 @@ What the gate can prove and what it cannot: the gate's database accepts one conn
 process cannot write to it mid-run, and the e2e therefore uploads a poster through the editor's own upload form
 and proves everything after the bytes exist - the key, the store, the served type, and the page's metadata. The
 render itself is proven by the poster page spec plus a real run of the script by hand.
+
+
+## Throttling the two endpoints that cost money
+
+The webhook is 60 requests a minute from one address, checked before the signature is verified, answered with 429
+and a `Retry-After`; uploads are 30 a minute per person. Both are fixed windows in the process
+(`src/lib/rate-limit.ts`): a window is what a person can reason about and what spreading requests out cannot make
+cheaper, and a table write per request is the cost the limit exists to avoid. This deployment is one server; the
+day it is more than one, this is the file that moves to a shared store.
+
+Past the limit the answer is a refusal, not a queue. A webhook that waits is a webhook that later does work nobody
+asked for, and the provider already retries.

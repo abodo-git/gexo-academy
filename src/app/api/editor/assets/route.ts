@@ -7,8 +7,12 @@
  */
 import { redirect } from 'next/navigation';
 import { can } from '@/lib/policy';
+import { hit } from '@/lib/rate-limit';
 import { getActor } from '@/lib/session';
 import { deleteAsset, putAsset } from '@/modules/assets/store';
+
+/** Uploads per person per minute. */
+export const UPLOAD_LIMIT = { limit: 30, windowMs: 60_000 } as const;
 
 export async function POST(request: Request): Promise<Response> {
   const form = await request.formData();
@@ -19,6 +23,11 @@ export async function POST(request: Request): Promise<Response> {
   const actor = await getActor();
   if (!actor) redirect(`/${locale}/login`);
   if (!can(actor, 'lesson:create')) redirect(`${back}?refused=not-allowed`);
+
+  // Storage costs money, so an upload loop is throttled by the person rather than the address: thirty a minute is
+  // more than an editor uploads and far less than a script needs.
+  const decision = hit(`upload:${actor.id}`, UPLOAD_LIMIT.limit, UPLOAD_LIMIT.windowMs);
+  if (!decision.allowed) redirect(`${back}?refused=too-many`);
 
   // Deleting is the same form, with an intent: one route, so the permission check above is the only
   // place that decides who may change an image.

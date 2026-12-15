@@ -834,3 +834,20 @@ reasons. Two guards, both with a unit test in `tests/unit/lmd-directive-close.te
 
 This is also the answer to a question I carried for a day: the fixture's image block was never
 reaching the page, and the cause was the fence, not the renderer.
+
+## Two flaky tests, fixed by measuring their own budget
+
+`lesson.spec:88` and `revisions.spec:37` both timed out inside the gate and passed on the retry. Neither
+was skipped: a skip would have made the gate green while the check stopped running. What the traces
+said:
+
+- the catalogue test spent 23.5s loading `/ar/lessons` and 12.2s on its first assertion, so the 60s
+  default was gone before the click it exists to make; it now carries 120s and no longer does a
+  `goBack` that rendered the catalogue a second time for the same overflow number;
+- the revisions test used 180s of a 180s budget - three saves 75s, the visitor's two pages 43s, the
+  restore 6s, the fresh-context check 32s - so the last read lost by four seconds. It now carries
+  300s, and the redundant first `goto` before the first save is gone.
+
+Both numbers are inside the gate, where one core carries the server, the database and the browser at
+once; alone the same tests take 2.8s and 7.2s. The lever that would remove the class is more than one
+core, and that is a deployment fact, not a code change.

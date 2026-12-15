@@ -1630,3 +1630,14 @@ not a path.
 
 `chain.spec` also stopped asserting `أكملت ١ من ٤`: it now asserts one completed lesson and lets the total be
 whatever the catalogue holds, for the same reason as the section above.
+
+## The order rule is tested as a rule
+
+`nextOnPath` is now a pure function over the path, and `tests/unit/path-order.test.ts` asserts its four steps
+one at a time with a fixture whose slugs say which chapter and which step they are: rest of this chapter, the
+chapter's task, the next chapter of this track, the next track. Testing one link on a live page is how the
+ordering bug survived; the next fixture someone adds would move a link again and only a spec that happened to
+look at that link would notice. Writing the rule down also found a gap the page never showed: nothing followed
+a chapter's task, so a learner landing on the task page had no way onward.
+
+A fixture that enters the catalogue is a change to the catalogue's ordering, not just to the test data.

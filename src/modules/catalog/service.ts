@@ -240,61 +240,72 @@ export interface NextLesson {
   readonly title: string;
 }
 
+/** The path a reader walks, as `nextOnPath` needs it: the lessons of each chapter, and the chapter's task when
+ *  this reader may open it. */
+export interface PathChapter {
+  readonly lessons: readonly NextLesson[];
+  readonly challenge: NextLesson | null;
+}
+
+export interface PathTrack {
+  readonly chapters: readonly PathChapter[];
+}
+
 /**
- * The lesson that follows this one for this reader.
+ * The next thing on the path, as a rule over the path itself.
  *
- * The order is the path's, not the table's: the rest of this chapter, then the chapter's task, then the next
- * chapter of the same track, then the next track. It used to be one flat list of everything the reader may
- * read, which made any lesson added anywhere the "next" of whatever happened to sort before it - a lesson in
- * another track could take the place of the chapter's own task. A path that a lesson from elsewhere can cut
- * into is not a path.
+ * Four steps, in this order: the rest of this chapter, then the chapter's task, then the next chapter of this
+ * track, then the next track. It is a pure function over the catalogue because the order is a rule worth
+ * testing on its own: it used to be one flat list of everything the reader may read, so any lesson added
+ * anywhere became the "next" of whatever sorted before it, and a lesson from another track took the place of
+ * the chapter's own task. A fixture that enters the catalogue changes the catalogue's order, and the only
+ * thing that caught it was a spec that happened to look at that link.
  *
- * Taken from the same list the catalogue renders, so a lesson the policy would not show them is not offered
- * as "next". The last lesson of the last track has none, and the page says nothing rather than linking
- * somewhere that does not exist.
+ * The caller decides which challenges are on the path (policy needs an actor); this decides the order.
  */
-export async function nextLessonAfter(actor: Actor | null, slug: string): Promise<NextLesson | null> {
-  const catalog = await listCatalog(actor);
-  for (const [trackIndex, track] of catalog.entries()) {
+export function nextOnPath(path: readonly PathTrack[], slug: string): NextLesson | null {
+  for (const [trackIndex, track] of path.entries()) {
     for (const [chapterIndex, chapter] of track.chapters.entries()) {
       const at = chapter.lessons.findIndex((lesson) => lesson.slug === slug);
-      if (at === -1) continue;
+      if (at === -1 && chapter.challenge?.slug !== slug) continue;
 
-      // The rest of this chapter first.
-      const later = chapter.lessons[at + 1];
-      if (later) return { slug: later.slug, title: later.title };
+      // Inside the chapter: the next lesson, then the chapter's task. A task is the end of its chapter, so
+      // landing on the task itself means the rest of the path is past it.
+      if (at >= 0) {
+        const later = chapter.lessons[at + 1];
+        if (later) return later;
+        if (chapter.challenge) return chapter.challenge;
+      }
 
-      // Then the chapter's own task, which is the end of the chapter and is reached from the lesson before it
-      // rather than by guessing the slug.
-      const challenge = await chapterChallenge(actor, slug);
-      if (challenge) return challenge;
-
-      // Then the next chapter of this track, then the first chapter of the next track.
-      const after = catalog
-        .slice(trackIndex)
-        .flatMap((nextTrack, offset) =>
-          offset === 0 ? nextTrack.chapters.slice(chapterIndex + 1) : nextTrack.chapters,
-        )
+      const nextChapter = track.chapters
+        .slice(chapterIndex + 1)
         .find((candidate) => candidate.lessons.length > 0);
-      const first = after?.lessons[0];
-      return first ? { slug: first.slug, title: first.title } : null;
+      if (nextChapter) return nextChapter.lessons[0] ?? null;
+
+      for (const following of path.slice(trackIndex + 1)) {
+        const first = following.chapters.find((candidate) => candidate.lessons.length > 0)?.lessons[0];
+        if (first) return first;
+      }
+      return null;
     }
   }
   return null;
 }
 
-/** The chapter's task, when this reader may open it. */
-async function chapterChallenge(actor: Actor | null, slug: string): Promise<NextLesson | null> {
-  const mine = await db
-    .select({ chapterId: lessons.chapterId })
-    .from(lessons)
-    .where(eq(lessons.slug, slug))
-    .limit(1);
-  const chapterId = mine[0]?.chapterId;
-  if (!chapterId) return null;
-
-  const rows = await db
+/**
+ * The lesson that follows this one for this reader.
+ *
+ * Built from the same list the catalogue renders, so a lesson the policy would not show them is not offered as
+ * "next", and a chapter's task is only on the path when they may open it. The order itself is `nextOnPath`.
+ */
+export async function nextLessonAfter(actor: Actor | null, slug: string): Promise<NextLesson | null> {
+  const catalog = await listCatalog(actor);
+  const chapterIds = await db
+    .select({ id: chapters.id, slug: chapters.slug, trackId: chapters.trackId })
+    .from(chapters);
+  const challengeRows = await db
     .select({
+      chapterId: lessons.chapterId,
       slug: lessons.slug,
       title: lessons.title,
       status: lessons.status,
@@ -302,16 +313,25 @@ async function chapterChallenge(actor: Actor | null, slug: string): Promise<Next
       access: lessons.access,
     })
     .from(lessons)
-    .where(and(eq(lessons.kind, 'challenge'), eq(lessons.chapterId, chapterId)))
-    .limit(1);
-  const challenge = rows[0];
-  if (!challenge) return null;
-  const readable = can(actor, 'lesson:read', {
-    kind: 'lesson',
-    access: challenge.access === 'paid' ? 'paid' : 'free',
-    published: isPublished(challenge),
-  });
-  return readable ? { slug: challenge.slug, title: challenge.title } : null;
+    .where(eq(lessons.kind, 'challenge'));
+  const challenges = new Map<string, NextLesson>();
+  for (const row of challengeRows) {
+    const readable = can(actor, 'lesson:read', {
+      kind: 'lesson',
+      access: row.access === 'paid' ? 'paid' : 'free',
+      published: isPublished(row),
+    });
+    if (readable) challenges.set(row.chapterId, { slug: row.slug, title: row.title });
+  }
+  const chapterIdBySlug = new Map(chapterIds.map((row) => [row.slug, row.id]));
+
+  const path: PathTrack[] = catalog.map((track) => ({
+    chapters: track.chapters.map((chapter) => ({
+      lessons: chapter.lessons.map((lesson) => ({ slug: lesson.slug, title: lesson.title })),
+      challenge: challenges.get(chapterIdBySlug.get(chapter.slug) ?? '') ?? null,
+    })),
+  }));
+  return nextOnPath(path, slug);
 }
 
 /**

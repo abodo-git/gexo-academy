@@ -26,6 +26,8 @@
  */
 import { appendFileSync } from 'node:fs';
 import { type BrowserContext, test } from '@playwright/test';
+import { FIXTURE_TOTP_EMAILS, FIXTURE_TOTP_SECRET } from '../../scripts/fixture-second-factor';
+import { totpAt } from '../../src/modules/auth/totp';
 
 type State = Awaited<ReturnType<BrowserContext['storageState']>>;
 
@@ -34,10 +36,37 @@ const cache = new Map<string, State>();
 /** Where the count lands, and how to read it: `wc -l /tmp/e2e-magic-links.log`. */
 export const MAGIC_LINK_LOG = '/tmp/e2e-magic-links.log';
 
-function key(email: string): string {
+function key(email: string, tag = ''): string {
   // The project is part of the key: the two viewports run in separate browser instances, and a
-  // cookie from one is not a session the other can use.
-  return `${test.info().project.name}:${email}`;
+  // cookie from one is not a session the other can use. The tag separates two kinds of session for one person -
+  // proved and unproved - because they are not interchangeable.
+  return `${test.info().project.name}:${email}${tag}`;
+}
+
+/** The verify step, for a seeded person whose secret the gate knows.
+ *
+ *  A fresh sign-in has proved nothing, so a spec that only signs in would be held at the verify page and would fail
+ *  somewhere unrelated. This gives the code the way a person would, over HTTP.
+ *
+ *  The second attempt uses the next window's code: a code is spent once it is accepted, so two sign-ins inside the
+ *  same thirty seconds cannot both use the same one. If even that is taken, it waits for the window to turn. */
+async function proveSecondFactor(context: BrowserContext, email: string): Promise<void> {
+  if (!(FIXTURE_TOTP_EMAILS as readonly string[]).includes(email)) return;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    if (attempt === 2) {
+      // Wait out the window rather than guess again: this is the only place the gate ever waits on a clock, and it
+      // happens when one person signs in twice inside thirty seconds.
+      await new Promise((resolve) => setTimeout(resolve, 30_500 - (Date.now() % 30_000)));
+    }
+    const ahead = attempt % 2 === 1 ? 30_000 : 0;
+    const response = await context.request.post('/api/account/second-factor/verify', {
+      form: { locale: 'ar', code: totpAt(FIXTURE_TOTP_SECRET, Date.now() + ahead) },
+      maxRedirects: 0,
+    });
+    const location = response.headers().location ?? '';
+    if (!location.includes('refused=')) return;
+  }
+  throw new Error(`the second factor was refused four times for ${email}`);
 }
 
 /** Does the session endpoint answer with a session? This is the same fact the header's sign-out
@@ -55,18 +84,24 @@ async function lastLink(context: BrowserContext, email: string): Promise<string>
   return body.messages.filter((m) => m.to === email).at(-1)?.body ?? '';
 }
 
-export async function signIn(context: BrowserContext, email: string): Promise<void> {
-  const cached = cache.get(key(email));
+export async function signIn(
+  context: BrowserContext,
+  email: string,
+  options: { readonly prove?: boolean; readonly tag?: string } = {},
+): Promise<void> {
+  const prove = options.prove ?? true;
+  const cacheKey = key(email, `${options.tag ?? ''}${prove ? '' : ':unproved'}`);
+  const cached = cache.get(cacheKey);
   if (cached) {
     await context.addCookies(cached.cookies);
     // A cached session is verified, not assumed: a cookie that does not take leaves the page
     // signed out, and a spec then fails somewhere unrelated - the reviewer's queue is empty
     // because the reviewer was never signed in.
     if (await hasSession(context)) return;
-    cache.delete(key(email));
+    cache.delete(cacheKey);
   }
 
-  appendFileSync(MAGIC_LINK_LOG, `${key(email)}\n`);
+  appendFileSync(MAGIC_LINK_LOG, `${cacheKey}\n`);
 
   const asked = await context.request.post('/api/auth/sign-in/magic-link', {
     data: { email, callbackURL: '/ar' },
@@ -86,5 +121,6 @@ export async function signIn(context: BrowserContext, email: string): Promise<vo
   if (!(await hasSession(context))) {
     throw new Error(`the magic link for ${email} did not leave a session behind`);
   }
-  cache.set(key(email), await context.storageState());
+  if (prove) await proveSecondFactor(context, email);
+  cache.set(cacheKey, await context.storageState());
 }

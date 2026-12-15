@@ -1863,7 +1863,20 @@ their session mid-enrolment. Rather than chase the cookie dance, the algorithm i
 `src/modules/auth/totp.ts` - thirty lines of `node:crypto`, unit-tested against the RFC 6238 vector - and the
 plugin's own endpoints are no longer in the path. Its table shape is kept, because that is where a secret belongs.
 
-What is still missing, and it is the other half: the **verify** step at sign-in for an account that has enrolled.
-Until it exists, enrolling proves the secret and ends the held state, but signing in again does not ask for a code.
-That is deliberate for tonight - a verify step with no way through it would be the lockout the owner warned about -
-and it is the next slice.
+The other half, the **verify** step at sign-in, is now in. A session that has proved nothing carries no role at
+all - `getActor` withholds every one of them, not only the privileged ones - and a row in `session_second_factor`
+is the record that this session gave a code. The row goes with the session, so every sign-in proves itself again.
+
+A code is spent once. `verifyTotpStep` answers with the thirty-second step a code belongs to rather than a yes, and
+`proveCode` writes it with a conditional update (`last_used_step is null or last_used_step < step`): two submissions
+of one code are a race the database settles, and a code someone watched is dead after its first use. The window
+stays at one step either side, and the refusals are words - a spent code says so, a wrong one says wrong - because a
+phone whose clock is a minute off should learn that from the screen.
+
+Backup codes are HMAC-SHA256 under the server secret, ten characters, single-use through a compare-and-swap that
+removes the matched hash, and the count left is on both screens. The verify page takes a backup code from its first
+day: a verify step with no way past a lost phone is a lockout, and the person meets it at the worst moment.
+
+The gate needs an enrolled person whose secret it knows, or the verify screen is a page the suite never sees. That
+secret is `scripts/fixture-second-factor.ts`, written only by the seed, and the seed refuses a production database
+unless `ALLOW_SEED=1`. A known TOTP secret is not a second factor; nothing under `src/` may import that file.

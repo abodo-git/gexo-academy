@@ -4,7 +4,8 @@ import { user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
 import { hit } from '@/lib/rate-limit';
-import { getActor } from '@/lib/session';
+import { currentSessionId, getActor } from '@/lib/session';
+import { markSessionProved } from '@/modules/auth/enrolment';
 import { proveCode } from '@/modules/auth/prove';
 
 /** Prove the secret once: a code from the authenticator turns the pending enrolment into a real one. */
@@ -33,6 +34,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   await db.update(user).set({ twoFactorEnabled: true }).where(eq(user.id, actor.id));
+  // The session that enrolled has just proved the secret, so it counts as proved: turning the second factor on must
+  // not throw the person who just set it up back to a screen asking for the same code.
+  const sessionId = await currentSessionId();
+  if (sessionId) await markSessionProved(sessionId);
 
   const response = NextResponse.redirect(new URL(`/${locale}/account?enrolled=1`, env.BETTER_AUTH_URL), 303);
   response.cookies.delete('two-factor-setup');

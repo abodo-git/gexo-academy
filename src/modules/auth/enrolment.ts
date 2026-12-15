@@ -5,7 +5,7 @@
  * says why when the answer is no. Keeping the read here means the two cannot disagree about what "enrolled" means.
  */
 import { eq } from 'drizzle-orm';
-import { twoFactor, user } from '@/db/schema';
+import { sessionSecondFactor, twoFactor, user } from '@/db/schema';
 import { db } from '@/lib/db';
 
 export async function secondFactorEnrolled(userId: string): Promise<boolean> {
@@ -25,4 +25,19 @@ export async function backupCodesLeft(userId: string): Promise<number> {
     .where(eq(twoFactor.userId, userId))
     .limit(1);
   return rows[0]?.left ?? 0;
+}
+
+/** Has this session proved the second factor? A session with no row has not. */
+export async function sessionProved(sessionId: string): Promise<boolean> {
+  const rows = await db
+    .select({ sessionId: sessionSecondFactor.sessionId })
+    .from(sessionSecondFactor)
+    .where(eq(sessionSecondFactor.sessionId, sessionId))
+    .limit(1);
+  return rows.length === 1;
+}
+
+/** Record that this session gave a code, so the pages it asks for next are answered. */
+export async function markSessionProved(sessionId: string): Promise<void> {
+  await db.insert(sessionSecondFactor).values({ sessionId }).onConflictDoNothing();
 }

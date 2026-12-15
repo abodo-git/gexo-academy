@@ -36,6 +36,9 @@ export interface Actor {
   readonly roles: readonly Role[];
   /** The roles the person actually holds, before any withholding: the account page needs them to say why. */
   readonly grantedRoles?: readonly Role[];
+  /** True when the account is enrolled and this session has not given a code yet: every role is withheld until it
+   *  does, and the only page that answers is the one that asks for it. */
+  readonly secondFactorPendingVerify?: boolean;
 }
 
 export type Resource =

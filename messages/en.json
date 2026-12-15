@@ -436,7 +436,9 @@
     "deleteAction": "Delete my account",
     "deleteMismatch": "That is not your email: nothing was deleted.",
     "deleteRefusedOther": "Nothing was deleted.",
-    "secondFactorHeld": "Your role requires a second factor and it is not switched on yet: your privileged abilities are paused until you enable it."
+    "secondFactorHeld": "Your role requires a second factor and it is not switched on yet: your privileged abilities are paused until you enable it.",
+    "secondFactorVerifyPending": "Two-step verification is on, and this sign-in has not given a code yet: the account stays closed until it does.",
+    "secondFactorVerifyLink": "Enter a code"
   },
   "insights": {
     "title": "Where people got stuck",
@@ -482,6 +484,10 @@
     "codeShape": "The code is six digits.",
     "codeUsed": "That code was already used. Codes work once: wait for the next one on your phone.",
     "tooMany": "Too many tries. Wait ten minutes and try again.",
-    "codesLeft": "Backup codes left: {count}. Mint a new set before they run out."
+    "codesLeft": "Backup codes left: {count}. Mint a new set before they run out.",
+    "verifyTitle": "One more step",
+    "verifyLead": "Your account has two-step verification on. Enter the six digits from your authenticator app, or one of your backup codes if the phone is not with you.",
+    "verifyCodeLabel": "Code, or a backup code",
+    "verifySubmit": "Continue"
   }
 }

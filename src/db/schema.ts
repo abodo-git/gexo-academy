@@ -52,6 +52,23 @@ export const session = pgTable(
   (table) => [index('session_user_id_idx').on(table.userId)],
 );
 
+/**
+ * Which sessions have proved the second factor.
+ *
+ * The session cookie proves the mailbox, not the person: an enrolled account's session is worth nothing until a
+ * code has been given on it, and a row here is the record that it was. A session with no row is held at the verify
+ * page, and `getActor` withholds its roles - the same shape as the enrolment grace, so no capability has to
+ * remember a second check.
+ *
+ * The row goes when the session goes: a new sign-in is a new session, and it has to prove itself again.
+ */
+export const sessionSecondFactor = pgTable('session_second_factor', {
+  sessionId: text('session_id')
+    .primaryKey()
+    .references(() => session.id, { onDelete: 'cascade' }),
+  verifiedAt: timestamp('verified_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const account = pgTable(
   'account',
   {

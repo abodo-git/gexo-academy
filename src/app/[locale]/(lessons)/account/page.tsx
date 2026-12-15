@@ -43,6 +43,19 @@ export default async function AccountPage({
         <p className="mt-2 mb-0 text-[var(--ink-muted)]">{actor.email}</p>
       </header>
 
+      {actor.secondFactorPendingVerify ? (
+        <p
+          role="status"
+          data-testid="second-factor-verify-pending"
+          className="m-0 rounded-[var(--radius)] border border-[var(--danger)] p-3 text-[var(--danger)]"
+        >
+          {t('secondFactorVerifyPending')}{' '}
+          <Link href="/account/second-factor/verify" className="no-underline">
+            {t('secondFactorVerifyLink')}
+          </Link>
+        </p>
+      ) : null}
+
       {held ? (
         <p
           role="status"

@@ -5,8 +5,10 @@
  */
 import './load-env.ts';
 import { eq } from 'drizzle-orm';
-import { coupons, prices, products, profiles, user, userRoles } from '../src/db/schema.ts';
+import { coupons, prices, products, profiles, twoFactor, user, userRoles } from '../src/db/schema.ts';
 import { db } from '../src/lib/db.ts';
+import { hashCodes } from '../src/modules/auth/prove.ts';
+import { FIXTURE_BACKUP_CODES, FIXTURE_TOTP_EMAILS, FIXTURE_TOTP_SECRET } from './fixture-second-factor.ts';
 
 const SAMPLE = [
   { id: 'sample-learner', name: 'Sample Learner', email: 'learner@sample.invalid', role: 'learner' as const },
@@ -37,6 +39,15 @@ const SAMPLE = [
     email: 'admin-unenrolled@sample.invalid',
     role: 'admin' as const,
   },
+  // An admin who counts as ENROLLED, with a secret the gate knows: the verify step at sign-in needs a person who
+  // has to give a code, and a suite that never meets that screen would not know it was broken. The secret comes
+  // from scripts/fixture-second-factor.ts and exists only in a database this seed built.
+  {
+    id: 'sample-admin-verifying',
+    name: 'Sample Admin Verifying',
+    email: 'admin-verifying@sample.invalid',
+    role: 'admin' as const,
+  },
   // A third admin, for the enrolment spec: that spec ends with the account enrolled, so it must not share a person
   // with the spec that proves the held state - spec files run in alphabetical order, and the enrolled one would
   // silently disarm the other.
@@ -65,7 +76,8 @@ async function main(): Promise<void> {
         emailVerified: true,
         // The gate's owner and admin count as enrolled: a required role that has not enrolled keeps no privileged
         // role (see src/modules/auth/second-factor.ts), and a gate whose owner cannot publish tests nothing.
-        twoFactorEnabled: person.role === 'owner',
+        twoFactorEnabled:
+          person.role === 'owner' || (FIXTURE_TOTP_EMAILS as readonly string[]).includes(person.email),
         createdAt: now,
         updatedAt: now,
       });
@@ -77,6 +89,25 @@ async function main(): Promise<void> {
     await db
       .insert(userRoles)
       .values({ userId: person.id, role: person.role, grantedBy: null })
+      .onConflictDoNothing();
+  }
+
+  // The enrolled fixtures: one secret, hashed backup codes, and `verified`, so the verify step is what stands
+  // between them and the product - which is the point of them.
+  for (const email of FIXTURE_TOTP_EMAILS) {
+    const rows = await db.select({ id: user.id }).from(user).where(eq(user.email, email)).limit(1);
+    const person = rows[0];
+    if (!person) continue;
+    await db
+      .insert(twoFactor)
+      .values({
+        id: `fixture-${person.id}`,
+        userId: person.id,
+        secret: FIXTURE_TOTP_SECRET,
+        backupCodes: JSON.stringify(hashCodes(FIXTURE_BACKUP_CODES)),
+        backupCodesRemaining: FIXTURE_BACKUP_CODES.length,
+        verified: true,
+      })
       .onConflictDoNothing();
   }
 

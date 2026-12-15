@@ -1719,3 +1719,23 @@ were told. And it is a snapshot, not a backup: nothing restores into the product
 Deleting the account is the other half of this and is not in this commit. It is destructive and it needs its own
 care - what happens to a published review, a proof a reviewer already judged, a certificate a stranger may still
 hold a code for - so it gets its own slice rather than riding along with the export.
+
+## Deleting an account: what goes, and the two things that stay
+
+A person may delete their account from `/ar/account`, typing their own email to confirm: a delete deserves a
+deliberate act, not a slip. Progress, proofs, reviews, votes, notifications, sessions and entitlements go with
+the account through the cascade on `user`, which is what "delete my account" has to mean.
+
+Two records survive, on purpose.
+
+- **The certificate.** `certificates.user_id` is now nullable and `ON DELETE SET NULL` rather than a cascade. A
+  certificate is a document issued at a moment, and a stranger holding its code may check it years later; a
+  delete that turned every issued code into a 404 would punish the person who earned it. What goes is the
+  connection to the account - there is no user left to join to.
+- **The audit log.** It is the record of who did what in the academy and the owner answers for it. A deletion
+  that erased the trail of its own privileged actions would be the one hole in that record. It stores the actor's
+  email as it was and has no foreign key to a user that no longer exists.
+
+The last owner cannot delete: an academy with nobody answerable for it is not a state to reach, so that case is
+refused rather than warned about. The e2e signs in a person who exists only for that spec, because it ends by
+deleting them and a seeded user the other specs rely on would make the suite order-dependent.

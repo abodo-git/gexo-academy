@@ -429,7 +429,13 @@
     },
     "exportTitle": "My data",
     "exportLead": "One file with your progress, proofs, certificates and reviews - no request, no waiting.",
-    "exportAction": "Download my data"
+    "exportAction": "Download my data",
+    "deleteTitle": "Delete my account",
+    "deleteLead": "Your progress, proofs and reviews are deleted with the account. Certificates already issued stay valid under the code their holder has, and the audit log stays.",
+    "deleteConfirmLabel": "Type your email to confirm",
+    "deleteAction": "Delete my account",
+    "deleteMismatch": "That is not your email: nothing was deleted.",
+    "deleteRefusedOther": "Nothing was deleted."
   },
   "insights": {
     "title": "Where people got stuck",

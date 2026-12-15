@@ -148,6 +148,13 @@
       "when": 1797360476969,
       "tag": "0020_kind_rogue",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797365073454,
+      "tag": "0021_narrow_kitty_pryde",
+      "breakpoints": true
     }
   ]
 }

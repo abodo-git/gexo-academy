@@ -713,9 +713,9 @@ export const certificates = pgTable(
   'certificates',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+    /** Nullable on purpose: a certificate is a document issued at a moment, and deleting the account must not
+     *  turn a code a stranger already holds into a 404. The row stays, the link to the person goes. */
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
     trackId: uuid('track_id')
       .notNull()
       .references(() => tracks.id, { onDelete: 'cascade' }),

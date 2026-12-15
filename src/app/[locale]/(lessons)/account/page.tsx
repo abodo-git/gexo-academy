@@ -11,8 +11,15 @@ import { formatMoney } from '@/modules/billing/pricing';
  *  There is no permission check here beyond the session, and none is needed: every query is scoped by
  *  `actor.email`, never by a parameter from the URL, so there is no id to tamper with. A visitor without a
  *  session is sent to the login page instead of a page about nobody. */
-export default async function AccountPage({ params }: { readonly params: Promise<{ locale: string }> }) {
+export default async function AccountPage({
+  params,
+  searchParams,
+}: {
+  readonly params: Promise<{ locale: string }>;
+  readonly searchParams: Promise<{ refused?: string }>;
+}) {
   const { locale } = await params;
+  const { refused } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'account' });
 
@@ -53,6 +60,36 @@ export default async function AccountPage({ params }: { readonly params: Promise
         >
           {t('exportAction')}
         </a>
+      </section>
+
+      {/* Deleting my account: the words and the button, and a typed confirmation so it is never a slip. */}
+      <section data-testid="delete-account">
+        <h2 className="text-[length:var(--fs-h3)] font-bold">{t('deleteTitle')}</h2>
+        <p className="mt-2 mb-0 text-[var(--ink-muted)]">{t('deleteLead')}</p>
+        {refused ? (
+          <p className="mt-2 mb-0 text-[var(--danger)]" data-testid="delete-refused">
+            {refused === 'confirmation-mismatch' ? t('deleteMismatch') : t('deleteRefusedOther')}
+          </p>
+        ) : null}
+        <form action="/api/account/delete" method="post" className="mt-3 flex flex-wrap items-end gap-2">
+          <input type="hidden" name="locale" value={locale} />
+          <label className="flex flex-1 flex-col gap-1 text-[length:var(--fs-sm)]">
+            {t('deleteConfirmLabel')}
+            <input
+              type="text"
+              name="confirm"
+              data-testid="delete-confirm"
+              className="rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
+            />
+          </label>
+          <button
+            type="submit"
+            data-testid="delete-submit"
+            className="rounded-[var(--radius-sm)] border border-[var(--danger)] px-3 py-2 text-[var(--danger)]"
+          >
+            {t('deleteAction')}
+          </button>
+        </form>
       </section>
 
       <section>

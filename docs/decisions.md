@@ -1096,3 +1096,26 @@ subscription page) reads rows instead of hard-coded text.
 
 Not in this delivery, and next in ref 08's order: the provider layer with the first provider, the hosted
 checkout, the webhook that creates entitlements, and the gating of paid lessons.
+
+## Phase 5, second delivery: the provider boundary, with a fake behind it
+
+Ref 08 requires one interface so the product is never tied to a provider, and it says the first real
+provider depends on **where a merchant account can be opened** - a decision only the owner can make
+(Stripe needs a supported country, Paddle and Lemon Squeezy act as merchant of record, Paymob and Fawry
+carry local wallets). So this delivery is the boundary, not an integration:
+
+- `src/modules/billing/provider.ts`: the `BillingProvider` interface as ref 08 writes it
+  (`createCheckout`, optional `createPortalSession`, `cancelSubscription`, `refund`,
+  `verifyAndParseWebhook`), the `NormalizedEvent` union, and a registry whose unknown id throws
+  `UnknownProviderError` instead of falling back to a default;
+- a **fake** provider (`id: "fake"`) that records the exact `userId`, `priceId`, coupon and URLs it was
+  asked for and returns a hosted URL. It refuses to pretend it can verify a webhook signature: a fake
+  that pretends would let the webhook code ship untested against a real signature;
+- `startCheckout` refuses a missing price, an inactive price and a price whose product is inactive
+  **before** the provider is called, and returns the URL. No card data, no charge, no entitlement;
+- `POST /api/billing/checkout` is the server side: signed-in only, and it redirects to the provider's
+  hosted page. With no `BILLING_PROVIDER` set it uses the fake, which is why the route is harmless today.
+
+What is deliberately not here: the real provider, the webhook, subscriptions, entitlements and the
+gating of paid lessons. Each is the next delivery in ref 08's order, and the first one needs the owner's
+answer about the selling account's country before a line of it is worth writing.

@@ -84,9 +84,9 @@ for (const log of ['/tmp/e2e-nav.log', '/tmp/e2e-actions.log', '/tmp/e2e-magic-l
 // "something else was using the machine".
 writeFileSync(
   LOAD_LOG,
-  `${cpus().length} cores, load ${loadavg()
+  `${cores()} at start, load ${loadavg()
     .map((value) => value.toFixed(2))
-    .join(' ')} at start\n`,
+    .join(' ')}\n`,
 );
 
 const server = spawn('npx', ['tsx', 'scripts/db-server.ts'], {

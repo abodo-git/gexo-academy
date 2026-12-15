@@ -1561,3 +1561,25 @@ The page shows one score per answer from a single query for the whole lesson rat
 this unit deliberately leaves the `accepted` answer's score alone: acceptance is the asker's judgement, votes
 are everyone's, and mixing them would make the accepted answer's number mean something different from the
 others.
+
+## Moderation hides a row from everyone but its author, and the log says who did it
+
+`hidden` existed on `lesson_questions` from the first Q&A slice and the reader already respected it; nothing
+set it. Now `setHidden` does, behind `admin:access` - the same people who review proofs, so an editor can
+moderate without being an admin - and every hide is recorded through `recordAudit` at the moment it happens,
+with the reason.
+
+Two refusals are the point of the unit test:
+
+- **the row's author may not hide it.** Hiding takes something out of everyone else's view; if its writer
+  could do it, a downvoted answer could vanish instead of being answered, and votes would stop meaning
+  anything;
+- **a visitor may not hide anything**, and a learner is refused by name.
+
+A hidden row stays visible to its author, which is what makes hiding honest rather than deleting: the person
+who wrote it can still see what they said and, if they disagree, say so.
+
+One asymmetry the e2e surfaced and now records: an editor may moderate (`admin:access`) but may not read the
+audit log (`audit:read` is admin and owner). So a moderator's action is audited where they cannot read it.
+That is the matrix's choice, not an oversight to route around - the spec reads the log as the owner and says
+why - but if moderators are expected to audit their own work, the matrix is the place to change it.

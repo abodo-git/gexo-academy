@@ -180,7 +180,14 @@
     "score": "Score",
     "voted": "Your vote is saved.",
     "refused_own-answer": "You cannot vote on your own answer.",
-    "refused_bad-value": "That is not a vote."
+    "refused_bad-value": "That is not a vote.",
+    "hide": "Hide",
+    "restore": "Restore",
+    "moderated_hide": "Hidden.",
+    "moderated_restore": "Restored.",
+    "refused_not-allowed": "You do not moderate here.",
+    "refused_own-row": "You cannot hide your own words.",
+    "refused_missing": "That row no longer exists."
   },
   "catalog": {
     "title": "Lessons",

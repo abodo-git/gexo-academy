@@ -6,6 +6,7 @@ import { ChallengeView } from '@/components/lesson/challenge-view';
 import { QuestionBank } from '@/components/lesson/question-bank';
 import { StageRail } from '@/components/lesson/stage-rail';
 import { Link } from '@/i18n/navigation';
+import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { listQuestions } from '@/modules/assessment/bank';
 import { imageAssetIds } from '@/modules/assets/page-keys';
@@ -53,6 +54,7 @@ export default async function LessonPage({
     readonly refused?: string;
     readonly rated?: string;
     readonly voted?: string;
+    readonly moderated?: string;
   }>;
 }) {
   const { locale, slug } = await params;
@@ -64,6 +66,7 @@ export default async function LessonPage({
     refused,
     rated,
     voted,
+    moderated,
   } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
@@ -111,6 +114,9 @@ export default async function LessonPage({
   // What a reviewer marked as missing, and where it can be fixed. Read only when the
   // proof was sent back: a list of refusals under an accepted proof would be a ghost.
   const askedOnLesson = await listLearnerQuestions(lesson.id, actor);
+  // Moderation is offered to the people the roles matrix already trusts with admin:access - the same people
+  // who review proofs - and the module refuses it again, so a hidden button is a courtesy, not the rule.
+  const mayModerate = can(actor, 'admin:access');
   const ratings = await listRatings(lesson.id);
   const rating = ratingSummary(ratings);
   const myRatingRow = actor ? await myRating(lesson.id, actor.id) : null;
@@ -132,6 +138,9 @@ export default async function LessonPage({
           'not-signed-in': t('refused_not-signed-in'),
           'own-answer': t('refused_own-answer'),
           'bad-value': t('refused_bad-value'),
+          'not-allowed': t('refused_not-allowed'),
+          'own-row': t('refused_own-row'),
+          missing: t('refused_missing'),
         } as Record<string, string | undefined>
       )[refused] ?? refused)
     : null;
@@ -435,6 +444,11 @@ export default async function LessonPage({
             {t('answered')}
           </p>
         ) : null}
+        {moderated ? (
+          <p role="status" data-testid="moderated" className="m-0">
+            {t(`moderated_${moderated}`)}
+          </p>
+        ) : null}
         {voted ? (
           <p role="status" data-testid="vote-saved" className="m-0">
             {t('voted')}
@@ -513,6 +527,17 @@ export default async function LessonPage({
                               </button>
                             </form>
                           </>
+                        ) : null}
+                        {mayModerate && !answer.answeredByMe ? (
+                          <form action="/api/community/moderate" method="post" className="mt-1">
+                            <input type="hidden" name="slug" value={lesson.slug} />
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="rowId" value={answer.id} />
+                            <input type="hidden" name="intent" value="hide" />
+                            <button type="submit" className="text-[length:var(--fs-xs)] underline">
+                              {t('hide')}
+                            </button>
+                          </form>
                         ) : null}
                         {question.askedByMe && !answer.accepted ? (
                           <form action="/api/community/questions" method="post" className="mt-1">

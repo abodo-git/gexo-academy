@@ -180,7 +180,14 @@
     "score": "النتيجة",
     "voted": "حُفظ تصويتك.",
     "refused_own-answer": "لا تصوّت على جوابك.",
-    "refused_bad-value": "تصويت غير صالح."
+    "refused_bad-value": "تصويت غير صالح.",
+    "hide": "أخفِ",
+    "restore": "أعِد",
+    "moderated_hide": "أُخفي.",
+    "moderated_restore": "أُعيد.",
+    "refused_not-allowed": "لا تملك صلاحية الإشراف.",
+    "refused_own-row": "لا تُخفِ ما كتبته أنت.",
+    "refused_missing": "هذا السطر لم يعد موجودًا."
   },
   "catalog": {
     "title": "الدروس",

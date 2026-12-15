@@ -40,7 +40,7 @@ test('a learner gets 404 from the queue, not a polite refusal page', async ({ co
 test('a proof is accepted by a person, and the lesson finishes only with its steps done', async ({
   context,
   page,
-}, testInfo) => {
+}, _testInfo) => {
   ownedBy('desktop');
   // KNOWN DEFECT, skipped on mobile only and not hidden: it passes alone in 5.3s, but inside
   // the mobile project it waits out its timeout in the proof flow. The trace of the sibling

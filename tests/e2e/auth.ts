@@ -1,28 +1,35 @@
 /**
- * One magic link per person per project.
+ * One magic link per person per project, asked for and spent over HTTP.
  *
  * Every spec used to sign in by asking for a magic link, waiting for it in the outbox, and
- * following it - once per actor per test. A gate of fifty-four tests therefore asked for
- * thirty-six links, each one a full page load plus a mail round trip, all on one database
- * connection. Under that load a test that takes five seconds alone timed out at ninety, and
- * the timeout read like a broken rule instead of like a queue.
+ * following it in the browser - once per actor per test. A gate of fifty-four tests therefore
+ * asked for thirty-six links, each one a full page load plus a mail round trip, all on one
+ * database connection. Under that load a test that takes five seconds alone timed out at ninety,
+ * and the timeout read like a broken rule instead of like a queue.
  *
- * So a person signs in once per project, and the state is kept: the next context for the
- * same person starts from the cookies the first one earned. `tests/e2e/*.spec.ts` imports
- * `signIn` from here instead of keeping a copy.
+ * The session is now kept, and the flow that earns it is HTTP only: no browser tab, no page load,
+ * nothing to poll. Two measurements made this the fix rather than a bigger budget.
  *
- * The number of links asked for is appended to `/tmp/e2e-magic-links.log`, one line each,
- * because "it should be fewer" is not a measurement.
+ * 1. The cost was navigations, not the sign-in. In the gate's own log a navigation took 20-40s
+ *    while the server answered the same request in under 2s, and a cold sign-in was five
+ *    navigations. `entitlement.spec` paid that inside its own 180s budget on top of publishing a
+ *    lesson, and flaked at 3.1m with the browser failing to open a tab - the failure was where the
+ *    clock ran out, not where the fault was.
+ * 2. There was nothing to poll for. The magic-link plugin writes the outbox entry before the
+ *    request returns, so the old loop (sixty tries, 100ms apart) was a wait that could pass on a
+ *    link from an earlier sign-in and could give up on a mail that had already been sent.
+ *
+ * The number of links asked for is appended to `/tmp/e2e-magic-links.log`, one line each, because
+ * "it should be fewer" is not a measurement. `tests/e2e/auth.spec.ts` still signs in through the
+ * login form and the verify link in a real browser: that is the flow under test there, and it is
+ * the only place the UI path needs to run.
  */
 import { appendFileSync } from 'node:fs';
-import { type BrowserContext, expect, test } from '@playwright/test';
+import { type BrowserContext, test } from '@playwright/test';
 
 type State = Awaited<ReturnType<BrowserContext['storageState']>>;
 
 const cache = new Map<string, State>();
-/** Which cached sessions have already been proved to work. The probe is worth its cost once
- *  per person per project, not once per use: ten page loads were five minutes of the gate. */
-const verified = new Set<string>();
 
 /** Where the count lands, and how to read it: `wc -l /tmp/e2e-magic-links.log`. */
 export const MAGIC_LINK_LOG = '/tmp/e2e-magic-links.log';
@@ -33,53 +40,51 @@ function key(email: string): string {
   return `${test.info().project.name}:${email}`;
 }
 
-async function lastLink(request: BrowserContext['request'], email: string): Promise<string> {
-  const response = await request.get('/api/dev/outbox');
+/** Does the session endpoint answer with a session? This is the same fact the header's sign-out
+ *  button shows, read from the server that owns it instead of from a rendered page. */
+async function hasSession(context: BrowserContext): Promise<boolean> {
+  const response = await context.request.get('/api/auth/get-session');
+  if (!response.ok()) return false;
+  const body = (await response.json()) as { session?: unknown } | null;
+  return Boolean(body?.session);
+}
+
+async function lastLink(context: BrowserContext, email: string): Promise<string> {
+  const response = await context.request.get('/api/dev/outbox');
   const body = (await response.json()) as { messages: { to: string; body: string }[] };
   return body.messages.filter((m) => m.to === email).at(-1)?.body ?? '';
 }
 
 export async function signIn(context: BrowserContext, email: string): Promise<void> {
   const cached = cache.get(key(email));
-  if (cached && verified.has(key(email))) {
-    await context.addCookies(cached.cookies);
-    return;
-  }
   if (cached) {
+    await context.addCookies(cached.cookies);
     // A cached session is verified, not assumed: a cookie that does not take leaves the page
     // signed out, and a spec then fails somewhere unrelated - the reviewer's queue is empty
-    // because the reviewer was never signed in. If the probe says signed out, ask for a new
-    // link and replace the cache.
-    await context.addCookies(cached.cookies);
-    const probe = await context.newPage();
-    await probe.goto('/ar');
-    const signedIn = await probe.getByRole('button', { name: 'خروج' }).count();
-    await probe.close();
-    if (signedIn > 0) {
-      verified.add(key(email));
-      return;
-    }
+    // because the reviewer was never signed in.
+    if (await hasSession(context)) return;
     cache.delete(key(email));
   }
 
   appendFileSync(MAGIC_LINK_LOG, `${key(email)}\n`);
 
-  const page = await context.newPage();
-  const before = await lastLink(context.request, email);
-  await page.goto('/ar/login');
-  await page.getByLabel('بريدك').fill(email);
-  await page.getByRole('button', { name: 'أرسل رابط الدخول' }).click();
-  await expect(page).toHaveURL(/sent=1/, { timeout: 30_000 });
-  for (let i = 0; i < 60; i += 1) {
-    const link = await lastLink(context.request, email);
-    if (link && link !== before && link.includes('/api/auth/magic-link/verify')) {
-      await page.goto(link);
-      await expect(page).toHaveURL(/\/ar$/, { timeout: 30_000 });
-      await page.close();
-      cache.set(key(email), await context.storageState());
-      return;
-    }
-    await new Promise((r) => setTimeout(r, 100));
+  const asked = await context.request.post('/api/auth/sign-in/magic-link', {
+    data: { email, callbackURL: '/ar' },
+  });
+  if (!asked.ok()) throw new Error(`magic-link request refused for ${email}: ${asked.status()}`);
+
+  const link = await lastLink(context, email);
+  if (!link.includes('/api/auth/magic-link/verify')) {
+    throw new Error(`no magic-link message for ${email} after a request that was accepted`);
   }
-  throw new Error(`no magic-link message arrived for ${email}`);
+
+  // The verify route answers with a redirect and the session cookie. Not following the redirect
+  // keeps this one request: what the browser would render next is the site, not the sign-in.
+  const verified = await context.request.get(link, { maxRedirects: 0 });
+  if (verified.status() >= 400) throw new Error(`magic link refused for ${email}: ${verified.status()}`);
+
+  if (!(await hasSession(context))) {
+    throw new Error(`the magic link for ${email} did not leave a session behind`);
+  }
+  cache.set(key(email), await context.storageState());
 }

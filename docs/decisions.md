@@ -1237,3 +1237,22 @@ is no UI that deletes a payment, because a payment record is not the learner's t
 
 Every query on that page is scoped by `actor.email` from the session, never by a URL parameter, so there is no
 id to tamper with; a visitor without a session is redirected to login instead of seeing a page about nobody.
+
+## A sign-in is three HTTP calls, not five page loads
+
+`entitlement.spec` flaked in three gates running, each time at 3.1m with the browser failing to open a tab.
+The failure was where the clock ran out, not where the fault was: a cold sign-in was five browser
+navigations, and in the gate's own log a navigation took 20-40s while the server answered the same request in
+under 2s. That spec signs in two people and then publishes a lesson, so it was the one that could not afford
+the queue.
+
+So `signIn` no longer uses a browser page. It posts to the plugin's own sign-in endpoint, reads the outbox
+entry, and GETs the verify link without following the redirect - three requests that share the context's
+cookie jar. Two things fell out of it. There is nothing to poll for: the plugin writes the outbox entry before
+the request returns, so the old sixty-try loop was a wait that could pass on an earlier sign-in's link and
+could give up on a mail already sent. And there is no tab to fail to open. A cached session is still proved
+with `/api/auth/get-session` rather than assumed, which is the server that owns the fact.
+
+Measured: `entitlement.spec` went from 3.1m (flaky, retried) to 3.5s on its own, and the four specs run as a
+check asked for one link per person per project, not one per test. `auth.spec` still signs in through the
+login form and the verify link in a real browser: that is the flow under test there.

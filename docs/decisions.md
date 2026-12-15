@@ -1521,3 +1521,26 @@ would read twice and which any locator would find twice.
 So the select and the summary name steps by number («الخطوة ٢»), and the value stays the step id. That is
 enough to answer the question the rating asks, and it keeps the lesson's text in one place. A test that finds
 a sentence once should keep finding it once.
+
+## «أين تعثّر الناس»: a lead for the author, not a verdict on the lesson
+
+Phase 6's third acceptance line is a report that opens the editor at the step where readers got stuck. The
+report is `/ar/admin/insights`, behind `admin:access` so editors can read it, one row per lesson and step,
+most-named first, with ties broken by step id so two runs print the same order.
+
+**It has no minimum.** The stars need five votes before they mean anything; a named step needs one, because
+the two things are different: an average is a claim about the lesson, while «تعرّضت هنا» is a work order for
+the person who wrote it. Hiding a single report would hide the only signal an author gets, so the threshold
+stays on the public stars and nowhere else. A rating with no step named is ignored here, and a step that no
+longer exists in the lesson's latest version shows its id instead of a number rather than disappearing - the
+report should tell the author their lesson changed, not quietly drop the reader's complaint.
+
+**What it does not do yet:** open the editor *at* the step. It links to the lesson's editor and names the
+step number, because the editor is a source textarea with no step anchors - a link cannot land on a line it
+does not know. Landing on the step is a real increment (the source knows where each step begins), and it is
+named here rather than faked with a query parameter the editor ignores.
+
+The link is also the kind of thing that can 404: the report is readable by anyone with `admin:access`, and a
+lesson's editor needs `lesson:create`. Today those are the same people, so the link is offered on every row;
+if a role is added that can read the report and not edit, the link has to be conditional. That is the next
+thing to check when the roles matrix moves.

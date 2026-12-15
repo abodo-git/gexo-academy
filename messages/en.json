@@ -400,5 +400,13 @@
       "refunded": "refunded",
       "failed": "failed"
     }
+  },
+  "insights": {
+    "title": "Where people got stuck",
+    "lead": "The steps readers named in their ratings, most-named first. Each row opens the lesson's editor.",
+    "empty": "Nobody has named a step yet.",
+    "step": "Step",
+    "count": "Stuck here",
+    "openEditor": "Open the editor"
   }
 }

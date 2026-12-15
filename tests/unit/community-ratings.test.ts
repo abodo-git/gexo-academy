@@ -1,7 +1,7 @@
 /** The rating rule ref 10 states as an acceptance line: no public stars under a minimum number of votes.
  *  Pure, so the threshold is tested at itself, below it and above it. */
 import { describe, expect, it } from 'vitest';
-import { MIN_VOTES, ratingRefusal, ratingSummary } from '@/modules/community/ratings';
+import { MIN_VOTES, ratingRefusal, ratingSummary, stuckCounts } from '@/modules/community/ratings';
 
 const rows = (stars: number[], useful: boolean[] = [], stuck: (string | null)[] = []) =>
   stars.map((value, index) => ({
@@ -59,5 +59,39 @@ describe('a rating being saved', () => {
     expect(ratingRefusal({ stars: 6, signedIn: true })).toBe('stars-range');
     expect(ratingRefusal({ stars: 3.5, signedIn: true })).toBe('stars-range');
     expect(ratingRefusal({ stars: 3, signedIn: true })).toBeNull();
+  });
+});
+
+describe('where people got stuck', () => {
+  it('counts named steps per lesson, most-named first', () => {
+    const counts = stuckCounts([
+      { lessonId: 'l1', stuckStepId: 'b' },
+      { lessonId: 'l1', stuckStepId: 'a' },
+      { lessonId: 'l1', stuckStepId: 'b' },
+      { lessonId: 'l2', stuckStepId: 'a' },
+    ]);
+    expect(counts).toEqual([
+      { lessonId: 'l1', stepId: 'b', count: 2 },
+      { lessonId: 'l1', stepId: 'a', count: 1 },
+      { lessonId: 'l2', stepId: 'a', count: 1 },
+    ]);
+  });
+
+  it('breaks ties by step id, so two runs print the same order', () => {
+    const counts = stuckCounts([
+      { lessonId: 'l1', stuckStepId: 'z' },
+      { lessonId: 'l1', stuckStepId: 'a' },
+    ]);
+    expect(counts.map((row) => row.stepId)).toEqual(['a', 'z']);
+  });
+
+  it('ignores ratings that named no step', () => {
+    expect(stuckCounts([{ lessonId: 'l1', stuckStepId: null }])).toEqual([]);
+  });
+
+  it('shows a single named step, unlike the stars: a work order needs one reader', () => {
+    const counts = stuckCounts([{ lessonId: 'l1', stuckStepId: 'a' }]);
+    expect(counts).toEqual([{ lessonId: 'l1', stepId: 'a', count: 1 }]);
+    expect(ratingSummary(rows([4])).averageStars).toBeNull();
   });
 });

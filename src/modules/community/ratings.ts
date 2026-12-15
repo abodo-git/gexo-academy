@@ -9,8 +9,8 @@
  * One rating per person per lesson: the table's unique index is the rule, and `rateLesson` upserts, so a
  * person who changes their mind corrects their rating instead of voting twice.
  */
-import { and, eq } from 'drizzle-orm';
-import { lessonRatings } from '@/db/schema';
+import { and, desc, eq } from 'drizzle-orm';
+import { lessonRatings, lessons, lessonVersions } from '@/db/schema';
 import { db } from '@/lib/db';
 import type { Actor } from '@/lib/policy';
 
@@ -125,4 +125,87 @@ export async function rateLesson(
       set: { stars: input.stars, useful: input.useful, stuckStepId: input.stuckStepId ?? null },
     });
   return { ok: true };
+}
+
+export interface StuckCount {
+  readonly lessonId: string;
+  readonly stepId: string;
+  readonly count: number;
+}
+
+/** Where people got stuck, per lesson and step, most-named first.
+ *
+ *  Pure, and deliberately without the star threshold: a rating's *stars* are a public claim that needs enough
+ *  votes to mean anything, but a named step is a work order for the person who wrote the lesson - one reader
+ *  saying «تعرّضت هنا» is a lead, not a verdict, and hiding it would be hiding the only signal an author
+ *  gets. Ties are broken by step id so two runs print the same order. */
+export function stuckCounts(
+  rows: readonly { readonly lessonId: string; readonly stuckStepId: string | null }[],
+): readonly StuckCount[] {
+  const counts = new Map<string, StuckCount>();
+  for (const row of rows) {
+    if (!row.stuckStepId) continue;
+    const key = `${row.lessonId}:${row.stuckStepId}`;
+    const existing = counts.get(key);
+    counts.set(key, {
+      lessonId: row.lessonId,
+      stepId: row.stuckStepId,
+      count: (existing?.count ?? 0) + 1,
+    });
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count || a.stepId.localeCompare(b.stepId));
+}
+
+export interface StuckReportRow {
+  readonly lessonSlug: string;
+  readonly lessonTitle: string;
+  readonly stepId: string;
+  /** The step's position in the lesson's latest version, or null when the step no longer exists. */
+  readonly stepNumber: number | null;
+  readonly count: number;
+}
+
+/** The report an editor reads: where readers said they got stuck, by lesson. */
+export async function stuckReport(): Promise<readonly StuckReportRow[]> {
+  const rows = await db
+    .select({
+      lessonId: lessonRatings.lessonId,
+      stuckStepId: lessonRatings.stuckStepId,
+      slug: lessons.slug,
+      title: lessons.title,
+    })
+    .from(lessonRatings)
+    .innerJoin(lessons, eq(lessons.id, lessonRatings.lessonId));
+
+  const counts = stuckCounts(rows);
+  const byLesson = new Map<string, { slug: string; title: string }>();
+  for (const row of rows) byLesson.set(row.lessonId, { slug: row.slug, title: row.title });
+
+  const report: StuckReportRow[] = [];
+  for (const count of counts) {
+    const lesson = byLesson.get(count.lessonId);
+    if (!lesson) continue;
+    report.push({
+      lessonSlug: lesson.slug,
+      lessonTitle: lesson.title,
+      stepId: count.stepId,
+      stepNumber: await stepNumberIn(lesson.slug, count.stepId),
+      count: count.count,
+    });
+  }
+  return report;
+}
+
+/** The step's position in the newest version of a lesson, by step id. */
+async function stepNumberIn(slug: string, stepId: string): Promise<number | null> {
+  const rows = await db
+    .select({ content: lessonVersions.content })
+    .from(lessons)
+    .innerJoin(lessonVersions, eq(lessonVersions.lessonId, lessons.id))
+    .where(eq(lessons.slug, slug))
+    .orderBy(desc(lessonVersions.version))
+    .limit(1);
+  const content = rows[0]?.content as { do?: { steps?: { id?: string }[] } } | undefined;
+  const index = content?.do?.steps?.findIndex((step) => step.id === stepId) ?? -1;
+  return index >= 0 ? index + 1 : null;
 }

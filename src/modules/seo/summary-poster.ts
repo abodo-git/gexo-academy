@@ -25,6 +25,12 @@ export interface Poster {
 
 export const POSTER_SIZE = { width: 1080, height: 1350 } as const;
 
+/** The key a lesson's poster is stored under. The generator writes it and the lesson page asks for it, so both
+ *  build it here rather than each spelling it out. */
+export function posterKey(slug: string): string {
+  return `summary-${slug}`;
+}
+
 export function posterOf(facts: PosterFacts): Poster {
   return {
     title: facts.title.trim(),

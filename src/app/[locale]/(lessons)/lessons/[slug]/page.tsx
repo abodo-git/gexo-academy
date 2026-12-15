@@ -11,7 +11,7 @@ import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { listQuestions } from '@/modules/assessment/bank';
 import { imageAssetIds } from '@/modules/assets/page-keys';
-import { existingKeys } from '@/modules/assets/store';
+import { assetExists, existingKeys } from '@/modules/assets/store';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { listQuestions as listLearnerQuestions } from '@/modules/community/questions';
 import { listRatings, myRating, ratingSummary } from '@/modules/community/ratings';
@@ -19,6 +19,7 @@ import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
 import { siteOrigin } from '@/modules/seo/sitemap';
 import { lessonAlternates, lessonJsonLd } from '@/modules/seo/structured-data';
+import { posterKey } from '@/modules/seo/summary-poster';
 import { markStepAction, submitProofAction } from './actions';
 
 /** A read-only lesson: what a learner reads, rendered from the stored version.
@@ -44,10 +45,16 @@ export async function generateMetadata({
   // A canonical url and the other language, so one lesson is one page in two languages rather than two pages.
   const origin = siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL);
   const alternates = lessonAlternates(origin, locale, lesson.slug);
+  // The poster, when one has been rendered: a link preview with the lesson's own picture instead of a bare title.
+  const poster = `/api/assets/${posterKey(lesson.slug)}`;
+  const hasPoster = await assetExists(posterKey(lesson.slug));
   return {
     title: lesson.title,
     description: lesson.summary,
     alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    ...(hasPoster
+      ? { openGraph: { title: lesson.title, description: lesson.summary, images: [{ url: poster }] } }
+      : {}),
   };
 }
 

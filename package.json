@@ -28,7 +28,8 @@
     "push": "bash scripts/push.sh",
     "hooks": "git config core.hooksPath .githooks",
     "import:lessons": "tsx scripts/import-lessons.ts",
-    "gate:e2e": "npm run test:e2e"
+    "gate:e2e": "npm run test:e2e",
+    "poster": "tsx scripts/summary-poster.ts"
   },
   "dependencies": {
     "better-auth": "1.7.29",

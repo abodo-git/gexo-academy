@@ -1768,3 +1768,21 @@ What is not in this commit: storing the PNG. `putAsset(key, bytes, createdBy)` i
 `summary-<slug>`), and the generator belongs in the publish path so the picture follows the version that was
 published rather than drifting from it. That is the next half of this item, and the poster page is what makes it
 possible.
+
+## Storing the poster: a script the publish path runs, not a screenshot inside the request
+
+`npm run poster -- <slug> [base-url]` renders one lesson's poster with its own browser (`channel: 'chrome'`, the
+same browser the e2e suite drives) and stores the bytes through `putAsset` under `summary-<slug>`, the key the
+lesson page asks for. It belongs to the publish path because the picture has to follow the version that was
+published; a screenshot taken while rendering a page would tie a page response to a browser launch, and on a small
+box that is the difference between a page and a timeout. `posterKey` lives in the module both sides import, so the
+generator and the page cannot spell the key differently.
+
+Once a poster exists, the lesson page offers it as `og:image`, so a link preview shows the lesson's own picture
+instead of a bare title. Next resolves that against the site's own origin, which is why the e2e asserts the path
+and not a bare relative string.
+
+What the gate can prove and what it cannot: the gate's database accepts one connection at a time, so a second
+process cannot write to it mid-run, and the e2e therefore uploads a poster through the editor's own upload form
+and proves everything after the bytes exist - the key, the store, the served type, and the page's metadata. The
+render itself is proven by the poster page spec plus a real run of the script by hand.

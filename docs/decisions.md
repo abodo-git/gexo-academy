@@ -1355,3 +1355,20 @@ hosted run measures is the app.
 `workflow_dispatch` was added so the reading can be asked for without pushing a commit, and the three
 latency logs (`/tmp/e2e-nav.log`, `/tmp/e2e-actions.log`, `/tmp/e2e-load.log`) are uploaded as an artifact
 beside the screenshots, so a reader can recount the summary rather than trust it.
+
+## The local push gate no longer runs the browser suite
+
+`npm run push` used to run types, lint, units, the corpus lint, the schema drift check, the build **and** the
+whole Playwright suite. On this box that last part is 8-15 minutes on one core with a flake in most runs; on
+the hosted runner the same suite is 50.9s with none, on four cores and real Postgres. So the local gate keeps
+types, lint, units, the corpus lint, drift and the build, and the browser suite is CI's, which already runs on
+every push to main.
+
+**What a green local gate now means:** the code compiles, the rules hold, the units pass, the schema and the
+migrations agree. **What it does not mean:** that the app works end to end. That answer arrives two minutes
+later on the commit itself, from the runner that can measure it. A push is therefore a commit CI has not yet
+judged, and a red CI is fixed forward, which is what it always was on a box whose load average sat at 4.
+
+`npm run gate:e2e` still runs the suite locally, for someone who wants it before pushing; it is just not part
+of the push. The hosted run keeps `workflow_dispatch` and the uploaded latency logs, so the only timing
+evidence anyone should cite from now on is that runner's.

@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # The only way a change reaches main: run the gate, then push, in that order.
 #
+# The gate here is the local one: types, lint, unit tests, the corpus lint, the schema/migration
+# drift check and the build. It does not run the browser tests any more - on this box those take
+# 8-15 minutes on one core with a flake in most runs, while the hosted runner runs the same suite in
+# 50.9s with none (docs/decisions.md has the table). A green push therefore means "the code
+# compiles, the rules hold and the units pass"; the end-to-end suite is CI's, and its result arrives
+# a couple of minutes later on the commit itself.
+#
 # The gate and the push are one command on purpose. Every failure of this kind so
 # far came from a human chaining two commands with the wrong separator, so the
 # separator lives in here where it cannot be mistyped.

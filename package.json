@@ -20,14 +20,15 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "bash scripts/db.sh reset",
-    "gate": "npm run typecheck && npm run lint && npm run test && npm run lint:corpus && npm run db:drift && npm run build && npm run test:e2e",
+    "gate": "npm run typecheck && npm run lint && npm run test && npm run lint:corpus && npm run db:drift && npm run build",
     "db:server": "tsx scripts/db-server.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "db:drift": "drizzle-kit generate && git diff --exit-code --stat -- drizzle",
     "lint:corpus": "tsx scripts/corpus-check.ts",
     "push": "bash scripts/push.sh",
     "hooks": "git config core.hooksPath .githooks",
-    "import:lessons": "tsx scripts/import-lessons.ts"
+    "import:lessons": "tsx scripts/import-lessons.ts",
+    "gate:e2e": "npm run test:e2e"
   },
   "dependencies": {
     "better-auth": "1.7.29",

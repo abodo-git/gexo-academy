@@ -23,6 +23,8 @@ const DECLARED = [
   'src/modules/community/ratings.ts',
   // Search lists what a reader may open, so it asks for lessons and never a chapter's challenge.
   'src/modules/catalog/search.ts',
+  // A certificate is issued off the track's challenges, so this one reads the table knowing both kinds exist.
+  'src/modules/certificates/service.ts',
 ];
 
 function sources(dir: string): { path: string; text: string }[] {

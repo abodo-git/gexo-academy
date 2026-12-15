@@ -15,6 +15,7 @@ import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { certificates, chapters, lessons, progress, tracks, user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { type Actor, can } from '@/lib/policy';
+import { withChallenges } from '@/modules/catalog/lesson-kind';
 
 /** The alphabet a code is drawn from: no vowels, so no code spells a word, and no characters that a person
  *  reading it off a page confuses with each other. */
@@ -117,7 +118,7 @@ export async function issueIfTrackComplete(
     .select({ trackId: chapters.trackId, slug: lessons.slug })
     .from(lessons)
     .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-    .where(eq(lessons.id, lessonId))
+    .where(and(eq(lessons.id, lessonId), withChallenges()))
     .limit(1);
   const trackId = mine[0]?.trackId;
   if (!trackId) return null;
@@ -126,7 +127,7 @@ export async function issueIfTrackComplete(
     .select({ id: lessons.id })
     .from(lessons)
     .innerJoin(chapters, eq(chapters.id, lessons.chapterId))
-    .where(and(eq(chapters.trackId, trackId), eq(lessons.kind, 'challenge')));
+    .where(and(eq(chapters.trackId, trackId), eq(lessons.kind, 'challenge'), withChallenges()));
   if (challenges.length === 0) return null;
 
   const finished = await db

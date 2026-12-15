@@ -8,7 +8,7 @@
 import { redirect } from 'next/navigation';
 import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
-import { putAsset } from '@/modules/assets/store';
+import { deleteAsset, putAsset } from '@/modules/assets/store';
 
 export async function POST(request: Request): Promise<Response> {
   const form = await request.formData();
@@ -19,6 +19,17 @@ export async function POST(request: Request): Promise<Response> {
   const actor = await getActor();
   if (!actor) redirect(`/${locale}/login`);
   if (!can(actor, 'lesson:create')) redirect(`${back}?refused=not-allowed`);
+
+  // Deleting is the same form, with an intent: one route, so the permission check above is the only
+  // place that decides who may change an image.
+  if (String(form.get('intent') ?? '') === 'delete') {
+    const removed = await deleteAsset(key);
+    if (removed.ok) redirect(`${back}?done=deleted&key=${key}`);
+    const named = removed.lessons.join(' · ');
+    redirect(
+      `${back}?refused=${removed.reason}&key=${encodeURIComponent(key)}&lessons=${encodeURIComponent(named)}`,
+    );
+  }
 
   const file = form.get('file');
   if (!(file instanceof File)) redirect(`${back}?refused=empty`);

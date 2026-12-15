@@ -1012,3 +1012,22 @@ rules `compare` got:
 
 `hotspot` is out of `OUT_OF_SCOPE`. What remains deferred is `diagram` (no sanitiser is specified for
 its source) and `code-playground` (the only block that executes code; it needs its own isolation story).
+
+## The asset page: what is stored, what is named and missing, and a delete that refuses
+
+`/ar/editor/assets` held an upload form and nothing else, which meant an author could not see what
+existed. It now shows three things, from two queries (one for the rows, one for the keys the lessons
+name - not a query per row):
+
+- the stored keys, newest first, with a thumbnail served from `/api/assets/<key>`, the type and the
+  size, and a delete for each;
+- the keys a lesson names with nothing stored for them, marked «بلا بايتات» with the lessons that name
+  them: the state an author has to fix before publishing, and the one an upload form alone never shows;
+- the delete's **refusal**, which is the feature. An image a lesson points at cannot go, and the page
+  names the lesson to edit first. The rule is wider than published: any lesson version that names the
+  key refuses, because deleting it breaks a draft the same way it breaks a page.
+
+`keysNamedByLessons` reads the `lessons` table, so it is declared in `tests/unit/lesson-kind.test.ts`
+and joins with `withChallenges()`: a challenge names an image exactly like a lesson does. The walk over
+a version's blocks is `assetKeysOf`, a pure function with its own unit test, so the rule that decides a
+delete is tested without a database.

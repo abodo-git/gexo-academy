@@ -272,6 +272,12 @@
     "fileLabel": "File",
     "upload": "Upload the image",
     "stored": "Stored under the key {key}.",
-    "refused": "Not stored"
+    "refused": "Not stored",
+    "deleted": "Deleted {key}.",
+    "storedTitle": "Stored images",
+    "missingTitle": "Keys with no bytes",
+    "missingLead": "Lessons name these keys and no image exists: upload them before publishing.",
+    "noBytes": "no bytes",
+    "delete": "Delete"
   }
 }

@@ -1817,3 +1817,20 @@ can reach the screen that enrols them would be a worse failure than one sign-in 
 
 What this commit does not have, and the next one does: the enrolment screen and the verify step. Until those exist
 nobody can turn it on, so the requirement is written and tested but not yet enforced anywhere a person can see.
+
+## A required role that has not enrolled keeps no privileged role
+
+The first reading of this was "let them in and tell them to enrol". That puts the leniency in the wrong place: an
+owner who can still edit courses and read the money without a second factor is exactly the account worth
+protecting. Locking them out entirely is the other wrong place, because then they cannot reach the screen that
+enrols them.
+
+So the grace is a role, not a message. `rolesWhilePending` in `src/modules/auth/second-factor.ts` strips the
+required roles from the actor while the second factor is pending, and `getActor` is the only place that does it. The
+consequence is the one worth having: every `can()` in the product refuses by the rule it already had for a learner,
+so no capability has to remember to check a flag, and the account page - which needs only a session - is where
+enrolment happens. The grace is logged (`second-factor pending: privileged roles withheld until enrolment`) rather
+than passing silently.
+
+The gate's seeded owner counts as enrolled, because a gate whose owner cannot publish tests nothing; the e2e specs
+that use the owner are the proof that the withholding is scoped to the unenrolled case.

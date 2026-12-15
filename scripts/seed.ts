@@ -45,6 +45,9 @@ async function main(): Promise<void> {
         name: person.name,
         email: person.email,
         emailVerified: true,
+        // The gate's owner and admin count as enrolled: a required role that has not enrolled keeps no privileged
+        // role (see src/modules/auth/second-factor.ts), and a gate whose owner cannot publish tests nothing.
+        twoFactorEnabled: person.role === 'owner',
         createdAt: now,
         updatedAt: now,
       });

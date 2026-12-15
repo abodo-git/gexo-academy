@@ -1703,3 +1703,19 @@ the academy as provider - and a canonical url with `hreflang` alternates. No `ag
 publishing a rating about ourselves is the field that gets a site penalised when it is not backed by visible
 reviews. The absolute origin comes from `SITE_URL`, falling back to `BETTER_AUTH_URL`, because a sitemap with
 relative urls is silently ignored.
+
+## My data, out
+
+`/api/account/export` answers a signed-in person with one JSON file: their progress, their proofs, their
+certificates and their reviews, named `gexo-academy-<date>.json` and marked with a format and a version so an
+old file cannot be mistaken for a current one. The session is the whole permission - the file is built from rows
+scoped by the actor, never by an id in the url - and the e2e signs two people in to prove the second person's
+file contains nothing of the first.
+
+Two limits, both deliberate. It is their data and not other people's: a review carries the words they wrote and
+not who else reviewed the track, while a proof carries the reviewer's note because that note is part of what they
+were told. And it is a snapshot, not a backup: nothing restores into the product.
+
+Deleting the account is the other half of this and is not in this commit. It is destructive and it needs its own
+care - what happens to a published review, a proof a reviewer already judged, a certificate a stranger may still
+hold a code for - so it gets its own slice rather than riding along with the export.

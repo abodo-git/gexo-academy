@@ -426,7 +426,10 @@
       "succeeded": "paid",
       "refunded": "refunded",
       "failed": "failed"
-    }
+    },
+    "exportTitle": "My data",
+    "exportLead": "One file with your progress, proofs, certificates and reviews - no request, no waiting.",
+    "exportAction": "Download my data"
   },
   "insights": {
     "title": "Where people got stuck",

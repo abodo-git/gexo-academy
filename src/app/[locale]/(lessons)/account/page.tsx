@@ -41,6 +41,20 @@ export default async function AccountPage({ params }: { readonly params: Promise
         </p>
       </section>
 
+      {/* My data, in a file: no request to us, no waiting for a person to answer. */}
+      <section data-testid="export">
+        <h2 className="text-[length:var(--fs-h3)] font-bold">{t('exportTitle')}</h2>
+        <p className="mt-2 mb-0 text-[var(--ink-muted)]">{t('exportLead')}</p>
+        <a
+          href="/api/account/export"
+          data-testid="export-link"
+          className="mt-2 inline-block no-underline"
+          download
+        >
+          {t('exportAction')}
+        </a>
+      </section>
+
       <section>
         <h2 className="text-[length:var(--fs-h3)] font-bold">{t('paymentsTitle')}</h2>
         {rows.length === 0 ? (

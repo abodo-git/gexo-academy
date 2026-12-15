@@ -196,11 +196,22 @@ export async function syncCompletion(
     .from(progress)
     .where(and(eq(progress.userId, userId), eq(progress.lessonId, lessonId)))
     .limit(1);
-  const row = rows[0];
-  if (!row) return false;
+  // A person can send a proof before they have ticked anything, and a challenge has nothing to tick at all, so
+  // the row is created here when it is missing rather than refusing to derive a state for someone who has
+  // plainly done the work.
+  const row = rows[0] ?? { stepsDone: [] as string[], state: 'in_progress' as const };
+  if (!rows[0]) {
+    await db.insert(progress).values({ userId, lessonId }).onConflictDoNothing();
+  }
 
+  // A challenge has no tickable steps on its page: its work is the task itself, so its proof is the whole of
+  // the rule. Requiring steps there made completion unreachable - nothing could ever tick them - and a track
+  // whose chapter ends in a task could therefore never be finished.
   const stepIds = content.do.steps.map((step) => step.id).filter((id): id is string => Boolean(id));
-  const stepsAllDone = stepIds.length > 0 && stepIds.every((id) => row.stepsDone.includes(id));
+  const stepsAllDone =
+    content.kind === 'challenge'
+      ? true
+      : stepIds.length > 0 && stepIds.every((id) => row.stepsDone.includes(id));
   const proofGood = proofStatus === 'auto_ok' || proofStatus === 'accepted';
   const earned = stepsAllDone && proofGood;
 

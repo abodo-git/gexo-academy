@@ -11,14 +11,6 @@ const LEARNER = 'editor2@sample.invalid';
 const OWNER = 'owner@sample.invalid';
 const HOLDER = 'Sample Editor Two';
 
-/** A lesson is finished when every step is done and the proof is accepted, so the steps are ticked first. */
-async function clickUntilNone(page: import('@playwright/test').Page, name: string): Promise<void> {
-  const button = page.getByRole('button', { name });
-  for (let remaining = await button.count(); remaining > 0; remaining = await button.count()) {
-    await button.first().click();
-  }
-}
-
 test('a finished track issues a certificate, and its code proves it to a stranger', async ({ browser }) => {
   ownedBy('desktop');
 
@@ -51,6 +43,10 @@ test('a finished track issues a certificate, and its code proves it to a strange
     await reviewer.getByRole('button', { name: 'اقبل' }).click();
     await expect(reviewer).toHaveURL(/done=accept/);
     await reviewer.close();
+
+    // A challenge has no steps to tick, so its accepted proof is the whole of the completion rule.
+    await learner.goto('/ar/lessons/start-05-challenge');
+    await expect(learner.getByText('نجحت')).toBeVisible();
 
     // Their page holds it, with the code that proves it.
     await learner.goto('/ar/me');

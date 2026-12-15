@@ -1641,3 +1641,19 @@ look at that link would notice. Writing the rule down also found a gap the page 
 a chapter's task, so a learner landing on the task page had no way onward.
 
 A fixture that enters the catalogue is a change to the catalogue's ordering, not just to the test data.
+
+## Certificates, and the completion rule a challenge could not reach
+
+A track's certificate is issued by the path that makes the fact true: an accepted proof on the track's last
+task calls `issueIfTrackComplete`, which checks every challenge in the track has a completed progress row and
+then inserts once - the unique key on (user, track) is the record of "once". The public page is keyed on a
+ten-character code drawn from an alphabet with no vowels and no look-alikes; it shows the holder's name as it
+was when the certificate was issued, the track, the date and the serial (`GX-<year>-<sequence>`), and nothing
+that could lead a stranger to the person. An unknown or malformed code is a 404, not a page that says "not
+found" inside a certificate frame.
+
+Building it found that a challenge could never be completed, and therefore that no track ending in a task could
+ever be finished. Two reasons, both now fixed in `syncCompletion`: a challenge renders `ChallengeView`, which
+has no tickable steps, so the "every step done" half of the rule was unsatisfiable; and a person who sent a
+proof without ticking anything had no progress row at all, so the rule returned false before it looked at the
+proof. A challenge is now complete on an accepted proof, and the row is created when it is missing.

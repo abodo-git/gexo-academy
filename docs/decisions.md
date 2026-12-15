@@ -1382,3 +1382,25 @@ is the work until it is green. `main` stays at most one commit red, and the read
 hosted run's `gate latency` and `gate box` lines - is in `docs/state.md` along with the operational notes
 that keep costing time (a killed suite leaves 3100 and 5433 held, `pkill -f` matches its own shell, and a
 commit chained with the gate can outlive the shell's two-minute limit).
+
+## The group discount is a coupon, checked before the provider hears about it
+
+The subscribe page has promised «خصم للمجموعات من خمسة أشخاص: اكتب إلينا ونرسل عرضًا» since the page was
+built, and the checkout route took a `couponCode` from the form and passed it straight to the provider
+without looking at it. That is the one thing ref 08 forbids - «تحقّق من الاستخدام على الخادم دائمًا» - and it
+means a code nobody issued would have reached a provider that might honour it.
+
+So a coupon is now checked in `startCheckout` before the provider is called: the code must exist, must not be
+past `expiresAt` (refused at the instant it expires), and must not have spent `maxRedemptions`. Only then is
+the code handed on. The discount is computed here too, from the same terms: a percentage rounded down to the
+minor unit, or a fixed amount, and never below zero - a negative amount is a refund the provider would either
+refuse or, worse, honour.
+
+The group discount needs no second rule: a group of five is a code the owner issues with a percentage and a
+redemption limit, and the FAQ answer is now literally true. What does not exist yet is the admin screen that
+issues the code (ref 08: «تُنشأ في اللوحة وتُزامَن مع المزوّد»); today the only coupon is the seeded `LAUNCH`.
+That screen is the next slice, and until it exists the group offer is a hand-written row.
+
+The redemption counter is read here and written when a payment lands, not at checkout: the fake provider
+never reports a payment, so a counter incremented at checkout would count checkouts that no money ever
+followed. It lands with the first live provider, in the handler that already records the payment.

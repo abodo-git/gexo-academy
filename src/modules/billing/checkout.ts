@@ -8,9 +8,10 @@
 import { eq } from 'drizzle-orm';
 import { prices, products } from '@/db/schema';
 import { db } from '@/lib/db';
+import { type CouponRefusal, couponRefusal, discountedMinor, loadCoupon } from './coupons';
 import type { BillingProvider, CheckoutInput } from './provider';
 
-export type CheckoutRefusal = 'price-inactive' | 'product-inactive';
+export type CheckoutRefusal = 'price-inactive' | 'product-inactive' | CouponRefusal;
 
 export interface PriceContext {
   readonly priceActive: boolean;
@@ -48,7 +49,7 @@ export async function loadPrice(priceId: string): Promise<PriceRow | null> {
 }
 
 export type CheckoutOutcome =
-  | { readonly ok: true; readonly url: string; readonly price: PriceRow }
+  | { readonly ok: true; readonly url: string; readonly price: PriceRow; readonly amountMinor: number }
   | { readonly ok: false; readonly reason: 'missing' | CheckoutRefusal };
 
 /** Ask the provider for a hosted checkout for one price. No card data, no entitlement, no charge. */
@@ -62,13 +63,25 @@ export async function startCheckout(
   const refusal = checkoutRefusal(price);
   if (refusal) return { ok: false, reason: refusal };
 
+  // A coupon is checked here, before the provider hears about it: ref 08 says its use is always
+  // verified on the server, and a code the provider is told about is one it may honour.
+  let amountMinor = price.amountMinor;
+  let couponCode: string | undefined;
+  if (input.couponCode) {
+    const coupon = await loadCoupon(input.couponCode);
+    const refused = couponRefusal(coupon, new Date());
+    if (refused || !coupon) return { ok: false, reason: refused ?? 'coupon-invalid' };
+    amountMinor = discountedMinor(price.amountMinor, coupon);
+    couponCode = coupon.code;
+  }
+
   const checkout: CheckoutInput = {
     userId: input.userId,
     priceId: price.id,
-    ...(input.couponCode ? { couponCode: input.couponCode } : {}),
+    ...(couponCode ? { couponCode } : {}),
     successUrl: urls.successUrl,
     cancelUrl: urls.cancelUrl,
   };
   const { url } = await provider.createCheckout(checkout);
-  return { ok: true, url, price };
+  return { ok: true, url, price, amountMinor };
 }

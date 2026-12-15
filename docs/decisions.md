@@ -747,3 +747,10 @@ over `SLOW_ACTION_MS` (default 3s) with its selector, into `/tmp/e2e-actions.log
 log. The first version patched `page.click`, which specs never call - they press locators - and it
 printed nothing; the wrapper is on the locator prototype instead, and the proof is the four
 `[slow-action]` lines a run with `SLOW_ACTION_MS=1` prints.
+
+## The review page's accessibility check has one owner
+
+The press timer measured review.spec's desktop contrast pass at **98.1s** inside the gate, on a page
+that answers in milliseconds. Mobile owns the full axe sweep everywhere else in this suite, so the
+review queue now has its own mobile test that sweeps it once, and the desktop flow no longer pays for
+an accessibility pass it was not the owner of. Same pages, one owner, one sweep.

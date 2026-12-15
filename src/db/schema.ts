@@ -743,7 +743,8 @@ export const certificates = pgTable(
 export const twoFactor = pgTable(
   'two_factor',
   {
-    id: uuid('id').primaryKey().defaultRandom(),
+    // The plugin mints its own id (a random string, not a uuid), so the column is text and has no default.
+    id: text('id').primaryKey(),
     secret: text('secret').notNull(),
     backupCodes: text('backup_codes').notNull(),
     /** The plugin's own bookkeeping: whether the secret was proved once at enrolment, and the attempt counter and

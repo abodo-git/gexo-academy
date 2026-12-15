@@ -467,5 +467,18 @@
     "criteriaTitle": "You succeed if",
     "brand": "Gexo Academy",
     "minutes": "{minutes} minutes"
+  },
+  "secondFactor": {
+    "title": "Two-step verification",
+    "lead": "An authenticator app on your phone makes a code every 30 seconds. Add the account by the link or the secret, then enter one code to confirm.",
+    "start": "Start enrolment",
+    "uriTitle": "Add the account to your authenticator",
+    "uriLead": "Paste this link into your app, or type the secret by hand.",
+    "codesTitle": "Backup codes",
+    "codeLabel": "The six-digit code",
+    "confirm": "Confirm enrolment",
+    "already": "Two-step verification is already on for your account.",
+    "codeWrong": "That code is not right: nothing was enabled, try the next one.",
+    "codeShape": "The code is six digits."
   }
 }

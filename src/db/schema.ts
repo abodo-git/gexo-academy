@@ -518,3 +518,39 @@ export const coupons = pgTable(
   },
   (table) => [uniqueIndex('coupons_code_key').on(table.code)],
 );
+
+/** Every webhook we accepted, recorded once.
+ *
+ *  Ref 08's mandatory test: a replayed webhook must not double an entitlement or an order. The unique
+ *  index on (provider, event id) is what makes that true at the database, not in a comment: the second
+ *  delivery inserts nothing, and the handler answers 200 without applying anything twice. */
+export const billingEvents = pgTable(
+  'billing_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    provider: text('provider').notNull(),
+    eventId: text('event_id').notNull(),
+    type: text('type').notNull(),
+    payload: jsonb('payload').notNull(),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('billing_events_provider_event_key').on(table.provider, table.eventId)],
+);
+
+/** What a person may read, and why. The single source of access: nothing else decides it. */
+export const entitlements = pgTable(
+  'entitlements',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** The learner, by the address they sign in with (the actor's identity in this build). */
+    userId: text('user_id').notNull(),
+    /** `subscription`, `purchase` or `grant` - ref 08 names these three, plus a coupon's effect. */
+    source: text('source').notNull(),
+    sourceId: text('source_id').notNull(),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull().defaultNow(),
+    endsAt: timestamp('ends_at', { withTimezone: true }),
+    active: boolean('active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('entitlements_source_key').on(table.source, table.sourceId)],
+);

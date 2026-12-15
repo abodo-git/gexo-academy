@@ -1119,3 +1119,27 @@ carry local wallets). So this delivery is the boundary, not an integration:
 What is deliberately not here: the real provider, the webhook, subscriptions, entitlements and the
 gating of paid lessons. Each is the next delivery in ref 08's order, and the first one needs the owner's
 answer about the selling account's country before a line of it is worth writing.
+
+## Phase 5, third delivery: the webhook, verified and applied once
+
+Ref 08's mandatory tests are the design:
+
+- **a provider that cannot verify is a refusal.** `handleWebhook` calls `verifyAndParseWebhook` inside a
+  try; a throw is a 400 with nothing written. A silent 200 would let anyone who finds the URL grant
+  themselves a subscription;
+- **a replay is a 200 that changes nothing.** The event is inserted first into `billing_events` behind a
+  unique index on `(provider, event_id)`, and only the delivery that actually inserted it applies the
+  effect. The second delivery inserts nothing and answers 200, because a provider retries and a retry
+  must not read as an error;
+- **only two event types create access**: `subscription.activated` writes a `subscription` entitlement
+  with its period end, `payment.succeeded` writes a `purchase` entitlement. A cancellation, a refund or a
+  failure creates nothing - ending access is its own delivery, and building it inside the "create" path
+  is how a refunded learner keeps reading.
+
+The signature case is tested against real HMAC arithmetic (`createSignedTestProvider`, registered as
+`signed-test` and never selectable by configuration) rather than a mock that returns a rejection: "the
+signature did not verify" is only worth testing if something actually verifies.
+
+What is not proved yet, and is the next delivery: the replay property is held by the unique index, and
+its effect on the table is asserted where a database exists - once entitlements are read for access, one
+e2e will post the same signed event twice and assert one entitlement and one open lesson.

@@ -22,11 +22,14 @@ handover; `docs/decisions.md` says why things are the way they are, this says wh
 Nothing in the phase list is unbuilt. What remains is either a decision only the owner can make or a check that
 needs something this box does not have:
 
-- **His five decisions**: the payment provider (PayPal or a Stripe registration abroad - Paymob is ruled out by his
-  own constraint, see `docs/decisions.md`); where backups are stored and how often (the scripts and the CI rehearsal
-  exist, the schedule does not); whether Amiri stays (125KB of the 229KB of fonts, headings only); the log sink and
-  the alert destination (`ALERT_WEBHOOK_URL` is the seam); and the three legal blanks - entity and registration,
-  privacy contact, governing law - then a lawyer's review.
+- **His six decisions, in the order they block**: (1) **the mail provider** - an account, a domain and a key, because
+  until `MAIL_PROVIDER` is set nobody can sign in at all and the sign-in page says so out loud (`src/lib/mail.ts`);
+  (2) the payment provider (PayPal or a Stripe registration abroad - Paymob is ruled out by his own constraint, see
+  `docs/decisions.md`); (3) where backups are stored and how often (the scripts and the CI rehearsal exist, the
+  schedule does not); (4) the log sink and the alert destination (`ALERT_WEBHOOK_URL` is the seam); (5) the three legal
+  blanks - entity and registration, privacy contact, governing law - then a lawyer's review; (6) whether Amiri stays
+  (125KB of the 229KB of fonts, headings only). Only (1) blocks a first user; (2) and (5) block money, (3) and (4)
+  block operating it responsibly, and (6) blocks nothing.
 - **Track landing pages are an open product question, not build work.** There is no `/tracks/[slug]` page, so a
   per-track OG image has nowhere to be emitted from; whether tracks get landing pages at all is the owner's call.
   If they do, the image comes almost free: the lesson poster is a page Playwright screenshots at 1080x1350.

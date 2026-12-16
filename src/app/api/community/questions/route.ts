@@ -11,9 +11,15 @@
  */
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { hit } from '@/lib/rate-limit';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
 import { acceptAnswer, answerQuestion, askQuestion } from '@/modules/community/questions';
+
+/** Twenty writes in ten minutes, per person. A learner who answers a lesson's questions in one sitting does not reach
+ *  it; a script posting in a loop reaches it in seconds. Per person rather than per address, so one noisy account
+ *  cannot silence a class behind the same network. */
+export const COMMUNITY_LIMIT = { limit: 20, windowMs: 10 * 60 * 1000 } as const;
 
 const Input = z.object({
   slug: z.string().min(1).max(120),
@@ -38,6 +44,15 @@ export async function POST(request: Request): Promise<Response> {
 
   const actor = await getActor();
   if (!actor) redirect(`/${parsed.data.locale}/login`);
+
+  // The limit is checked before the work, not after: a refusal that has already written the row is not a limit.
+  const decision = hit(`community:${actor.id}`, COMMUNITY_LIMIT.limit, COMMUNITY_LIMIT.windowMs);
+  if (!decision.allowed) {
+    return new Response('too many requests', {
+      status: 429,
+      headers: { 'retry-after': String(decision.retryAfter) },
+    });
+  }
 
   const { slug, intent, body, questionId, answerId, locale } = parsed.data;
   const back = `/${locale}/lessons/${slug}`;

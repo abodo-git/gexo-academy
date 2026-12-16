@@ -455,7 +455,8 @@
     "submit": "Search",
     "empty": "No lesson you may open holds those words.",
     "count": "Results",
-    "capped": "(first 20)"
+    "capped": "(first 20)",
+    "limited": "Too many searches in a minute. Try again in {seconds} seconds."
   },
   "verify": {
     "title": "Verify a certificate",

@@ -104,7 +104,7 @@ person but only on their own progress" is not a smaller promise.
 ## The gaps, in the order I would close them
 
 1. ~~The script policy~~ done, after two attempts: `form-action 'self'` was what broke the checkout, and the middleware now covers documents only.
-3. **Rate limits on Q&A and search.** The webhook and uploads are done; these two are cheap to add and cost nothing to skip, which is why they are last of the three.
+3. ~~Rate limits on Q&A and search~~ done: 20 writes in ten minutes per person, 60 searches a minute per person or address, both refused and both proved. The in-process window is the remaining limit: two servers would each allow the full rate.
 4. ~~`npm audit` in CI~~ done at `--audit-level=high`, with the four dev-only moderates recorded above and the
    condition that voids the note. ~~Lighthouse CI~~ is in and measuring on every push.
 5. ~~The performance slice, and the flip it owed~~ done: the translation runtime came out of the layout (13KB off

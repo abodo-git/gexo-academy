@@ -120,6 +120,9 @@ try {
   }
 
   const code = await run('npx', ['lhci', 'autorun', '--config=./lighthouserc.json']);
+  // Back to the draft it was, whatever the assertions said: the browser suite asserts that the only lesson a visitor
+  // can see is the one it publishes, and a lesson this run left published would be a second one.
+  await run('npx', ['tsx', 'scripts/lighthouse-fixture.ts', '--undo']);
   stop();
   process.exit(code);
 } catch (error) {

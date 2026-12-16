@@ -56,15 +56,17 @@ jobs:
         run: npm run db:seed
       - name: Build
         run: npm run build
-      # The budget from `04`: LCP 2.5s, INP 200ms (asserted as Total Blocking Time, its lab proxy), CLS 0.1, and
-      # 150KB of script on a lesson page. The numbers are warnings today and the reason is in docs/audit.md: the
-      # tree is outside the budget, and a check that fails on every push hides the next regression in the noise.
-      - name: Performance budget (Lighthouse)
-        run: npm run lighthouse
       - name: Install Chrome for Playwright
         run: npx playwright install --with-deps chrome
       - name: End to end, accessibility and RTL screenshots
         run: npm run test:e2e
+      # After the browser suite, and it puts its published lesson back to draft when it is done. Both guards exist
+      # because the suite asserts that the only lesson a visitor can see is the one it publishes itself: a budget
+      # run that writes first, or leaves its lesson published, is a second lesson and a failure that looks unrelated.
+      # The budget from `04`: LCP 2.5s, INP 200ms (asserted as Total Blocking Time, its lab proxy), CLS 0.1, and
+      # 150KB of script on a lesson page. The assertions are warnings today and the reason is in docs/audit.md.
+      - name: Performance budget (Lighthouse)
+        run: npm run lighthouse
       # The latency and box lines are the gate's health reading. They print to the log, and the
       # raw files come along so a reader can recount them instead of trusting the summary.
       - name: Keep the gate's latency logs

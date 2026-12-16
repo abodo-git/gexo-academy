@@ -36,8 +36,9 @@ needs something this box does not have:
 - **Session rotation** is better-auth's behaviour and is not asserted, unlike the cookie flags, which are.
 - **The rate-limit windows are in the process**, which is correct for one server and is the thing that has to move to
   a shared store the day there are two.
-- **The editor has no step anchors**, so the "where people got stuck" report opens the lesson's editor and names the
-  step rather than landing on it. The page says so in its own comment.
+- ~~The editor has no step anchors~~ done: the report's link carries the step id, the editor finds the step's line in
+  the source with the same functions the importer used to name it, and the line is selected. A step the source no
+  longer has says so rather than landing on the nearest heading (`tests/e2e/editor-step.spec.ts`).
 
 ## The rule that keeps fix-forward safe
 

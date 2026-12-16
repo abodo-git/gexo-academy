@@ -47,7 +47,10 @@ export default async function InsightsPage({ params }: { readonly params: Promis
               <span className="text-[length:var(--fs-sm)]">
                 {t('count')}: {row.count}
               </span>
-              <Link href={`/editor/${row.lessonSlug}`} className="text-[length:var(--fs-sm)] no-underline">
+              <Link
+                href={`/editor/${row.lessonSlug}?step=${encodeURIComponent(row.stepId)}`}
+                className="text-[length:var(--fs-sm)] no-underline"
+              >
                 {t('openEditor')}
               </Link>
             </li>

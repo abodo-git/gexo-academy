@@ -313,7 +313,9 @@
     "pickerTitle": "Available keys",
     "pickerUse": "Insert the key",
     "pickerNoBytes": "no bytes",
-    "pickerEmpty": "Nothing stored yet: upload it on the images page."
+    "pickerEmpty": "Nothing stored yet: upload it on the images page.",
+    "stepHere": "Opened at the step the report names: line {line} is selected below.",
+    "stepGone": "The report names a step this source no longer has. It may have been renamed or removed since."
   },
   "roles": {
     "title": "Roles",

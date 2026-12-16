@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AssetPicker } from '@/components/editor/asset-picker';
+import { SourceAnchor } from '@/components/editor/source-anchor';
 import { Link } from '@/i18n/navigation';
 import { type Actor, can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
@@ -10,6 +11,7 @@ import { keysNamedByLessons, listAssets } from '@/modules/assets/store';
 import { DRAFT_COOKIE } from '@/modules/content/draft-cookie';
 import { getEditableLesson } from '@/modules/content/editor';
 import { listRevisions } from '@/modules/content/revisions';
+import { findStepLine } from '@/modules/content/step-anchor';
 import { restoreRevisionAction, saveLessonAction } from './actions';
 
 interface Refusal {
@@ -31,10 +33,12 @@ export default async function EditLessonPage({
     readonly saved?: string;
     readonly refused?: string;
     readonly restored?: string;
+    /** A step id, from the "where people got stuck" report: land on that step's line. */
+    readonly step?: string;
   }>;
 }) {
   const { locale, slug } = await params;
-  const { saved, refused, restored } = await searchParams;
+  const { saved, refused, restored, step } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'editor' });
 
@@ -67,6 +71,9 @@ export default async function EditLessonPage({
     noBytes: t('pickerNoBytes'),
     empty: t('pickerEmpty'),
   };
+  // The line the report was about, when the editor was opened from it. A step the source no longer has is not an
+  // error: the report is older than the edit, and the page says so rather than pretending to land somewhere.
+  const stepLine = step ? findStepLine(source, step) : null;
   const revisions = await listRevisions(actor, lesson.id);
   const when = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
     dateStyle: 'short',
@@ -131,6 +138,18 @@ export default async function EditLessonPage({
           </ul>
         </div>
       ) : null}
+
+      {step ? (
+        <p
+          role="status"
+          data-testid="step-anchor"
+          className="mt-4 rounded-[var(--radius-sm)] border border-[var(--line)] bg-[var(--surface-alt)] p-3 text-[length:var(--fs-sm)]"
+        >
+          {stepLine === null ? t('stepGone') : t('stepHere', { line: stepLine })}
+        </p>
+      ) : null}
+
+      {stepLine === null ? null : <SourceAnchor textareaId="source" source={source} line={stepLine} />}
 
       <form action={saveLessonAction} className="mt-6 flex flex-col gap-3">
         <input type="hidden" name="slug" value={lesson.slug} />

@@ -122,7 +122,9 @@ person but only on their own progress" is not a smaller promise.
 8. ~~Backup and a rehearsed restore~~ done as scripts and a CI rehearsal (see the row above). What is left is the
    **schedule and the storage**: where the dump and the asset tarball go, and how often. That needs the owner's host
    decision, and it is the half that makes the scripts a backup rather than a demonstration.
-9. **Structured logs and the four alerts.** Needs a host decision, which belongs to the owner.
+9. ~~Structured logs and the four alerts~~ built: a structured line per event, one alert seam, and four rules as
+   pure predicates with tests. **The remaining half is the host's decision** - the log sink and the alert destination.
+   Until it is made, the alerts are a library nobody calls on a schedule.
 10. **Legal pages.** The owner's words, reviewed by a lawyer.
 
 ## When the gate fails for its own reasons

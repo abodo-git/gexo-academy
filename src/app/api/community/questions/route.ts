@@ -11,6 +11,7 @@
  */
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { log } from '@/lib/log';
 import { hit } from '@/lib/rate-limit';
 import { getActor } from '@/lib/session';
 import { getLessonForReading } from '@/modules/catalog/service';
@@ -46,8 +47,17 @@ export async function POST(request: Request): Promise<Response> {
   if (!actor) redirect(`/${parsed.data.locale}/login`);
 
   // The limit is checked before the work, not after: a refusal that has already written the row is not a limit.
+  const started = Date.now();
   const decision = hit(`community:${actor.id}`, COMMUNITY_LIMIT.limit, COMMUNITY_LIMIT.windowMs);
   if (!decision.allowed) {
+    log.warn({
+      event: 'community.write',
+      route: '/api/community/questions',
+      intent: parsed.data.intent,
+      outcome: 'rate-limited',
+      userId: actor.id,
+      ms: Date.now() - started,
+    });
     return new Response('too many requests', {
       status: 429,
       headers: { 'retry-after': String(decision.retryAfter) },

@@ -33,7 +33,7 @@ Set these in the host's environment, or in `.env.local` on the box (`scripts/loa
 | `PROOF_STORAGE_DIR` | yes | Absolute path for learner proof files. Default `.dev/proofs`, same caveat. |
 | `DATABASE_POOL_MAX` | no | Connections per process, default 1. Raise it when the host runs several workers, and keep `workers × max` under the database's connection limit. |
 | `ALERT_WEBHOOK_URL` | no | Where an alert leaves by (`src/lib/log.ts`). Unset means alerts are logged and not sent. The four rules and their thresholds are in `src/modules/observability/alerts.ts`. |
-| `DEV_OUTBOX` | **must be unset** | Set to `1`, it opens `/api/dev/outbox` (magic-link and sign-in mail) and `/api/dev/log-tail`. In production they are off unless this is set, so the deployment requirement is that it is not. |
+| `DEV_OUTBOX` | **must be unset** | Set to `1`, it opens the development endpoints: `/api/dev/outbox` (magic-link and sign-in mail), `/api/dev/log-tail` (the last structured lines) and `/api/dev/sessions` (writes and reads an expired session row, for the retention test). In production they answer 404 unless this is set, so the deployment requirement is that it is not. |
 | `ALLOW_SEED` | only for a deliberate seed | `npm run db:seed` refuses to run against production without `ALLOW_SEED=1`. Seed once, on purpose, then unset it. |
 | `BILLING_PROVIDER` | **leave unset for now** | Defaults to `fake`, which is a development provider: it records a purchase without money moving. Payments are not connected (see §6). |
 | `PAYMOB_*` | **leave unset** | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_IDS`, `PAYMOB_HMAC_SECRET`. Paymob is ruled out by the owner's stated position; see `docs/decisions.md`. |
@@ -83,7 +83,19 @@ reads a row and the file the row points at, and prints what it cost. CI runs it 
 **What is not set up:** the schedule and the storage. Where the dumps go and how often is the owner's decision, and
 until it is made these are scripts a person runs, not a backup that runs itself.
 
-## 6. What is not ready
+## 6. Retention
+
+A session row carries the address the person signed in from, and the rule is that the address lives exactly as long as
+the row. Expired session rows are deleted by `purgeExpiredSessions`, which the app runs whenever a session is created -
+so the rule holds on a host with no scheduler. A host with cron should also run:
+
+```bash
+npm run purge:sessions   # daily: deletes every session row past its expiry, prints the count and the oldest age
+```
+
+The script and the sign-in purge do the same thing; running both is harmless.
+
+## 7. What is not ready
 
 - **Payments.** No provider is connected. `BILLING_PROVIDER` unset means the fake provider: a purchase is recorded and
   no money moves. Paymob is ruled out by the owner's stated position; PayPal or a Stripe registration abroad is his

@@ -7,9 +7,11 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { magicLink } from 'better-auth/plugins';
 import { account, session, user, verification } from '@/db/schema';
+import { purgeExpiredSessions } from '@/modules/auth/session-retention';
 import { ensureProfile } from '@/modules/users/service';
 import { db } from './db';
 import { env } from './env';
+import { log } from './log';
 import { writeOutbox } from './outbox';
 
 export const MAGIC_LINK_SUBJECT = 'Gexo Academy: your sign-in link';
@@ -36,6 +38,21 @@ export const auth = betterAuth({
    */
   rateLimit: { enabled: process.env.GATE_RATE_LIMIT_OFF !== '1' },
   databaseHooks: {
+    /** A session row carries the address the person signed in from, and the retention rule is that the address lives
+     *  exactly as long as the row. Signing in is the moment the table is already being written, so it is when the
+     *  expired rows go. A purge that fails must never cost someone their sign-in: the error is logged and swallowed,
+     *  and the next sign-in - or the cron script - tries again. */
+    session: {
+      create: {
+        after: async () => {
+          try {
+            await purgeExpiredSessions();
+          } catch (error) {
+            log.error({ event: 'session.purge-failed', reason: String(error) });
+          }
+        },
+      },
+    },
     user: {
       create: {
         // Every person gets a profile row at sign-up; the learner role is implicit.

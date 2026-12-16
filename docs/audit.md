@@ -4,7 +4,7 @@ Every line below is either proven by something in this repository today or named
 line is a plan dressed as a result. Where a claim depends on a library's default rather than our own code, it says
 so, because a default can change with a version.
 
-**Numbers and statuses here were re-read against the tree and the CI run on `f5a0ba8` on 2026-12-16**, because a
+**Numbers and statuses here were re-read against the tree and the CI runs of `f5a0ba8` and `9172e20` on 2026-12-16**, because a
 table like this is what told a reader that session rotation existed when the library has no such behaviour. The rule
 for every row: a claim names the file or the test that proves it, or says it is a library default, and a number
 carries the date it was read. **A row with no reading date is not a reading** - it is somebody's memory, and this
@@ -69,7 +69,7 @@ person but only on their own progress" is not a smaller promise.
 | --- | --- | --- |
 | No third-party trackers, no ad pixels, no Google-hosted fonts | proven | Fonts are `next/font/local`; no analytics package in `package.json` |
 | Minimum collection: email, display name, progress | proven | `src/db/schema.ts` user/profiles |
-| No raw IPs stored | **not met as written** | The `session` table has an `ip_address` column (`src/db/schema.ts`) that the auth library fills on sign-in, so this row was wrong when it said nothing stores an IP. What is true: no request log keeps one, and the rate limiter keys anonymous search and the billing webhook on the address in memory only (`src/lib/rate-limit.ts`, `src/app/[locale]/search/page.tsx`) without writing it down. The gap is the session column and the absence of a retention rule for it |
+| No raw IPs stored | **the address is stored, with a retention rule, and the rule is enforced** | The `session` table has an `ip_address` column (`src/db/schema.ts`) that the auth library fills on sign-in, and this row was wrong when it said nothing stores an IP. The rule now: **a session's `ip_address` lives exactly as long as its session row** - `expiresIn` is 30 days, and `purgeExpiredSessions` (`src/modules/auth/session-retention.ts`) deletes every row past its expiry. It runs when a session is created, so the app enforces the rule on its own, and `npm run purge:sessions` is the belt for a host with cron. Nothing else writes an address down: no request log keeps one, and the rate limiter keys anonymous search and the billing webhook on the address in memory only (`src/lib/rate-limit.ts`). Proof that the purge deletes *the* row rather than some row: `tests/e2e/session-retention.spec.ts` writes an expired session under an id of its own, proves it is there, signs in, and proves that id is gone - it failed with "the expired session row is still there after a sign-in" before the purge landed |
 | Export (JSON) and account deletion, with anonymisation where a record must stay | proven | `/api/account/export` and `src/modules/users/delete.ts`; `docs/decisions.md` records what survives a deletion and why |
 | Cancel a subscription from the account | **gap** | The account page links to `/subscribe`; no cancel action exists, and it cannot exist until a live provider is connected |
 | Proofs private by default; a public gallery only by explicit consent per item | vacuously true, nothing to prove | There is no public gallery yet |

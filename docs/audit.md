@@ -55,7 +55,7 @@ person but only on their own progress" is not a smaller promise.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | We never touch card data | proven | Checkout returns a hosted url (`BillingProvider.createCheckout`); the one live provider implemented so far builds a hosted checkout link, and no card field exists anywhere in this app |
-| Webhook signature and idempotency | proven for the boundary | `tests/unit/billing-paymob.test.ts` asserts the HMAC key order and that a wrong signature does not verify; `tests/e2e/entitlement.spec.ts` proves a replayed event changes nothing. **The provider itself is not chosen**: Paymob is ruled out by the owner's constraint (see `docs/decisions.md`), and PayPal or a Stripe registration abroad are the open options |
+| Webhook signature and idempotency | proven for the boundary | `tests/unit/billing-paymob.test.ts` asserts the HMAC key order and that a wrong signature does not verify; `tests/e2e/entitlement.spec.ts` proves a replayed event changes nothing. **The provider itself is not chosen**: Paymob is ruled out by his stated position (see `docs/decisions.md`), and PayPal or a Stripe registration abroad are the open options |
 
 ## Privacy
 

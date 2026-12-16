@@ -1661,16 +1661,20 @@ proof. A challenge is now complete on an accepted proof, and the row is created 
 
 ## The payment provider: his constraint, and the two options it leaves
 
-**Paymob is ruled out, and not on the strength of its documentation - on his words.** On 15 December at 21:07 he
-wrote (Telegram 141922028): «جميع برامجي مش موجهه لمصر أو دولة بعينها، فموضوع المحافظ المصرية مش حل أبدا ولا دلوقت
-ولا بعدين، عاوزين حلول تكون عالمية وبأقل مصاريف». His programs are not aimed at Egypt or any one country, Egyptian
-wallets are never the answer now or later, and he wants solutions that are global and as cheap as possible. An
-Egypt-only acquirer is exactly the thing that sentence rules out.
+**Paymob is ruled out, and not on the strength of its documentation - on his stated position.** On 15 December at
+21:07 he said, in substance, that his programs are not aimed at Egypt or at any one country, that Egyptian wallets are
+never the answer now or later, and that he wants solutions that are global and as cheap as possible (Telegram message
+id 141922028). An Egypt-only acquirer is exactly what that rules out.
 
-At 21:00 (Telegram 141863146) he had asked whether PayPal could simply be the path: «تاجر وشركة، ده الموضوع كبير،
-مينفعش عن طريق PAYPAL علي طول ؟». The answer given was that it works for an Egyptian company with a business
-account, payouts to a confirmed Visa or a US bank, at slightly higher fees - so the shape of the decision is not
-fees alone but **who carries VAT per country**:
+At 21:00 he had asked whether PayPal could simply be the way to do it, given that this is a business and a company
+rather than a personal account (Telegram message id 141863146). The answer given was that it works for an Egyptian
+company with a business account, with payouts to a confirmed Visa or a US bank, at somewhat higher fees - so the shape
+of the decision is not fees alone but **who carries VAT per country**.
+
+**Provenance, so the next reader knows what this is.** The wording above is a paraphrase recorded by the assistant,
+not a transcript. The observation database holds no messages for this channel in the days around them, so neither the
+assistant nor a later reader can check the exact words; the message ids are the ones the assistant recorded at the
+time. Treat the substance as his position and the phrasing as ours.
 
 | Option | Standing | Note |
 | --- | --- | --- |

@@ -54,6 +54,12 @@ export function hit(key: string, limit: number, windowMs: number, now = Date.now
   return decision;
 }
 
+/** Forget one key's window. A limit that counts *failures* needs this on success, so a person who keeps proving
+ *  themselves never spends their allowance on being right. */
+export function clear(key: string): void {
+  windows.delete(key);
+}
+
 /** For a test that must start from a known state, and for nothing else. */
 export function resetLimits(): void {
   windows.clear();

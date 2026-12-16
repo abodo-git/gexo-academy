@@ -48,6 +48,14 @@ const SAMPLE = [
     email: 'admin-verifying@sample.invalid',
     role: 'admin' as const,
   },
+  // A learner of its own for the rate-limit spec: that spec spends a person's whole Q&A window on purpose, and a
+  // shared learner would take the next spec's question with it - which is exactly what happened the first time.
+  {
+    id: 'sample-learner-limits',
+    name: 'Sample Learner Limits',
+    email: 'learner-limits@sample.invalid',
+    role: 'learner' as const,
+  },
   // A third admin, for the enrolment spec: that spec ends with the account enrolled, so it must not share a person
   // with the spec that proves the held state - spec files run in alphabetical order, and the enrolled one would
   // silently disarm the other.

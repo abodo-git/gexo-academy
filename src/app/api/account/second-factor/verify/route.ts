@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
-import { hit } from '@/lib/rate-limit';
+import { clear, hit } from '@/lib/rate-limit';
 import { currentSessionId, getActor } from '@/lib/session';
 import { markSessionProved } from '@/modules/auth/enrolment';
 import { proveBackupCode, proveCode } from '@/modules/auth/prove';
@@ -41,6 +41,8 @@ export async function POST(request: Request): Promise<Response> {
   const sessionId = await currentSessionId();
   if (!sessionId) return new Response('sign in first', { status: 401 });
   await markSessionProved(sessionId);
+  // A proved code clears the count: the window is for guessing, not for signing in often.
+  clear(`second-factor:${actor.id}`);
 
   return NextResponse.redirect(new URL(`/${locale}`, env.BETTER_AUTH_URL), 303);
 }

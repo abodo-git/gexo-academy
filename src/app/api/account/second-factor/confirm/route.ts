@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { user } from '@/db/schema';
 import { db } from '@/lib/db';
 import { env } from '@/lib/env';
-import { hit } from '@/lib/rate-limit';
+import { clear, hit } from '@/lib/rate-limit';
 import { currentSessionId, getActor } from '@/lib/session';
 import { markSessionProved } from '@/modules/auth/enrolment';
 import { proveCode } from '@/modules/auth/prove';
@@ -38,6 +38,8 @@ export async function POST(request: Request): Promise<Response> {
   // not throw the person who just set it up back to a screen asking for the same code.
   const sessionId = await currentSessionId();
   if (sessionId) await markSessionProved(sessionId);
+  // A proved code clears the count: the window is for guessing, not for signing in often.
+  clear(`second-factor:${actor.id}`);
 
   const response = NextResponse.redirect(new URL(`/${locale}/account?enrolled=1`, env.BETTER_AUTH_URL), 303);
   response.cookies.delete('two-factor-setup');

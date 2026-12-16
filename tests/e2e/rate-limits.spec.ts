@@ -10,7 +10,9 @@ import { expect, ownedBy, test } from './fixtures';
  *  The search half sends a made-up forwarding address so the limit is measured on its own key rather than on whatever
  *  the other specs have spent; the Q&A half is per person, so it uses the learner and a fixture lesson.
  */
-const LEARNER = 'learner@sample.invalid';
+// A learner of its own: this spec spends the whole Q&A window, and a shared learner would take the next spec's
+// question with it. `votes.spec` failed exactly that way when this used the common one.
+const LEARNER = 'learner-limits@sample.invalid';
 const LESSON = 'zz-search-fixture';
 
 test('search refuses past its minute, and says so on the page', async ({ page }) => {

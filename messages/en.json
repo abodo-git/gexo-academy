@@ -49,7 +49,8 @@
     "signedInAs": "Signed in as",
     "account": "My account",
     "logout": "Sign out",
-    "devOutbox": "In development the link is written to .dev/outbox.jsonl instead of being emailed."
+    "devOutbox": "In development the link is written to .dev/outbox.jsonl instead of being emailed.",
+    "mailUnavailable": "Sign-in is paused: this deployment cannot send mail right now. Nothing is wrong with your address; please try again a little later."
   },
   "design": {
     "title": "Design system",

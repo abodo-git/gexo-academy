@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MailNotConfiguredError, mailMode, mailRequest, sendMail } from '@/lib/mail';
+import { MailNotConfiguredError, mailMode, mailRequest, sendMail, signInMailReady } from '@/lib/mail';
 
 /** The three modes of the one seam mail leaves by, and the rule that production cannot have the quiet one.
  *
@@ -25,6 +25,18 @@ describe('how mail leaves', () => {
   it('takes an explicit provider over the default', () => {
     expect(mailMode({ NODE_ENV: 'production', MAIL_PROVIDER: 'http' })).toBe('http');
     expect(mailMode({ NODE_ENV: 'production', MAIL_PROVIDER: 'outbox' })).toBe('outbox');
+  });
+});
+
+describe('whether the sign-in page may offer the form', () => {
+  it('offers it wherever a link can actually leave', () => {
+    expect(signInMailReady({ NODE_ENV: 'development' })).toBe(true);
+    expect(signInMailReady({ NODE_ENV: 'production', DEV_OUTBOX: '1' })).toBe(true);
+    expect(signInMailReady({ NODE_ENV: 'production', MAIL_PROVIDER: 'http' })).toBe(true);
+  });
+
+  it('refuses to invite anyone on a deployment that cannot send', () => {
+    expect(signInMailReady({ NODE_ENV: 'production' })).toBe(false);
   });
 });
 

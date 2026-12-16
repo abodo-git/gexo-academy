@@ -41,6 +41,12 @@ export function mailMode(env: Record<string, string | undefined> = process.env):
   return 'unconfigured';
 }
 
+/** Can this deployment send a sign-in link at all? The sign-in page asks before it invites anyone to try: a form
+ *  that cannot work is worse than a sentence saying why. */
+export function signInMailReady(env: Record<string, string | undefined> = process.env): boolean {
+  return mailMode(env) !== 'unconfigured';
+}
+
 /** The request the provider will see, so it can be asserted without a network. */
 export function mailRequest(
   message: MailMessage,

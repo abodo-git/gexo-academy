@@ -27,6 +27,9 @@ needs something this box does not have:
   exist, the schedule does not); whether Amiri stays (125KB of the 229KB of fonts, headings only); the log sink and
   the alert destination (`ALERT_WEBHOOK_URL` is the seam); and the three legal blanks - entity and registration,
   privacy contact, governing law - then a lawyer's review.
+- **Track landing pages are an open product question, not build work.** There is no `/tracks/[slug]` page, so a
+  per-track OG image has nowhere to be emitted from; whether tracks get landing pages at all is the owner's call.
+  If they do, the image comes almost free: the lesson poster is a page Playwright screenshots at 1080x1350.
 - **A real screen-reader pass.** Phase 7's acceptance says "accessibility with a real screen reader". The suite runs
   axe and asserts no serious or critical violation, which is not the same thing: axe cannot hear a heading level
   announced.

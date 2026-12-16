@@ -13,7 +13,8 @@ serves the wrong thing.
 | A writable directory for `PROOF_STORAGE_DIR` | Same shape, for learner proofs (`src/lib/storage.ts`). |
 | https on the public origin | The session cookie is `HttpOnly` and `SameSite=Lax`, and `Secure` follows the scheme (`tests/e2e/session-cookie.spec.ts`). Over http a browser drops the `Secure` cookie and nobody can stay signed in. |
 
-Both directories are **local disk**, and that is a known limit: they are one machine's disk, and they must be replaced
+Image links are signed with `BETTER_AUTH_SECRET` and carry an expiry, so rotating that secret invalidates every
+image link already handed out (they are re-signed on the next page render). Both directories are **local disk**, and that is a known limit: they are one machine's disk, and they must be replaced
 with object storage before more than one instance serves traffic. Until then, a second instance sees a database row
 for a file it cannot read.
 
@@ -33,7 +34,7 @@ Set these in the host's environment, or in `.env.local` on the box (`scripts/loa
 | `PROOF_STORAGE_DIR` | yes | Absolute path for learner proof files. Default `.dev/proofs`, same caveat. |
 | `DATABASE_POOL_MAX` | no | Connections per process, default 1. Raise it when the host runs several workers, and keep `workers × max` under the database's connection limit. |
 | `ALERT_WEBHOOK_URL` | no | Where an alert leaves by (`src/lib/log.ts`). Unset means alerts are logged and not sent. The four rules and their thresholds are in `src/modules/observability/alerts.ts`. |
-| `DEV_OUTBOX` | **must be unset** | Set to `1`, it opens the development endpoints: `/api/dev/outbox` (magic-link and sign-in mail), `/api/dev/log-tail` (the last structured lines) and `/api/dev/sessions` (writes and reads an expired session row, for the retention test). In production they answer 404 unless this is set, so the deployment requirement is that it is not. |
+| `DEV_OUTBOX` | **must be unset** | Set to `1`, it opens the development endpoints: `/api/dev/outbox` (magic-link and sign-in mail), `/api/dev/log-tail` (the last structured lines) `/api/dev/sessions` (writes and reads an expired session row, for the retention test) and `/api/dev/assets/sign` (a signed image link, for the signature test). In production they answer 404 unless this is set, so the deployment requirement is that it is not. |
 | `ALLOW_SEED` | only for a deliberate seed | `npm run db:seed` refuses to run against production without `ALLOW_SEED=1`. Seed once, on purpose, then unset it. |
 | `BILLING_PROVIDER` | **leave unset for now** | Defaults to `fake`, which is a development provider: it records a purchase without money moving. Payments are not connected (see §6). |
 | `PAYMOB_*` | **leave unset** | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_IDS`, `PAYMOB_HMAC_SECRET`. Paymob is ruled out by the owner's stated position; see `docs/decisions.md`. |

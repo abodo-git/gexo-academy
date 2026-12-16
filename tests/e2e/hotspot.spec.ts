@@ -35,7 +35,7 @@ test('a hotspot block puts named points on the stored image, and a keyboard open
     await reply.url(page, /done=stored/);
 
     await page.goto(`/ar/lessons/${SLUG}`);
-    const image = page.locator(`img[src="/api/assets/${KEY}"]`);
+    const image = page.locator(`img[src^="/api/assets/${KEY}"]`);
     await reply.visible(image);
     expect(await image.evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 

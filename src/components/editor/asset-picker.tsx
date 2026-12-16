@@ -14,6 +14,9 @@ export function AssetPicker({
   readonly keys: readonly {
     readonly key: string;
     readonly stored: boolean;
+    /** A signed, expiring link to the bytes. Built on the server: the signature needs the app's secret, and a
+     *  client component must never hold it. */
+    readonly url: string;
     readonly namedBy: readonly string[];
   }[];
   readonly labels: {
@@ -46,11 +49,7 @@ export function AssetPicker({
           {keys.map((entry) => (
             <li key={entry.key} data-testid="picker-key" className="flex items-center gap-3">
               {entry.stored ? (
-                <img
-                  src={`/api/assets/${entry.key}`}
-                  alt=""
-                  className="h-8 w-12 rounded-[var(--radius-sm)] object-cover"
-                />
+                <img src={entry.url} alt="" className="h-8 w-12 rounded-[var(--radius-sm)] object-cover" />
               ) : (
                 <span className="h-8 w-12 rounded-[var(--radius-sm)] border border-dashed border-[var(--warn-ink)]" />
               )}

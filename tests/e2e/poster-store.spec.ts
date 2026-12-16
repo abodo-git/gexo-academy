@@ -42,7 +42,10 @@ test('a stored poster is served as a PNG and offered as the lesson image', async
     await page.getByRole('button', { name: 'ارفع الصورة' }).click();
     await reply.url(page, /done=stored/);
 
-    const stored = await page.request.get(`/api/assets/${KEY}`);
+    const signed = (await (await page.request.get(`/api/dev/assets/sign?key=${KEY}`)).json()) as {
+      url: string;
+    };
+    const stored = await page.request.get(signed.url);
     expect(stored.status()).toBe(200);
     expect(stored.headers()['content-type']).toContain('image/png');
     const bytes = await stored.body();
@@ -54,7 +57,7 @@ test('a stored poster is served as a PNG and offered as the lesson image', async
     // Next resolves the image against the site's own origin, so the assertion is about the path it points at.
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      new RegExp(`/api/assets/${KEY}$`),
+      new RegExp(`/api/assets/${KEY}\\?exp=`),
     );
   } finally {
     await context.close();

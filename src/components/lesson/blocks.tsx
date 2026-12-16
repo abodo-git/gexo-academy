@@ -16,6 +16,7 @@ import { HotspotView } from '@/components/lesson/hotspot-view';
 import { QuizBlock } from '@/components/lesson/quiz-block';
 import { isTrustedEmbedHost } from '@/config/embeds';
 import { type Block, SHIPPED_BLOCKS } from '@/content/blocks/registry';
+import { signedAssetUrl } from '@/modules/assets/signed-url';
 
 export interface BlockLabels {
   readonly unknownBlock: string;
@@ -124,7 +125,7 @@ export function BlockView({
         return (
           <figure className="my-4 rounded-[var(--radius)] border border-[var(--line)] bg-[var(--surface)] p-4">
             <img
-              src={`/api/assets/${data.assetId}`}
+              src={signedAssetUrl(data.assetId)}
               alt={data.alt}
               className="m-0 h-auto w-full rounded-[var(--radius-sm)]"
             />
@@ -151,7 +152,7 @@ export function BlockView({
       }
       return (
         <HotspotView
-          src={`/api/assets/${data.assetId}`}
+          src={signedAssetUrl(data.assetId)}
           alt={data.spots.map((spot) => spot.title).join('، ')}
           spots={data.spots}
           spotsLabel={labels.hotspotSpots}
@@ -167,8 +168,8 @@ export function BlockView({
       }
       return (
         <CompareView
-          beforeSrc={`/api/assets/${data.beforeAssetId}`}
-          afterSrc={`/api/assets/${data.afterAssetId}`}
+          beforeSrc={signedAssetUrl(data.beforeAssetId)}
+          afterSrc={signedAssetUrl(data.afterAssetId)}
           beforeLabel={data.beforeLabel}
           afterLabel={data.afterLabel}
           label={labels.compareLabel}

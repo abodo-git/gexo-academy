@@ -43,7 +43,7 @@ test('the asset page lists what is stored, refuses to delete what a lesson names
     // It is in the list, with a thumbnail that resolves.
     const row = page.getByTestId('asset-row').filter({ hasText: THROWAWAY });
     await reply.visible(row);
-    const thumb = row.locator(`img[src="/api/assets/${THROWAWAY}"]`);
+    const thumb = row.locator(`img[src^="/api/assets/${THROWAWAY}"]`);
     await expect(thumb).toBeVisible();
 
     // The fixture lesson's image is named by a lesson version, so it cannot be deleted: the page says

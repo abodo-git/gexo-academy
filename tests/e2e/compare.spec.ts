@@ -38,8 +38,8 @@ test('a compare block shows both stored images with a handle a keyboard can move
     }
 
     await page.goto(`/ar/lessons/${SLUG}`);
-    const before = page.locator(`img[src="/api/assets/${BEFORE}"]`);
-    const after = page.locator(`img[src="/api/assets/${AFTER}"]`);
+    const before = page.locator(`img[src^="/api/assets/${BEFORE}"]`);
+    const after = page.locator(`img[src^="/api/assets/${AFTER}"]`);
     await reply.visible(before);
     await reply.visible(after);
     await expect(before).toHaveAttribute('alt', 'قبل');

@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { type Actor, can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { pickableKeys } from '@/modules/assets/picker';
+import { signedAssetUrl } from '@/modules/assets/signed-url';
 import { keysNamedByLessons, listAssets } from '@/modules/assets/store';
 import { DRAFT_COOKIE } from '@/modules/content/draft-cookie';
 import { getEditableLesson } from '@/modules/content/editor';
@@ -64,7 +65,10 @@ export default async function EditLessonPage({
   // What the author can pick instead of typing a key from memory: what is stored, and what this
   // lesson names with nothing behind it. Two queries for the page, not one per key.
   const storedKeys = (await listAssets()).map((asset) => asset.key);
-  const picker = pickableKeys(storedKeys, await keysNamedByLessons());
+  const picker = pickableKeys(storedKeys, await keysNamedByLessons()).map((entry) => ({
+    ...entry,
+    url: entry.stored ? signedAssetUrl(entry.key) : '',
+  }));
   const pickerLabels = {
     title: t('pickerTitle'),
     use: t('pickerUse'),

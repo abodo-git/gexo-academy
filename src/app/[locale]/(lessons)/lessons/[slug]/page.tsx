@@ -11,6 +11,7 @@ import { can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
 import { listQuestions } from '@/modules/assessment/bank';
 import { imageAssetIds } from '@/modules/assets/page-keys';
+import { POSTER_TTL_SECONDS, signedAssetUrl } from '@/modules/assets/signed-url';
 import { assetExists, existingKeys } from '@/modules/assets/store';
 import { getLessonForReading, lessonsSharingSkills, nextLessonAfter } from '@/modules/catalog/service';
 import { listQuestions as listLearnerQuestions } from '@/modules/community/questions';
@@ -52,7 +53,7 @@ export async function generateMetadata({
   const origin = siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL);
   const alternates = lessonAlternates(origin, locale, lesson.slug);
   // The poster, when one has been rendered: a link preview with the lesson's own picture instead of a bare title.
-  const poster = `/api/assets/${posterKey(lesson.slug)}`;
+  const poster = signedAssetUrl(posterKey(lesson.slug), POSTER_TTL_SECONDS);
   const hasPoster = await assetExists(posterKey(lesson.slug));
   return {
     title: lesson.title,

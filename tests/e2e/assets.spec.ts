@@ -45,7 +45,10 @@ test('an uploaded image is served as what it is and shown in the lesson', async 
     await reply.contains(page.getByRole('status'), KEY);
 
     // 2. the route answers with the type the bytes proved, and refuses to be sniffed
-    const served = await page.request.get(`/api/assets/${KEY}`);
+    const signed = (await (await page.request.get(`/api/dev/assets/sign?key=${KEY}`)).json()) as {
+      url: string;
+    };
+    const served = await page.request.get(signed.url);
     expect(served.status()).toBe(200);
     expect(served.headers()['content-type']).toBe('image/png');
     expect(served.headers()['x-content-type-options']).toBe('nosniff');
@@ -53,7 +56,7 @@ test('an uploaded image is served as what it is and shown in the lesson', async 
 
     // 3. the page shows the image itself, with its alt text, and the browser decoded it
     await page.goto(`/ar/lessons/${SLUG}`);
-    const image = page.locator(`img[src="/api/assets/${KEY}"]`);
+    const image = page.locator(`img[src^="/api/assets/${KEY}"]`);
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('alt', ALT);
     await expect(page.getByText('صورة مخزّنة بمفتاح، لا رابط خارجي.')).toBeVisible();
@@ -71,7 +74,10 @@ test('an uploaded image is served as what it is and shown in the lesson', async 
     await reply.url(page, /done=not-an-image/);
     // The refusal is the page's own alert: Next renders a route announcer with the same role.
     await reply.visible(page.getByRole('alert').filter({ hasText: 'not-an-image' }));
-    expect((await page.request.get('/api/assets/fixture-not-an-image')).status()).toBe(404);
+    const unsigned = (await (
+      await page.request.get('/api/dev/assets/sign?key=fixture-not-an-image')
+    ).json()) as { url: string };
+    expect((await page.request.get(unsigned.url)).status()).toBe(404);
   } finally {
     await context.close();
   }

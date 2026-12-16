@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { type Actor, can } from '@/lib/policy';
 import { getActor } from '@/lib/session';
+import { signedAssetUrl } from '@/modules/assets/signed-url';
 import { keysNamedByLessons, listAssets } from '@/modules/assets/store';
 
 /** Where an image is uploaded, and the only place its key is chosen.
@@ -113,7 +114,7 @@ export default async function AssetsPage({
               className="flex items-center gap-3 rounded-[var(--radius-sm)] border border-[var(--line)] p-2"
             >
               <img
-                src={`/api/assets/${asset.key}`}
+                src={signedAssetUrl(asset.key)}
                 alt=""
                 className="h-10 w-14 rounded-[var(--radius-sm)] object-cover"
               />

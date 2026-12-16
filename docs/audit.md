@@ -120,6 +120,14 @@ person but only on their own progress" is not a smaller promise.
 7. ~~Second factor for admin and owner~~ done: enrolment, the held state, and the verify step at sign-in.
    ~~The assertion on the cookie flags~~ done: `tests/e2e/session-cookie.spec.ts` reads the header, asserts
    `HttpOnly`/`SameSite=Lax`/`Path=/`, and requires `Secure` whenever the base url is https.
+   ~~Session rotation~~ read against the library before writing a test for it, and it does not exist here:
+   better-auth 1.7.29 refreshes an aged session by extending `expires_at` on the same row and keeping the token
+   (`dist/api/routes/session.mjs`, `needsRefresh` -> `updateSession(token, { expiresAt, updatedAt })`). So what is
+   asserted is the property that bounds the exposure instead: **sign-out ends the session on the server**, and the
+   cookie value it was handed stops authenticating, proved in a context of its own because the sign-in's jar has
+   already dropped it. A copied cookie therefore lives until sign-out or expiry - worth a decision if the owner wants
+   rotation, which is a change on top of the library (mint a new token on refresh, delete the old row, re-set the
+   cookie, and answer the concurrency that follows), not a configuration flag.
 8. ~~Backup and a rehearsed restore~~ done as scripts and a CI rehearsal (see the row above). **Both file
    directories are in it, not one**: uploaded images live in `ASSET_DIR` and submitted proofs in
    `PROOF_STORAGE_DIR`, and a backup that took only the first would restore a queue of proofs whose files are gone -

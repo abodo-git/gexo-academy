@@ -33,7 +33,11 @@ needs something this box does not have:
 - **A real phone on a slow network.** Lighthouse emulates a mid-range phone over 4G; a device in a hand is the thing
   phase 7 asks for.
 - **Field INP.** Lighthouse cannot measure it; TBT stands in as its lab proxy, and the audit says so.
-- **Session rotation** is better-auth's behaviour and is not asserted, unlike the cookie flags, which are.
+- **Session rotation does not happen**, and that is this version's behaviour rather than a gap in the tests. When a
+  session passes its update age (24h), better-auth 1.7.29 extends `expires_at` on the same row and keeps the token
+  (`dist/api/routes/session.mjs`, the `needsRefresh` branch), so there is no new token for a test to assert. The
+  consequence: a copied cookie stays valid until the session is signed out or expires, and sign-out is asserted
+  (`tests/e2e/session-cookie.spec.ts`). Turning rotation on is a code change on top of the library, not a switch.
 - **The rate-limit windows are in the process**, which is correct for one server and is the thing that has to move to
   a shared store the day there are two.
 - ~~The editor has no step anchors~~ done: the report's link carries the step id, the editor finds the step's line in

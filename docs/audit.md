@@ -120,3 +120,17 @@ person but only on their own progress" is not a smaller promise.
 8. **Backup and a rehearsed restore.** This is the item that cannot be undone when it is missing.
 9. **Structured logs and the four alerts.** Needs a host decision, which belongs to the owner.
 10. **Legal pages.** The owner's words, reviewed by a lawyer.
+
+## When the gate fails for its own reasons
+
+A red run is not always the tree. The steps that install software can fail on the runner image, and the failure then
+looks exactly like a change of yours to whoever reads it next. Read the step log before reading the diff.
+
+- **`Install Chrome for Playwright` fails with `E: Failed to fetch https://packages.microsoft.com/... 403 Forbidden`
+  or `no longer signed`.** The runner image's apt source is having a bad day; `npx playwright install --with-deps
+  chrome` runs `apt-get` and dies before any test runs. Seen on 2026-12-16, on a commit that changed only
+  documentation, and green on `rerun-failed-jobs` minutes later. Tell it apart by the step name - it fails before
+  `End to end` starts - and by the message naming `packages.microsoft.com`, not this repository. Re-run the failed
+  jobs; do not change the workflow to work around it.
+- **The budget step cannot start**: it refuses a busy port 3101 or 5433 by design, and says which. That is a runner
+  left over from something else, not a budget regression.

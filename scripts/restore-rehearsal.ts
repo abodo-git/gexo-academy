@@ -93,7 +93,7 @@ if (mismatched.length > 0) throw new Error(`row counts do not match the backup: 
 // One asset, through the restored files and the restored row: the check a database-only rehearsal cannot make.
 let assetCheck = 'no assets in this backup';
 if (manifest.assets) {
-  const row = psql(target.url, ['-tAc', 'select key, size from assets order by key limit 1']).trim();
+  const row = psql(target.url, ['-tAc', 'select key, byte_size from assets order by key limit 1']).trim();
   if (row) {
     const [key, size] = row.split('|');
     const files = readdirSync(assetDir).filter((name) => name.startsWith(`${key}.`));

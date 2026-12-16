@@ -16,6 +16,9 @@ test('the sitemap lists the published lesson and no draft, and a lesson says wha
   expect(xml).toContain('/en/lessons/zz-search-fixture');
   // A draft's slug is not in it: a sitemap that promises a 404 is worse than one that lists less.
   expect(xml).not.toContain('start-02-goal-sentence');
+  // A paid lesson is not promised either: it answers 404 to a visitor who is not entitled, so a sitemap entry would
+  // be a promise of a refusal.
+  expect(xml).not.toContain('zz-paid-fixture');
   expect(xml).toContain('hreflang="ar"');
   expect(xml).toContain('hreflang="en"');
 
@@ -28,10 +31,19 @@ test('the sitemap lists the published lesson and no draft, and a lesson says wha
   expect(opened?.status()).toBe(200);
   const script = page.getByTestId('lesson-structured-data');
   await expect(script).toHaveCount(1);
-  const json = JSON.parse((await script.textContent()) ?? '{}');
-  expect(json['@type']).toBe('LearningResource');
-  expect(json.name).toBe('درس عيّنة البحث');
-  expect(json.inLanguage).toBe('ar');
+  const json = JSON.parse((await script.textContent()) ?? '[]') as unknown as { '@type': string }[];
+  const types = json.map((node) => node['@type']);
+  // Three nodes: the lesson, the track it belongs to, and where the page sits.
+  expect(types).toEqual(['LearningResource', 'Course', 'BreadcrumbList']);
+  const lesson = json[0] as unknown as { name: string; inLanguage: string };
+  expect(lesson.name).toBe('درس عيّنة البحث');
+  expect(lesson.inLanguage).toBe('ar');
+  const course = json[1] as unknown as { name: string; hasPart: { url: string }[] };
+  expect(course.name.length).toBeGreaterThan(0);
+  expect(course.hasPart[0]?.url).toContain('/ar/lessons/zz-search-fixture');
+  const crumbs = json[2] as unknown as { itemListElement: { position: number; item: string }[] };
+  expect(crumbs.itemListElement.map((entry) => entry.position)).toEqual([1, 2, 3]);
+  expect(crumbs.itemListElement[2]?.item).toContain('/ar/lessons/zz-search-fixture');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     /\/ar\/lessons\/zz-search-fixture$/,

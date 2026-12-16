@@ -18,7 +18,13 @@ import { listRatings, myRating, ratingSummary } from '@/modules/community/rating
 import { getProgress } from '@/modules/lessons/progress';
 import { getMissingCriteria, getProof } from '@/modules/lessons/proofs';
 import { siteOrigin } from '@/modules/seo/sitemap';
-import { lessonAlternates, lessonJsonLd } from '@/modules/seo/structured-data';
+import {
+  breadcrumbJsonLd,
+  courseJsonLd,
+  lessonAlternates,
+  lessonIsIndexable,
+  lessonJsonLd,
+} from '@/modules/seo/structured-data';
 import { posterKey } from '@/modules/seo/summary-poster';
 import { markStepAction, submitProofAction } from './actions';
 
@@ -52,6 +58,9 @@ export async function generateMetadata({
     title: lesson.title,
     description: lesson.summary,
     alternates: { canonical: alternates.canonical, languages: alternates.languages },
+    // The paid rule, in the place a crawler looks first: a lesson a visitor who is not signed in cannot open is not
+    // offered to a search engine. Its sitemap entry is gone for the same reason.
+    robots: { index: lessonIsIndexable(lesson.access), follow: true },
     ...(hasPoster
       ? { openGraph: { title: lesson.title, description: lesson.summary, images: [{ url: poster }] } }
       : {}),
@@ -87,6 +96,7 @@ export default async function LessonPage({
   } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'lesson' });
+  const nav = await getTranslations({ locale, namespace: 'nav' });
   const { actor, lesson } = await loadLesson(slug);
 
   // No row, or a row this reader may not read: the same answer, so a draft's
@@ -179,15 +189,34 @@ export default async function LessonPage({
       ? [lesson.trackTitle, chapterCrumb]
       : [lesson.trackTitle];
 
-  // What a search engine may print about this lesson, said once in the page rather than guessed from the text.
-  const structuredData = lessonJsonLd({
-    slug: lesson.slug,
-    title: lesson.title,
-    summary: lesson.summary,
-    access: lesson.access,
-    locale,
-    origin: siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL),
-  });
+  // What a search engine may print, said once in the page rather than guessed from the text: the lesson itself, the
+  // track it is part of, and where the page sits. One data block holding three nodes, because a crawler reads them
+  // as one description of one page.
+  const origin = siteOrigin(env.SITE_URL, env.BETTER_AUTH_URL);
+  const structuredData = [
+    lessonJsonLd({
+      slug: lesson.slug,
+      title: lesson.title,
+      summary: lesson.summary,
+      access: lesson.access,
+      locale,
+      origin,
+    }),
+    courseJsonLd({
+      origin,
+      locale,
+      trackTitle: lesson.trackTitle,
+      lesson: { slug: lesson.slug, title: lesson.title, summary: lesson.summary, access: lesson.access },
+    }),
+    breadcrumbJsonLd({
+      origin,
+      locale,
+      lessonTitle: lesson.title,
+      slug: lesson.slug,
+      homeLabel: nav('home'),
+      lessonsLabel: nav('map'),
+    }),
+  ];
 
   // A challenge is a row in `lessons`, so the proof, the queue and the reviewer's screen
   // are the same ones; only how the page reads is different.

@@ -138,6 +138,10 @@ export async function publishedLessonsForSitemap(): Promise<
       and(
         eq(lessons.status, 'published'),
         isNotNull(lessons.publishedAt),
+        // A paid lesson answers 404 to a visitor who is not entitled, so it does not belong in a sitemap: a sitemap
+        // entry is a promise of a page, and this one would be a promise of a refusal. It is also `noindex` on its
+        // own page for the same reason.
+        eq(lessons.access, 'free'),
         lessonsOnly(),
         ne(tracks.slug, 'test-fixtures'),
       ),

@@ -114,7 +114,8 @@ person but only on their own progress" is not a smaller promise.
    the ligatures for the words actually rendered, and a subset that drops one makes a word fall back mid-sentence,
    which looks broken in a way a smaller number will not show. Measure coverage by rendering the real pages and
    looking for fallback, not by trusting the tool's report.
-6. **Structured data: `Course` per track and `BreadcrumbList`; the paid-lesson indexing rule.**
+6. ~~Structured data: `Course` per track and `BreadcrumbList`; the paid-lesson indexing rule~~ done: three JSON-LD
+   nodes per lesson page, a sitemap that lists only free lessons, and `noindex` on a paid lesson's own page.
 7. ~~Second factor for admin and owner~~ done: enrolment, the held state, and the verify step at sign-in.
    ~~The assertion on the cookie flags~~ done: `tests/e2e/session-cookie.spec.ts` reads the header, asserts
    `HttpOnly`/`SameSite=Lax`/`Path=/`, and requires `Secure` whenever the base url is https.

@@ -1901,3 +1901,18 @@ which is why the runner is the number quoted and the box numbers are labelled as
 The run warms the server before measuring. The first version did not, and the home page read 4.2s against 0.9s for
 the pages after it; a budget that measures the order of the list is not a budget. The warm-up did not rescue the home
 page - it is still 4.1s - which is how the real finding showed up instead of a cold start.
+
+## The link knows the locale, so the client does not need the translation runtime
+
+`next-intl`'s `Link` reads the locale from a client provider, and that provider shipped the message formatter -
+12.9KB - to every page, against 8KB for all of this app's own JavaScript. The routing is `localePrefix: 'always'` and
+the server knows the request's locale, so a link is a prefix and nothing more: `src/i18n/navigation.tsx` is a server
+component over `next/link`, and the provider is gone from the layout.
+
+The first attempt removed the provider and left the library's `Link` in place; every page answered 500, because that
+`Link` needs the provider to know its locale. Reverted and measured at the same numbers, then done in the order that
+works: the wrapper first, then the provider. The three client components that spoke through `useTranslations` are an
+error boundary and two loading states, and their four sentences now live in `src/components/ui/state-words.ts`,
+chosen by the path - `/en` is English, everything else is Arabic, which is how this app decides it everywhere else.
+
+With that, every budget assertion in `lighthouserc.json` is `error`: 142.3KB, 142.3KB and 145.8KB against 150KB.

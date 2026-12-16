@@ -1,11 +1,11 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { useStateWords } from '@/components/ui/state-words';
 import { ErrorState } from '@/components/ui/states';
 
 export default function ErrorBoundary({ reset }: { readonly error: Error; readonly reset: () => void }) {
-  const t = useTranslations('states');
+  const t = useStateWords();
   return (
     <ErrorState
       title={t('errorTitle')}

@@ -1,11 +1,11 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useStateWords } from '@/components/ui/state-words';
 
 /** The queue's own failure state, so a database hiccup shows a sentence rather than
  *  the framework's default page. */
 export default function ReviewError({ reset }: { readonly error: Error; readonly reset: () => void }) {
-  const t = useTranslations('states');
+  const t = useStateWords();
   return (
     <section>
       <h1 className="text-[length:var(--fs-2xl)] font-bold">{t('errorTitle')}</h1>

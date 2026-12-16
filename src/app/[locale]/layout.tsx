@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { hasLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -64,12 +64,11 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'a11y' });
-  const messages = await getMessages({ locale });
 
   return (
     <html lang={locale} dir={direction(locale)} className={`${bodyFont.variable} ${headingFont.variable}`}>
       <body className="min-h-dvh bg-[var(--ground)] text-[var(--ink)]">
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <>
           <a
             href="#main"
             className="absolute -top-20 z-50 bg-[var(--accent)] px-4 py-2 text-[var(--accent-ink)] focus:top-2 focus:start-2"
@@ -81,7 +80,7 @@ export default async function LocaleLayout({
             {children}
           </main>
           <SiteFooter locale={locale} />
-        </NextIntlClientProvider>
+        </>
       </body>
     </html>
   );

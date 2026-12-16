@@ -1,10 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useStateWords } from '@/components/ui/state-words';
 import { Skeleton } from '@/components/ui/states';
 
 export default function Loading() {
-  const t = useTranslations('states');
+  const t = useStateWords();
   return (
     <div className="flex flex-col gap-6">
       <Skeleton label={t('loading')} lines={2} />

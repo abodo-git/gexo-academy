@@ -19,7 +19,7 @@
  */
 import './load-env.ts';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { db } from '../src/lib/db.ts';
@@ -56,13 +56,43 @@ const counts = await tableCounts();
 const dumpFile = join(BACKUP_DIR, `db-${stamp}.sql.gz`);
 // --no-owner and --no-privileges: a restore into a fresh database with a different role must not fail on grants that
 // belong to the machine the dump came from.
-execFileSync(
-  'bash',
-  ['-c', `pg_dump --no-owner --no-privileges '${DATABASE_URL}' | gzip -9 > '${dumpFile}'`],
-  {
-    stdio: 'inherit',
-  },
-);
+//
+// `pipefail` is load-bearing. Without it the exit status of this pipeline is gzip's, and gzip succeeds on an empty
+// input: a pg_dump that could not reach the database produced a 20-byte dump and the script called it a backup. Found
+// by running this runbook against a database pg_dump could not read - the manifest was honest about the size and the
+// exit code was not.
+try {
+  execFileSync(
+    'bash',
+    ['-c', `set -o pipefail; pg_dump --no-owner --no-privileges '${DATABASE_URL}' | gzip -9 > '${dumpFile}'`],
+    { stdio: 'inherit' },
+  );
+} catch {
+  // The half-written file is not a backup and must not be left where somebody's script would find it.
+  rmSync(dumpFile, { force: true });
+  throw new Error(
+    `pg_dump could not read DATABASE_URL, so no backup was written: the embedded Postgres shim cannot serve ` +
+      `pg_dump, so a rehearsal on it needs a real Postgres. Nothing in ${BACKUP_DIR} was recorded as a backup`,
+  );
+}
+
+/** A dump that a restore could not use is not a backup, whatever the exit code said. Two questions: does it gunzip,
+ *  and does it contain a schema. An empty database still dumps `CREATE TABLE` statements, so their absence means the
+ *  dump is not a database at all. */
+function assertUsableDump(file: string): void {
+  const sql = execFileSync('bash', ['-c', `gunzip -c '${file}'`], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  if (!sql.includes('CREATE TABLE') && !sql.includes('COPY ')) {
+    rmSync(file, { force: true });
+    throw new Error(
+      `the dump in ${file} contains no schema, so it is not a backup: check that pg_dump can read DATABASE_URL ` +
+        '(the embedded Postgres shim cannot serve pg_dump; use a real Postgres)',
+    );
+  }
+}
+assertUsableDump(dumpFile);
 
 interface Archive {
   readonly file: string;

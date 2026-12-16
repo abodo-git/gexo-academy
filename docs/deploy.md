@@ -44,15 +44,21 @@ Set these in the host's environment, or in `.env.local` on the box (`scripts/loa
 ## 3. Order of operations
 
 ```bash
-npm ci                 # exactly the lockfile; a floating install is a deploy nobody can reproduce
-npm run db:migrate     # schema first; the app reads tables that must already exist
-npm run db:seed        # optional, once, with ALLOW_SEED=1 in production; then unset it
+npm ci                                  # exactly the lockfile; a floating install is a deploy nobody can reproduce
+npm run db:migrate                      # schema first; the app reads tables that must already exist
+npm run db:seed                         # optional, once, with ALLOW_SEED=1 in production; then unset it
+npm run import:lessons -- content/lessons   # the lessons in this repository into the database
 npm run build
-npm run start          # serves on PORT, default 3000
+npm run start                           # serves on PORT, default 3000
 ```
 
 `db:migrate` is idempotent: it applies what is not applied. `db:seed` is not a migration and should not run on every
 deploy.
+
+**The import creates drafts, and a draft is invisible.** After a fresh import the catalogue is empty and every lesson
+URL answers 404 - that is the product's rule, not a failed import: a lesson becomes public when an editor publishes it.
+An operator who sees an empty catalogue after a successful import will assume the import broke, so this is the line to
+remember. Re-running the import is safe; it updates the lessons it already knows.
 
 ## 4. Is it up?
 
@@ -71,6 +77,12 @@ healthy.
 npm run backup           # writes db-<stamp>.sql.gz, assets-<stamp>.tar.gz, proofs-<stamp>.tar.gz, manifest-<stamp>.json
 npm run restore:rehearsal # dumps, restores into a second database, boots the app against it, checks a proof file
 ```
+
+Both need `pg_dump` and `psql` on `PATH` and a **real Postgres**. The embedded Postgres the app falls back to when
+`DATABASE_URL` is unset speaks the wire protocol for the app's own queries but closes the connection on `pg_dump`, so a
+rehearsal against it cannot work - run the rehearsal against a Postgres 14 like the one CI uses. The backup refuses to
+write a manifest for a dump it could not read: it fails, and deletes the half-written file, rather than reporting a
+20-byte dump as a backup.
 
 A database-only backup is not a backup of this app: uploaded images and proof files live on disk, and the database keeps
 only a row describing each one. There are **two** such directories, `ASSET_DIR` and `PROOF_STORAGE_DIR`, and a backup
@@ -110,3 +122,29 @@ The script and the sign-in purge do the same thing; running both is harmless.
 - **The log sink and the alert destination.** The alert seam exists; where the lines go and who is woken is undecided.
 - **One instance only.** The rate-limit windows are in the process and the file directories are on local disk; both
   move to a shared store the day there are two instances.
+
+## 8. This order was run
+
+On 2026-12-16, against a fresh database (`PGLITE_DIR=/tmp/runbook/pgdata`), in production mode with `DEV_OUTBOX`
+unset. What each step did, and what it cost:
+
+| Step | Exit | Time | Reading |
+| --- | --- | --- | --- |
+| `npm ci` | 0 | - | Not re-run here: CI runs it on every push and it is the same command. |
+| `db:migrate` | 0 | 1s | `migrations applied` |
+| `db:seed` (with `ALLOW_SEED=1`) | 0 | 0s | 9 users, one product, two prices, one coupon |
+| `import:lessons -- content/lessons` | 0 | 1s | 5 files imported, 0 failed; catalogue still empty because they are drafts |
+| `build` | 0 | 8s | warm `.next`; a cold build on this box measured 30-70s |
+| `start` (`PORT=3200`) | - | 1s to serve | - |
+| `GET /api/health` | 200 | 32ms | `{"status":"ok"}` |
+| `GET /ar`, `/ar/lessons`, `/ar/privacy` | 200 | 24-32ms | - |
+| `/api/dev/outbox`, `/api/dev/log-tail`, `/api/dev/sessions`, `/api/dev/assets/sign` | 404 | - | all four are off with `DEV_OUTBOX` unset, which is the deployment requirement |
+| `GET /api/assets/anything` unsigned | 403 | - | an image needs a signed link |
+| `npm run backup` | 1 | 1s | **the finding below** |
+
+The finding was a code defect, not a runbook mistake: `pg_dump` could not read this database, gzip happily compressed
+nothing, and the script reported success with a 20-byte dump and a manifest describing it. The pipeline's exit status
+was gzip's. Fixed with `set -o pipefail` plus a check that the dump contains a schema, and the half-written file is
+deleted rather than left for somebody's script to find. The backup's positive path is proved on every push by the CI
+rehearsal, which runs against a real Postgres; it cannot be proved against the embedded one, which is why this runbook
+says so two sections up.

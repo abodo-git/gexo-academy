@@ -19,12 +19,13 @@
  */
 import './load-env.ts';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { db } from '../src/lib/db.ts';
 import { PROOF_STORAGE_DIR } from '../src/lib/storage.ts';
 import { ASSET_DIR } from '../src/modules/assets/store.ts';
+import { filesIn, size } from './archive-files.ts';
 
 const DATABASE_URL = process.env.DATABASE_URL;
 if (!DATABASE_URL) throw new Error('DATABASE_URL is required: a backup needs a database to read');
@@ -63,11 +64,20 @@ execFileSync(
   },
 );
 
-function archive(dir: string, name: string): string | null {
-  if (!existsSync(dir) || readdirSync(dir).length === 0) return null;
+interface Archive {
+  readonly file: string;
+  readonly bytes: number;
+  /** How many files are inside, so "0KB" can never be the only thing said about an archive. */
+  readonly files: number;
+}
+
+function archive(dir: string, name: string): Archive | null {
+  if (!existsSync(dir)) return null;
+  const files = filesIn(dir);
+  if (files === 0) return null;
   const file = join(BACKUP_DIR, `${name}-${stamp}.tar.gz`);
   execFileSync('tar', ['-czf', file, '-C', dir, '.'], { stdio: 'inherit' });
-  return file;
+  return { file, bytes: statSync(file).size, files };
 }
 
 const assetsFile = archive(ASSET_DIR, 'assets');
@@ -78,18 +88,21 @@ const manifest = {
   database: DATABASE_URL.replace(/\/\/[^@]*@/, '//***@'),
   assetDir: ASSET_DIR,
   dump: { file: dumpFile, bytes: statSync(dumpFile).size },
-  assets: assetsFile ? { file: assetsFile, bytes: statSync(assetsFile).size } : null,
-  proofs: proofsFile ? { file: proofsFile, bytes: statSync(proofsFile).size } : null,
+  assets: assetsFile,
+  proofs: proofsFile,
   tables: counts,
   seconds: Number(((Date.now() - started) / 1000).toFixed(1)),
 };
 const manifestFile = join(BACKUP_DIR, `manifest-${stamp}.json`);
 writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 
+const describeArchive = (archive: Archive | null, empty: string): string =>
+  archive ? `${archive.file} (${size(archive.bytes)}, ${archive.files} files)` : empty;
+
 console.log(
-  `backup: ${dumpFile} (${(manifest.dump.bytes / 1024).toFixed(0)}KB), ` +
-    `${assetsFile ? `${assetsFile} (${((manifest.assets?.bytes ?? 0) / 1024).toFixed(0)}KB)` : 'no assets on disk'}, ` +
-    `${proofsFile ? `${proofsFile} (${((manifest.proofs?.bytes ?? 0) / 1024).toFixed(0)}KB)` : 'no proofs on disk'}, ` +
+  `backup: ${dumpFile} (${size(manifest.dump.bytes)}), ` +
+    `${describeArchive(assetsFile, 'no assets on disk')}, ` +
+    `${describeArchive(proofsFile, 'no proofs on disk')}, ` +
     `${Object.keys(counts).length} tables, ${Object.values(counts).reduce((a, b) => a + b, 0)} rows, ` +
     `${manifest.seconds}s`,
 );

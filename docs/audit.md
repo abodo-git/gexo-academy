@@ -124,7 +124,10 @@ person but only on their own progress" is not a smaller promise.
    directories are in it, not one**: uploaded images live in `ASSET_DIR` and submitted proofs in
    `PROOF_STORAGE_DIR`, and a backup that took only the first would restore a queue of proofs whose files are gone -
    the same failure as a database-only backup, one directory further along. The rehearsal restores the proofs too and
-   reads one back off the disk it restored into. What is left is the **schedule and the storage**: where the dumps go,
+   reads one back off the disk it restored into. The manifest also records **how many files** each archive holds, and
+   the rehearsal compares that with what came out of the archive and refuses an empty one: an archive's own size
+   cannot carry that fact (a tarball of one eleven-byte file is about 150 bytes, which printed as kilobytes reads
+   `0KB` - the same line as a backup that took nothing). What is left is the **schedule and the storage**: where the dumps go,
    and how often. That needs the owner's host decision, and it is the half that makes the scripts a backup rather
    than a demonstration.
 9. ~~Structured logs and the four alerts~~ built: a structured line per event, one alert seam, and four rules as

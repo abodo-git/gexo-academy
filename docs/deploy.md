@@ -73,8 +73,9 @@ npm run restore:rehearsal # dumps, restores into a second database, boots the ap
 
 A database-only backup is not a backup of this app: uploaded images and proof files live on disk, and the database keeps
 only a row describing each one. There are **two** such directories, `ASSET_DIR` and `PROOF_STORAGE_DIR`, and a backup
-that takes one restores a catalogue of files that are half there. The manifest carries per-table row counts and the
-file sizes so a restore can prove what it got.
+that takes one restores a catalogue of files that are half there. The manifest carries per-table row counts, each archive's size and **how many files it holds**, so a restore can prove
+what it got; the rehearsal compares the file count against what came out of the archive and refuses an empty one,
+because an archive's size alone cannot tell "one small file" from "nothing".
 
 The rehearsal is the proof the backup is restorable: it restores into a different database, starts the app against it,
 reads a row and the file the row points at, and prints what it cost. CI runs it on every push.

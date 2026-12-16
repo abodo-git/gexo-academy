@@ -17,15 +17,16 @@
  */
 import './load-env.ts';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { filesIn } from './archive-files.ts';
 
 interface Manifest {
   readonly createdAt: string;
   readonly dump: { readonly file: string; readonly bytes: number };
-  readonly assets: { readonly file: string; readonly bytes: number } | null;
-  readonly proofs?: { readonly file: string; readonly bytes: number } | null;
+  readonly assets: { readonly file: string; readonly bytes: number; readonly files: number } | null;
+  readonly proofs?: { readonly file: string; readonly bytes: number; readonly files: number } | null;
   readonly tables: Record<string, number>;
 }
 
@@ -82,6 +83,33 @@ const proofDir = mkdtempSync(join(tmpdir(), 'gexo-proofs-'));
 if (manifest.proofs)
   execFileSync('tar', ['-xzf', manifest.proofs.file, '-C', proofDir], { stdio: 'inherit' });
 
+/** The archive's own size says nothing about what is inside it: an eleven-byte file in a tarball is a hundred and
+ *  fifty bytes of headers and gzip, and a rehearsal that trusted the size would pass on an archive that carried
+ *  nothing. So the count the backup recorded is compared with the count that came out of the archive. */
+function assertExtracted(
+  archive: { readonly files: number; readonly file: string },
+  dir: string,
+  what: string,
+): void {
+  if (typeof archive.files !== 'number') {
+    throw new Error(
+      `the manifest does not record how many files the ${what} archive holds: run scripts/backup.ts again`,
+    );
+  }
+  const extracted = filesIn(dir);
+  if (extracted !== archive.files) {
+    throw new Error(
+      `the ${what} archive in ${archive.file} yielded ${extracted} files, the backup recorded ${archive.files}`,
+    );
+  }
+  if (extracted === 0)
+    throw new Error(
+      `the ${what} archive in ${archive.file} is empty, so the restore proves nothing about ${what}`,
+    );
+}
+if (manifest.assets) assertExtracted(manifest.assets, assetDir, 'asset');
+if (manifest.proofs) assertExtracted(manifest.proofs, proofDir, 'proof');
+
 const restored = Number(
   psql(target.url, [
     '-tAc',
@@ -122,7 +150,7 @@ if (manifest.proofs) {
     const onDisk = existsSync(join(proofDir, path ?? '')) ? statSync(join(proofDir, path ?? '')).size : -1;
     if (onDisk !== Number(bytes))
       throw new Error(`proof ${path} is ${onDisk} bytes on disk, the row says ${bytes}`);
-    proofCheck = `proof ${path} ${onDisk}B matches its row`;
+    proofCheck = `${manifest.proofs.files} file(s) in the archive, proof ${path} ${onDisk}B matches its row`;
   }
 }
 

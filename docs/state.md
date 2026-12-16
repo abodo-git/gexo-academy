@@ -5,13 +5,39 @@ handover; `docs/decisions.md` says why things are the way they are, this says wh
 
 ## Where it stands
 
-- `main` carries the phases in `docs/academy-builder/references/10-build-phases.md` through phase 5 plus the
-  learner's account page; phase 6 is next.
-- The local push gate (`npm run push`) is types, lint, unit tests, the corpus lint, the schema/migration drift
-  check and the build - about 1.7 minutes. It does **not** run the browser suite.
-- The browser suite is CI's: `.github/workflows/ci.yml` runs it on every push to `main` against a real Postgres
-  14 service, on a four-core runner, in about 50s with no flakes. `workflow_dispatch` is on, and the three
-  latency logs upload as an artifact.
+- `main` carries **all eight phases** of `docs/academy-builder/references/10-build-phases.md` (0 through 7), with
+  the gaps in "What is left" below rather than a phase waiting to start. The old line here said "phase 6 is next"
+  long after 6 and 7 had shipped; a map that lags the code is worse than no map.
+- The local push gate (`npm run push`) is types, lint, unit tests (328), the corpus lint, the schema/migration drift
+  check and the build - about a minute. It does **not** run the browser suite.
+- CI (`.github/workflows/ci.yml`) runs, on every push to `main` against a real Postgres 14 service on a four-core
+  runner: the same gates, `npm audit --audit-level=high`, the browser suite (69 tests, ~1.4 minutes), the
+  **performance budget** (Lighthouse, median of three runs per URL, numbers printed in the log, assertions are
+  `error`), and the **backup and restore rehearsal** (dump + assets, restored into a second database, app booted
+  against it, restore cost printed). `workflow_dispatch` is on, and the latency logs, the screenshots and the budget
+  reports upload as artifacts.
+
+## What is left
+
+Nothing in the phase list is unbuilt. What remains is either a decision only the owner can make or a check that
+needs something this box does not have:
+
+- **His five decisions**: the payment provider (PayPal or a Stripe registration abroad - Paymob is ruled out by his
+  own constraint, see `docs/decisions.md`); where backups are stored and how often (the scripts and the CI rehearsal
+  exist, the schedule does not); whether Amiri stays (125KB of the 229KB of fonts, headings only); the log sink and
+  the alert destination (`ALERT_WEBHOOK_URL` is the seam); and the three legal blanks - entity and registration,
+  privacy contact, governing law - then a lawyer's review.
+- **A real screen-reader pass.** Phase 7's acceptance says "accessibility with a real screen reader". The suite runs
+  axe and asserts no serious or critical violation, which is not the same thing: axe cannot hear a heading level
+  announced.
+- **A real phone on a slow network.** Lighthouse emulates a mid-range phone over 4G; a device in a hand is the thing
+  phase 7 asks for.
+- **Field INP.** Lighthouse cannot measure it; TBT stands in as its lab proxy, and the audit says so.
+- **Session rotation** is better-auth's behaviour and is not asserted, unlike the cookie flags, which are.
+- **The rate-limit windows are in the process**, which is correct for one server and is the thing that has to move to
+  a shared store the day there are two.
+- **The editor has no step anchors**, so the "where people got stuck" report opens the lesson's editor and names the
+  step rather than landing on it. The page says so in its own comment.
 
 ## The rule that keeps fix-forward safe
 

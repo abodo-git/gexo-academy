@@ -1890,6 +1890,14 @@ nobody is working on today stops being read. The assertions are `warn`, which pr
 audit table says the row is not proven until they are `error`. The flip is part of the performance slice, not a
 separate decision to be made later.
 
+The warning has a deadline and an owner, and both are in the audit's gap list: the performance slice earns the flip
+to `error`, and the flip is part of that slice rather than a decision after it. A warn that outlives its slice is how
+a budget becomes decoration.
+
+The first CI run of the budget measured what the development box could not: on the runner, the timing budgets pass
+and the only miss is the script budget. The box reads 4.1s of LCP on the home page where the runner is inside 2.5s,
+which is why the runner is the number quoted and the box numbers are labelled as the box.
+
 The run warms the server before measuring. The first version did not, and the home page read 4.2s against 0.9s for
 the pages after it; a budget that measures the order of the list is not a budget. The warm-up did not rescue the home
 page - it is still 4.1s - which is how the real finding showed up instead of a cold start.

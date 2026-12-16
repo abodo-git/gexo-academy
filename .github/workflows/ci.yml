@@ -67,6 +67,13 @@ jobs:
       # 150KB of script on a lesson page. The assertions are warnings today and the reason is in docs/audit.md.
       - name: Performance budget (Lighthouse)
         run: npm run lighthouse
+      - name: Keep the budget's reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
       # The latency and box lines are the gate's health reading. They print to the log, and the
       # raw files come along so a reader can recount them instead of trusting the summary.
       - name: Keep the gate's latency logs

@@ -10,7 +10,8 @@
     "login": "Sign in",
     "logout": "Sign out",
     "review": "Review",
-    "me": "My page"
+    "me": "My page",
+    "label": "Main"
   },
   "home": {
     "eyebrow": "Skills academy",
@@ -73,7 +74,8 @@
     "note": "Gexo Academy",
     "locale": "Language",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "legalNav": "Legal"
   },
   "a11y": {
     "skipToContent": "Skip to content",

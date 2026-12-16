@@ -17,7 +17,7 @@ export async function SiteHeader({ locale }: { readonly locale: string }) {
         <Link href="/" className="text-[length:var(--fs-lg)] font-bold no-underline text-[var(--ink)]">
           Gexo Academy
         </Link>
-        <nav className="flex flex-wrap items-center gap-4 text-[length:var(--fs-sm)]">
+        <nav aria-label={t('label')} className="flex flex-wrap items-center gap-4 text-[length:var(--fs-sm)]">
           <Link href="/" className="text-[var(--ink-muted)] no-underline hover:text-[var(--accent)]">
             {t('home')}
           </Link>

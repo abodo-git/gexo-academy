@@ -9,7 +9,7 @@ export async function SiteFooter({ locale }: { readonly locale: string }) {
         <p className="m-0">{t('note')}</p>
         {/* The two pages that say what this place promises and what it keeps, reachable from every page: a policy
             nobody can find is a policy that does not exist. */}
-        <nav className="flex flex-wrap items-center gap-4">
+        <nav aria-label={t('legalNav')} className="flex flex-wrap items-center gap-4">
           <Link href="/privacy" data-testid="footer-privacy" className="no-underline">
             {t('privacy')}
           </Link>

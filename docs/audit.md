@@ -4,10 +4,11 @@ Every line below is either proven by something in this repository today or named
 line is a plan dressed as a result. Where a claim depends on a library's default rather than our own code, it says
 so, because a default can change with a version.
 
-**Numbers and statuses here were re-read against the tree and the CI run on `a0d6a1b` on 2026-12-16**, because a
-table like this is what told a reader that session rotation existed when the library has no such behaviour. A row
-that states a behaviour now names the file or the test that proves it, or says it is a default. A row with a number
-says when the number was read.
+**Numbers and statuses here were re-read against the tree and the CI run on `f5a0ba8` on 2026-12-16**, because a
+table like this is what told a reader that session rotation existed when the library has no such behaviour. The rule
+for every row: a claim names the file or the test that proves it, or says it is a library default, and a number
+carries the date it was read. **A row with no reading date is not a reading** - it is somebody's memory, and this
+table has already been wrong once for exactly that reason. Re-read the rows you rely on before you rely on them.
 
 ## Security: identity and permissions
 
@@ -83,7 +84,7 @@ person but only on their own progress" is not a smaller promise.
 | `/ar` and `/en` with `hreflang` | proven | `alternatesFor` in `src/modules/seo/sitemap.ts`, asserted in `tests/unit/seo.test.ts` and in the sitemap e2e |
 | Structured data: `Course` for tracks, `BreadcrumbList`, `Organization`; no `aggregateRating` unless real | proven | `src/modules/seo/structured-data.ts` builds `LearningResource` per lesson, `Course` per track, `BreadcrumbList` and `EducationalOrganization`; `tests/e2e/seo.spec.ts` asserts a lesson page emits exactly `['LearningResource', 'Course', 'BreadcrumbList']` in that order, and `tests/unit/seo.test.ts` asserts the resource's own fields. No `aggregateRating` exists anywhere, because there are no real ratings to report |
 | A sitemap generated from the database, and `robots.txt` blocking admin and account pages | proven | `src/app/sitemap.ts`, `src/app/robots.ts`, `tests/e2e/seo.spec.ts` |
-| Paid lessons: only title, summary and the first paragraph indexed | sitemap half proven, **the `noindex` meta is unasserted** | `publishedLessonsForSitemap` excludes paid lessons, and `tests/e2e/seo.spec.ts` proves a paid fixture is absent from the sitemap. A paid lesson's page sets `robots: { index: lessonIsIndexable(access) }` (`lessons/[slug]/page.tsx`), which is the `noindex` half, and **no test reads that meta tag**: the page only renders it for someone entitled, and no spec signs in as one to check it. The page still renders title and summary to a stranger, which is the point of a paywall page |
+| Paid lessons: only title, summary and the first paragraph indexed | proven | Both halves are read off the app. The sitemap excludes paid lessons and `tests/e2e/seo.spec.ts` proves a paid fixture is absent from it; the page sets `robots: { index: lessonIsIndexable(access) }` (`lessons/[slug]/page.tsx`) and the same spec signs in as a learner with its own entitlement, proves the paid page renders `noindex` for them, and proves a free lesson does not - so the reading can tell the two apart. Without the entitlement the same URL answers 404, which the spec asserts first. The page still renders title and summary to a stranger, which is the point of a paywall page |
 | An OG image per track and lesson | proven per lesson | The poster and `og:image` (`tests/e2e/poster-store.spec.ts`); no per-track image yet |
 
 ## Quality gates in CI

@@ -71,7 +71,9 @@
   },
   "footer": {
     "note": "Gexo Academy",
-    "locale": "اللغة"
+    "locale": "اللغة",
+    "privacy": "الخصوصية",
+    "terms": "الشروط"
   },
   "a11y": {
     "skipToContent": "تجاوز إلى المحتوى",

@@ -71,7 +71,9 @@
   },
   "footer": {
     "note": "Gexo Academy",
-    "locale": "Language"
+    "locale": "Language",
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "a11y": {
     "skipToContent": "Skip to content",

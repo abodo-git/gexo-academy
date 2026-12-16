@@ -125,7 +125,9 @@ person but only on their own progress" is not a smaller promise.
 9. ~~Structured logs and the four alerts~~ built: a structured line per event, one alert seam, and four rules as
    pure predicates with tests. **The remaining half is the host's decision** - the log sink and the alert destination.
    Until it is made, the alerts are a library nobody calls on a schedule.
-10. **Legal pages.** The owner's words, reviewed by a lawyer.
+10. ~~Legal pages~~ drafted: privacy and terms in both languages, written from the code, with a draft notice, `noindex`,
+   and exactly three blanks - the legal entity and registration, the privacy contact, the governing law. **The owner
+   fills the blanks and a lawyer reviews; nothing is published before that.**
 
 ## When the gate fails for its own reasons
 

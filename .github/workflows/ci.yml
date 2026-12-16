@@ -67,6 +67,13 @@ jobs:
       # 150KB of script on a lesson page. The assertions are warnings today and the reason is in docs/audit.md.
       - name: Performance budget (Lighthouse)
         run: npm run lighthouse
+      # The rehearsal, on a real Postgres and after the browser suite, because the uploads the suite makes are what
+      # prove the asset half of the backup. It restores into a second database, boots the app against it, and prints
+      # what the restore cost. A restore nobody rehearsed is a file, not a backup.
+      - name: Backup and restore rehearsal
+        run: |
+          npm run backup
+          RESTORE_BASE_URL="$DATABASE_URL" npm run restore:rehearsal
       - name: Keep the budget's reports
         if: always()
         uses: actions/upload-artifact@v4

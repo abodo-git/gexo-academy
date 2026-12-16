@@ -1927,3 +1927,19 @@ three: the median is the number a person would get on a normal visit, and a sing
 The home page is the page that fails when it fails, and that is not noise to be tuned away: it is the first page a
 stranger sees, its LCP waits on a web font, and the CLS is that font swapping in. The fonts slice owns both, and the
 three-run median is how the gate will say whether it worked.
+
+## A backup is two halves, and the rehearsal is the deliverable
+
+Uploaded images live on disk (`ASSET_DIR`) with only a describing row in the database, so a database-only backup
+restores a catalogue of pictures that are not there - and it looks successful the whole way. The backup script
+therefore writes the dump, the asset tarball and a manifest of per-table row counts.
+
+The rehearsal is what makes the word "backup" honest: it restores both halves into a *different* database, compares
+every table's count with the manifest, checks one asset's bytes against its row, boots the app against the restored
+database and requires the home page, the catalogue and a published lesson to answer. Row counts prove the bytes
+arrived; only a boot proves it is a database this app runs on. It prints the seconds the restore took, because that is
+the number a person needs during an incident.
+
+It runs in CI on every push, after the browser suite, so the uploads the suite made are in the backup. The gate's
+local database is PGlite behind the wire protocol and its reported server version is ahead of the client's `pg_dump`,
+so a local rehearsal is not the same rehearsal - CI's Postgres service is.

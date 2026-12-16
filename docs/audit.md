@@ -118,7 +118,9 @@ person but only on their own progress" is not a smaller promise.
 7. ~~Second factor for admin and owner~~ done: enrolment, the held state, and the verify step at sign-in.
    ~~The assertion on the cookie flags~~ done: `tests/e2e/session-cookie.spec.ts` reads the header, asserts
    `HttpOnly`/`SameSite=Lax`/`Path=/`, and requires `Secure` whenever the base url is https.
-8. **Backup and a rehearsed restore.** This is the item that cannot be undone when it is missing.
+8. ~~Backup and a rehearsed restore~~ done as scripts and a CI rehearsal (see the row above). What is left is the
+   **schedule and the storage**: where the dump and the asset tarball go, and how often. That needs the owner's host
+   decision, and it is the half that makes the scripts a backup rather than a demonstration.
 9. **Structured logs and the four alerts.** Needs a host decision, which belongs to the owner.
 10. **Legal pages.** The owner's words, reviewed by a lawyer.
 

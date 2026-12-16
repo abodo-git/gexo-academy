@@ -29,7 +29,8 @@
     "hooks": "git config core.hooksPath .githooks",
     "import:lessons": "tsx scripts/import-lessons.ts",
     "gate:e2e": "npm run test:e2e",
-    "poster": "tsx scripts/summary-poster.ts"
+    "poster": "tsx scripts/summary-poster.ts",
+    "lighthouse": "tsx scripts/lighthouse.ts"
   },
   "dependencies": {
     "better-auth": "1.7.29",
@@ -47,6 +48,7 @@
     "@biomejs/biome": "2.6.9",
     "@electric-sql/pglite": "0.6.1",
     "@electric-sql/pglite-socket": "^0.3.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",

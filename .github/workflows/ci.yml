@@ -56,6 +56,11 @@ jobs:
         run: npm run db:seed
       - name: Build
         run: npm run build
+      # The budget from `04`: LCP 2.5s, INP 200ms (asserted as Total Blocking Time, its lab proxy), CLS 0.1, and
+      # 150KB of script on a lesson page. The numbers are warnings today and the reason is in docs/audit.md: the
+      # tree is outside the budget, and a check that fails on every push hides the next regression in the noise.
+      - name: Performance budget (Lighthouse)
+        run: npm run lighthouse
       - name: Install Chrome for Playwright
         run: npx playwright install --with-deps chrome
       - name: End to end, accessibility and RTL screenshots

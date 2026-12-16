@@ -15,3 +15,6 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 
 .dev/proofs/
+
+# The budget run writes its reports here.
+.lighthouseci/

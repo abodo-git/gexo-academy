@@ -9,12 +9,31 @@ import { SiteHeader } from '@/components/site-header';
 import { direction, routing } from '@/i18n/routing';
 import '../globals.css';
 
-/** Both families are self-hosted: no request leaves the page for a font. */
+/**
+ * Both families are self-hosted: no request leaves the page for a font.
+ *
+ * The files are subsets made by `scripts/subset-fonts.md`'s recipe - every codepoint the original carried except the
+ * Arabic Presentation Forms block, which a browser never asks for because it shapes from the base letters. It is
+ * 33KB off the page and it is not a corpus subset: a lesson the owner writes tomorrow cannot fall back mid-sentence
+ * because a word was not in today's text.
+ */
 const bodyFont = localFont({
   src: [
-    { path: '../../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: '../../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2', weight: '700', style: 'normal' },
+    {
+      path: '../../fonts/ibm-plex-sans-arabic-arabic-400-normal-subset.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: '../../fonts/ibm-plex-sans-arabic-arabic-600-normal-subset.woff2',
+      weight: '600',
+      style: 'normal',
+    },
+    {
+      path: '../../fonts/ibm-plex-sans-arabic-arabic-700-normal-subset.woff2',
+      weight: '700',
+      style: 'normal',
+    },
   ],
   variable: '--font-body',
   display: 'swap',
@@ -22,8 +41,8 @@ const bodyFont = localFont({
 
 const headingFont = localFont({
   src: [
-    { path: '../../fonts/amiri-400.woff2', weight: '400', style: 'normal' },
-    { path: '../../fonts/amiri-700.woff2', weight: '700', style: 'normal' },
+    { path: '../../fonts/amiri-400-subset.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/amiri-700-subset.woff2', weight: '700', style: 'normal' },
   ],
   variable: '--font-heading',
   display: 'swap',

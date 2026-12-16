@@ -5,9 +5,14 @@
  * `src/modules/assets/store.ts`) and the database keeps only a row describing each one - so a database-only restore
  * brings back a catalogue of pictures that are not there, and it looks successful the whole way.
  *
+ * There are **two** such directories, not one: uploaded lesson images live in `ASSET_DIR` and submitted proofs live in
+ * `PROOF_STORAGE_DIR` (`src/lib/storage.ts`). A backup that took only the first would restore a queue of proofs whose
+ * files are gone - the same failure as the database half, one directory further along.
+ *
  * What it writes, into `BACKUP_DIR` (default `.dev/backups`):
  *   db-<stamp>.sql.gz      pg_dump, plain SQL, owner and privileges stripped so it restores anywhere
  *   assets-<stamp>.tar.gz  the upload directory, when there is one
+ *   proofs-<stamp>.tar.gz  the proof directory, when there is one
  *   manifest-<stamp>.json  per-table row counts and the file sizes, so a restore can prove what it got
  *
  * The manifest is the part that makes a restore checkable: `scripts/restore-rehearsal.ts` compares against it.
@@ -18,6 +23,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { db } from '../src/lib/db.ts';
+import { PROOF_STORAGE_DIR } from '../src/lib/storage.ts';
 import { ASSET_DIR } from '../src/modules/assets/store.ts';
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -57,11 +63,15 @@ execFileSync(
   },
 );
 
-let assetsFile: string | null = null;
-if (existsSync(ASSET_DIR) && readdirSync(ASSET_DIR).length > 0) {
-  assetsFile = join(BACKUP_DIR, `assets-${stamp}.tar.gz`);
-  execFileSync('tar', ['-czf', assetsFile, '-C', ASSET_DIR, '.'], { stdio: 'inherit' });
+function archive(dir: string, name: string): string | null {
+  if (!existsSync(dir) || readdirSync(dir).length === 0) return null;
+  const file = join(BACKUP_DIR, `${name}-${stamp}.tar.gz`);
+  execFileSync('tar', ['-czf', file, '-C', dir, '.'], { stdio: 'inherit' });
+  return file;
 }
+
+const assetsFile = archive(ASSET_DIR, 'assets');
+const proofsFile = archive(PROOF_STORAGE_DIR, 'proofs');
 
 const manifest = {
   createdAt: new Date().toISOString(),
@@ -69,6 +79,7 @@ const manifest = {
   assetDir: ASSET_DIR,
   dump: { file: dumpFile, bytes: statSync(dumpFile).size },
   assets: assetsFile ? { file: assetsFile, bytes: statSync(assetsFile).size } : null,
+  proofs: proofsFile ? { file: proofsFile, bytes: statSync(proofsFile).size } : null,
   tables: counts,
   seconds: Number(((Date.now() - started) / 1000).toFixed(1)),
 };
@@ -78,6 +89,7 @@ writeFileSync(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(
   `backup: ${dumpFile} (${(manifest.dump.bytes / 1024).toFixed(0)}KB), ` +
     `${assetsFile ? `${assetsFile} (${((manifest.assets?.bytes ?? 0) / 1024).toFixed(0)}KB)` : 'no assets on disk'}, ` +
+    `${proofsFile ? `${proofsFile} (${((manifest.proofs?.bytes ?? 0) / 1024).toFixed(0)}KB)` : 'no proofs on disk'}, ` +
     `${Object.keys(counts).length} tables, ${Object.values(counts).reduce((a, b) => a + b, 0)} rows, ` +
     `${manifest.seconds}s`,
 );

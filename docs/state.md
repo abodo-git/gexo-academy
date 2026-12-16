@@ -8,13 +8,13 @@ handover; `docs/decisions.md` says why things are the way they are, this says wh
 - `main` carries **all eight phases** of `docs/academy-builder/references/10-build-phases.md` (0 through 7), with
   the gaps in "What is left" below rather than a phase waiting to start. The old line here said "phase 6 is next"
   long after 6 and 7 had shipped; a map that lags the code is worse than no map.
-- The local push gate (`npm run push`) is types, lint, unit tests (328), the corpus lint, the schema/migration drift
+- The local push gate (`npm run push`) is types, lint, unit tests (332), the corpus lint, the schema/migration drift
   check and the build - about a minute. It does **not** run the browser suite.
 - CI (`.github/workflows/ci.yml`) runs, on every push to `main` against a real Postgres 14 service on a four-core
-  runner: the same gates, `npm audit --audit-level=high`, the browser suite (69 tests, ~1.4 minutes), the
+  runner: the same gates, `npm audit --audit-level=high`, the browser suite (70 tests, ~1.2 minutes), the
   **performance budget** (Lighthouse, median of three runs per URL, numbers printed in the log, assertions are
-  `error`), and the **backup and restore rehearsal** (dump + assets, restored into a second database, app booted
-  against it, restore cost printed). `workflow_dispatch` is on, and the latency logs, the screenshots and the budget
+  `error`), and the **backup and restore rehearsal** (dump + assets + proofs, restored into a second database, app booted
+  against it, one proof file read back off the restored disk, restore cost printed). `workflow_dispatch` is on, and the latency logs, the screenshots and the budget
   reports upload as artifacts.
 
 ## What is left

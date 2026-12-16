@@ -25,6 +25,7 @@ interface Manifest {
   readonly createdAt: string;
   readonly dump: { readonly file: string; readonly bytes: number };
   readonly assets: { readonly file: string; readonly bytes: number } | null;
+  readonly proofs?: { readonly file: string; readonly bytes: number } | null;
   readonly tables: Record<string, number>;
 }
 
@@ -72,10 +73,14 @@ execFileSync('bash', ['-c', `gunzip -c '${manifest.dump.file}' | psql '${target.
   stdio: 'inherit',
 });
 
-// The other half: the uploads, into a directory of their own.
+// The other half: the two directories of files, each into a directory of its own.
 const assetDir = mkdtempSync(join(tmpdir(), 'gexo-assets-'));
 if (manifest.assets)
   execFileSync('tar', ['-xzf', manifest.assets.file, '-C', assetDir], { stdio: 'inherit' });
+// Proof files, which a database-only restore would leave as rows pointing at nothing.
+const proofDir = mkdtempSync(join(tmpdir(), 'gexo-proofs-'));
+if (manifest.proofs)
+  execFileSync('tar', ['-xzf', manifest.proofs.file, '-C', proofDir], { stdio: 'inherit' });
 
 const restored = Number(
   psql(target.url, [
@@ -104,12 +109,29 @@ if (manifest.assets) {
   }
 }
 
+// A proof file, against the row that describes it: the half a database-only rehearsal passes while the queue is
+// full of homework nobody can open.
+let proofCheck = 'no proofs in this backup';
+if (manifest.proofs) {
+  const row = psql(target.url, [
+    '-tAc',
+    'select file_path, file_bytes from proofs where file_path is not null order by created_at desc limit 1',
+  ]).trim();
+  if (row) {
+    const [path, bytes] = row.split('|');
+    const onDisk = existsSync(join(proofDir, path ?? '')) ? statSync(join(proofDir, path ?? '')).size : -1;
+    if (onDisk !== Number(bytes))
+      throw new Error(`proof ${path} is ${onDisk} bytes on disk, the row says ${bytes}`);
+    proofCheck = `proof ${path} ${onDisk}B matches its row`;
+  }
+}
+
 // The boot: the claim a restore actually makes.
 const app = execFileSync('bash', ['-c', 'echo starting'], { encoding: 'utf8' });
 void app;
 const { spawn } = await import('node:child_process');
 const child = spawn('npx', ['next', 'start', '-p', String(PORT)], {
-  env: { ...process.env, DATABASE_URL: target.url, ASSET_DIR: assetDir },
+  env: { ...process.env, DATABASE_URL: target.url, ASSET_DIR: assetDir, PROOF_STORAGE_DIR: proofDir },
   stdio: ['ignore', 'ignore', 'ignore'],
   detached: true,
 });
@@ -143,7 +165,7 @@ try {
   const seconds = Number(((Date.now() - started) / 1000).toFixed(1));
   console.log(
     `rehearsal: ${Object.keys(manifest.tables).length} tables (${restored} in the schema) restored into "${target.name}", ` +
-      `counts match, ${assetCheck}, app served home ${home}, catalogue ${catalogue}` +
+      `counts match, ${assetCheck}, ${proofCheck}, app served home ${home}, catalogue ${catalogue}` +
       `${lesson === null ? '' : `, lesson ${published} ${lesson}`} in ${seconds}s`,
   );
   console.log(`rehearsal: restore cost ${seconds}s`);
@@ -154,5 +176,6 @@ try {
     // already gone
   }
   rmSync(assetDir, { recursive: true, force: true });
+  rmSync(proofDir, { recursive: true, force: true });
 }
 process.exit(0);

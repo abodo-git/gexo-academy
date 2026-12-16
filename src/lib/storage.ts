@@ -33,7 +33,11 @@ export interface Storage {
   delete(path: string): Promise<void>;
 }
 
-const ROOT = process.env.PROOF_STORAGE_DIR ?? resolve(process.cwd(), '.dev', 'proofs');
+/** Where submitted proof files live. Exported because the backup has to take this directory as well as the database:
+ *  a restore that brings back proof rows and not their bytes is a queue of homework nobody can open. */
+export const PROOF_STORAGE_DIR = process.env.PROOF_STORAGE_DIR ?? resolve(process.cwd(), '.dev', 'proofs');
+
+const ROOT = PROOF_STORAGE_DIR;
 
 /**
  * Local disk. Fine for one server and for a laptop, wrong for two of either.

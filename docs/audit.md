@@ -97,8 +97,9 @@ person but only on their own progress" is not a smaller promise.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Structured logs with a request id | **gap** | No logger; Next's own output only |
-| Alerts on webhook failure, 5xx, queue lag, storage | **gap** | Nothing |
+| Structured logs with a request id | built | `src/lib/log.ts`: one JSON line per event, a request id on every request, `/api/dev/log-tail` in development |
+| Alerts on webhook failure, 5xx, queue lag, storage | partial | Four rules as pure predicates with tests (`src/modules/observability/alerts.ts`) and one delivery seam (`ALERT_WEBHOOK_URL`). Nothing calls them on a schedule: that is the host's decision |
+| A health check that proves the database | built | `GET /api/health`: one `select 1`, `200`/`503`, public, no body detail. `tests/e2e/health.spec.ts` |
 | A simple status board in admin | **gap** | Nothing |
 
 ## The gaps, in the order I would close them
@@ -119,15 +120,27 @@ person but only on their own progress" is not a smaller promise.
 7. ~~Second factor for admin and owner~~ done: enrolment, the held state, and the verify step at sign-in.
    ~~The assertion on the cookie flags~~ done: `tests/e2e/session-cookie.spec.ts` reads the header, asserts
    `HttpOnly`/`SameSite=Lax`/`Path=/`, and requires `Secure` whenever the base url is https.
-8. ~~Backup and a rehearsed restore~~ done as scripts and a CI rehearsal (see the row above). What is left is the
-   **schedule and the storage**: where the dump and the asset tarball go, and how often. That needs the owner's host
-   decision, and it is the half that makes the scripts a backup rather than a demonstration.
+8. ~~Backup and a rehearsed restore~~ done as scripts and a CI rehearsal (see the row above). **Both file
+   directories are in it, not one**: uploaded images live in `ASSET_DIR` and submitted proofs in
+   `PROOF_STORAGE_DIR`, and a backup that took only the first would restore a queue of proofs whose files are gone -
+   the same failure as a database-only backup, one directory further along. The rehearsal restores the proofs too and
+   reads one back off the disk it restored into. What is left is the **schedule and the storage**: where the dumps go,
+   and how often. That needs the owner's host decision, and it is the half that makes the scripts a backup rather
+   than a demonstration.
 9. ~~Structured logs and the four alerts~~ built: a structured line per event, one alert seam, and four rules as
    pure predicates with tests. **The remaining half is the host's decision** - the log sink and the alert destination.
    Until it is made, the alerts are a library nobody calls on a schedule.
 10. ~~Legal pages~~ drafted: privacy and terms in both languages, written from the code, with a draft notice, `noindex`,
    and exactly three blanks - the legal entity and registration, the privacy contact, the governing law. **The owner
-   fills the blanks and a lawyer reviews; nothing is published before that.**
+   fills the blanks and a lawyer reviews; nothing is published before that.
+11. ~~A health check~~ added: `GET /api/health` asks the database rather than the process, because a process answers
+    fine while the database is unreachable and that is the failure worth restarting for. `503` when it cannot answer,
+    `200 {"status":"ok"}` when it can, nothing else in the body, `no-store`. `tests/e2e/health.spec.ts` asserts both
+    the status and that the body has exactly one key.
+12. ~~A deployment runbook~~ written: `docs/deploy.md` - what has to exist, every variable with what breaks without it,
+    the order of operations, the health check, the backup, and the list of what is not ready. The two requirements it
+    makes of the host are the ones the code cannot enforce from inside: https (or the session cookie is dropped) and
+    absolute paths for the two file directories.
 
 ## When the gate fails for its own reasons
 

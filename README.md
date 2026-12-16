@@ -153,6 +153,7 @@ docs/editorial/            voice and tone, content outputs, production line, qua
 docs/content-plan/         the 91-lesson map and lesson 1, planning material only
 docs/audit.md              what the old repository was, and what happened to each part
 docs/decisions.md          every departure from the spec, with its reason
+docs/deploy.md             how to put it on a server: variables, order, health check, backups, what is not ready
 tests/                     unit, e2e, and the 57-case lesson-linter corpus for phase 1
 ```
 

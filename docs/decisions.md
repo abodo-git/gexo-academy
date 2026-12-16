@@ -1101,8 +1101,9 @@ checkout, the webhook that creates entitlements, and the gating of paid lessons.
 
 Ref 08 requires one interface so the product is never tied to a provider, and it says the first real
 provider depends on **where a merchant account can be opened** - a decision only the owner can make
-(Stripe needs a supported country, Paddle and Lemon Squeezy act as merchant of record, Paymob and Fawry
-carry local wallets). So this delivery is the boundary, not an integration:
+(Stripe needs a supported country, Paddle and Lemon Squeezy act as merchant of record, and the regional acquirers
+carry local wallets). He has since ruled the regional route out in his own words - see "The payment provider" below -
+so the open options are PayPal and a Stripe registration abroad. This delivery is the boundary, not an integration:
 
 - `src/modules/billing/provider.ts`: the `BillingProvider` interface as ref 08 writes it
   (`createCheckout`, optional `createPortalSession`, `cancelSubscription`, `refund`,
@@ -1658,11 +1659,31 @@ has no tickable steps, so the "every step done" half of the rule was unsatisfiab
 proof without ticking anything had no progress row at all, so the rule returned false before it looked at the
 proof. A challenge is now complete on an accepted proof, and the row is created when it is missing.
 
-## The payment provider: Paymob, and the three ruled out
+## The payment provider: his constraint, and the two options it leaves
 
-The product must not be tied to a provider (ref 08), so the boundary shipped first and the fake provider is
-still the only one the tests drive. This is the choice of the first live one, and each ruled-out reason is the
-provider's own current page rather than a remembered list.
+**Paymob is ruled out, and not on the strength of its documentation - on his words.** On 15 December at 21:07 he
+wrote (Telegram 141922028): «جميع برامجي مش موجهه لمصر أو دولة بعينها، فموضوع المحافظ المصرية مش حل أبدا ولا دلوقت
+ولا بعدين، عاوزين حلول تكون عالمية وبأقل مصاريف». His programs are not aimed at Egypt or any one country, Egyptian
+wallets are never the answer now or later, and he wants solutions that are global and as cheap as possible. An
+Egypt-only acquirer is exactly the thing that sentence rules out.
+
+At 21:00 (Telegram 141863146) he had asked whether PayPal could simply be the path: «تاجر وشركة، ده الموضوع كبير،
+مينفعش عن طريق PAYPAL علي طول ؟». The answer given was that it works for an Egyptian company with a business
+account, payouts to a confirmed Visa or a US bank, at slightly higher fees - so the shape of the decision is not
+fees alone but **who carries VAT per country**:
+
+| Option | Standing | Note |
+| --- | --- | --- |
+| **PayPal** | the fast path | Works for an Egyptian company today, without a foreign entity. Higher fees, and the merchant of record question is his to answer with an accountant. |
+| **Stripe through a registration abroad** | the cheaper long-term answer | Stripe still does not list Egypt (https://stripe.com/global), so this needs a company registered in a country it does support. It carries VAT registration per country with it. |
+| Paymob | ruled out by his constraint | Egypt-only methods and an Egypt merchant account; implemented in `src/modules/billing/paymob.ts` behind the interface, registered only when its four env vars are set, so it is dormant rather than deleted. Its documentation and the HMAC order are recorded below because the code is in the tree. |
+| Fawry | ruled out with Paymob | Egyptian, sales-led onboarding. Same reason as Paymob: Egypt-only. |
+| Tap | not an option for now | They "currently do not accept any new merchants from Egypt, Jordan, or Lebanon" - https://support.tap.company/en/support/solutions/articles/153000140298-what-countries-are-supported-by-tap-payments- (modified 28 Apr 2025). |
+
+Nothing is built until he chooses between PayPal and a foreign registration for Stripe. The boundary is what shipped:
+the fake provider is still the only one the tests drive, and the product is not tied to a provider (ref 08).
+
+### What the Paymob implementation is, kept for the day it is read again
 
 | Provider | Verdict | Evidence |
 | --- | --- | --- |
@@ -1685,9 +1706,10 @@ The provider is registered only when `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `
 `PAYMOB_INTEGRATION_IDS` are all set, so a half-configured deployment has no Paymob to select instead of a
 checkout that fails at the hosted page.
 
-Opening the merchant account is the owner's decision, not ours: the public docs name the stages (account
-creation, business and legal document review, technical integration, go-live approval, credentials) and the
-document list itself lives in the signup form, which we have not filled.
+Opening a merchant account is the owner's decision, not ours, and it is now a different decision than the one this
+section first recorded: PayPal under his existing business account, or a company registered in a Stripe-supported
+country. Either way the account, the tax registration and the terms are his to sign, and nothing here is filled in his
+name.
 
 ## Crawlable: the sitemap, robots, and the facts of a page
 

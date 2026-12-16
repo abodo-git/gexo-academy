@@ -46,7 +46,7 @@ person but only on their own progress" is not a smaller promise.
 | Item | Status | Evidence |
 | --- | --- | --- |
 | Secrets in env only, validated at start-up | proven | `src/lib/env.ts` parses once and throws; `docs/decisions.md` records that secrets are env-only |
-| Service keys used only in server code | proven | No `NEXT_PUBLIC_` secret; the Paymob keys are read in `provider.ts` on the server |
+| Service keys used only in server code | proven | No `NEXT_PUBLIC_` secret; the payment provider's keys are read in `provider.ts` on the server |
 | `npm audit` and dependency updates in CI, versions locked | **gap** | The workflow runs types, lint, units, migrations, drift, seed, build, e2e. No `npm audit`. `package-lock.json` is committed |
 | Encrypted backup and a rehearsed restore | **gap** | Nothing in `scripts/` takes a backup; `docs/state.md` does not describe one |
 
@@ -54,8 +54,8 @@ person but only on their own progress" is not a smaller promise.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| We never touch card data | proven | Checkout returns a hosted url (`BillingProvider.createCheckout`); the Paymob provider builds a hosted unified-checkout link |
-| Webhook signature and idempotency | proven for the boundary | `tests/unit/billing-paymob.test.ts` asserts the HMAC key order and that a wrong signature does not verify; `tests/e2e/entitlement.spec.ts` proves a replayed event changes nothing |
+| We never touch card data | proven | Checkout returns a hosted url (`BillingProvider.createCheckout`); the one live provider implemented so far builds a hosted checkout link, and no card field exists anywhere in this app |
+| Webhook signature and idempotency | proven for the boundary | `tests/unit/billing-paymob.test.ts` asserts the HMAC key order and that a wrong signature does not verify; `tests/e2e/entitlement.spec.ts` proves a replayed event changes nothing. **The provider itself is not chosen**: Paymob is ruled out by the owner's constraint (see `docs/decisions.md`), and PayPal or a Stripe registration abroad are the open options |
 
 ## Privacy
 

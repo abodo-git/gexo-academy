@@ -13,6 +13,7 @@
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import net from 'node:net';
+import { printBudgetSummary } from './lighthouse-summary.ts';
 
 const DB_PORT = Number(process.env.PGLITE_PORT ?? 5433);
 const APP_PORT = Number(process.env.LIGHTHOUSE_PORT ?? 3101);
@@ -120,6 +121,10 @@ try {
   }
 
   const code = await run('npx', ['lhci', 'autorun', '--config=./lighthouserc.json']);
+  // The numbers, in the log, whatever the assertions said: a budget a person has to download to read is a budget
+  // that gets quoted from whatever machine the next reader has.
+  const printed = printBudgetSummary('.lighthouseci');
+  if (printed === 0) console.log('budget: no reports were written, so no numbers to print');
   // Back to the draft it was, whatever the assertions said: the browser suite asserts that the only lesson a visitor
   // can see is the one it publishes, and a lesson this run left published would be a second one.
   await run('npx', ['tsx', 'scripts/lighthouse-fixture.ts', '--undo']);

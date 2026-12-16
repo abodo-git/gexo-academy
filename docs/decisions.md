@@ -1916,3 +1916,14 @@ error boundary and two loading states, and their four sentences now live in `src
 chosen by the path - `/en` is English, everything else is Arabic, which is how this app decides it everywhere else.
 
 With that, every budget assertion in `lighthouserc.json` is `error`: 142.3KB, 142.3KB and 145.8KB against 150KB.
+
+## The budget is asserted on three runs, not one
+
+The first run after the flip failed on the home page: LCP 3655ms and CLS 0.108, on a tree that had passed the same
+assertions minutes earlier with no change to any page. A shared runner is a noisy instrument, and a gate that flips
+on one sample is a coin toss with a build attached. Lighthouse CI takes the median of its runs, so the budget asks for
+three: the median is the number a person would get on a normal visit, and a single slow sample is not a regression.
+
+The home page is the page that fails when it fails, and that is not noise to be tuned away: it is the first page a
+stranger sees, its LCP waits on a web font, and the CLS is that font swapping in. The fonts slice owns both, and the
+three-run median is how the gate will say whether it worked.

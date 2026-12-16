@@ -6,7 +6,7 @@
         "http://127.0.0.1:3101/ar/lessons",
         "http://127.0.0.1:3101/ar/lessons/start-01-six-tasks"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox"
       }

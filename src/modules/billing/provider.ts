@@ -91,7 +91,17 @@ export function createFakeProvider(options: { readonly url?: string } = {}): Bil
   };
 }
 
-const registry = new Map<string, BillingProvider>([[createFakeProvider().id, createFakeProvider()]]);
+/** The fake records a purchase and charges nothing, so loading it in production would let a checkout report success
+ *  with no money behind it - the same lie as a magic link written to a file. It is registered only where it belongs:
+ *  development, test, and the gate (which runs `next start`, so `NODE_ENV` is production there, and says so with
+ *  `ALLOW_FAKE_BILLING=1` - the same shape as `GATE_RATE_LIMIT_OFF`). */
+export function fakeBillingAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.NODE_ENV !== 'production' || env.ALLOW_FAKE_BILLING === '1';
+}
+
+const registry = new Map<string, BillingProvider>(
+  fakeBillingAllowed() ? [[createFakeProvider().id, createFakeProvider()]] : [],
+);
 
 /** Register a provider under its id. Called once per provider at start-up. */
 export function registerProvider(provider: BillingProvider): void {

@@ -51,6 +51,7 @@ person but only on their own progress" is not a smaller promise.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
+| How mail leaves: the magic link is the only way in | **built, unconfigured** | `src/lib/mail.ts` has three modes and no silent fourth: `outbox` in development and in the gate (`DEV_OUTBOX=1`, because the gate runs `next start` and is therefore "production"), `http` with `MAIL_ENDPOINT`, `MAIL_API_KEY` and `MAIL_FROM`, and `unconfigured` in production with nothing chosen - where `sendMail` throws. Read against a production start with no provider: `POST /api/auth/sign-in/magic-link` answers **500** and the log says "mail is not configured, so this sign-in link cannot be delivered". Before this, the link was appended to `.dev/outbox.jsonl` in every environment, so a deployment answered "sent" while nobody could sign in. **What is left is a provider**: an account, a domain and a key are the owner's to choose, and until he does, a deployment cannot let anyone in. `tests/unit/mail.test.ts` proves the three modes and that a half-configured `http` refuses |
 | Secrets in env only, validated at start-up | proven | `src/lib/env.ts` parses once and throws; `docs/decisions.md` records that secrets are env-only |
 | Service keys used only in server code | proven | No `NEXT_PUBLIC_` secret; the payment provider's keys are read in `provider.ts` on the server |
 | `npm audit` and dependency updates in CI, versions locked | proven | `.github/workflows/ci.yml` runs `npm audit --audit-level=high` as the step `Dependency advisories at high or above`, green on `a0d6a1b`; `npm audit` read on 2026-12-16 is 0 high, 0 critical, 4 moderate, all four the one dev-only `drizzle-kit` chain described in the row above, with the condition that voids that note. `package-lock.json` is committed and `npm ci` installs from it |
@@ -60,6 +61,7 @@ person but only on their own progress" is not a smaller promise.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
+| The fake provider cannot charge nobody in production | proven | `fakeBillingAllowed` (`src/modules/billing/provider.ts`) registers the fake only outside production, or where the gate says `ALLOW_FAKE_BILLING=1` for its own run. Read against a production start with no provider configured: `POST /api/billing/checkout` answers **500** rather than a pending page, because no provider is registered. `tests/unit/billing-fake.test.ts` proves the three cases. This is the same rule as mail: an app that reports a purchase nobody paid for is lying |
 | We never touch card data | proven | Checkout returns a hosted url (`BillingProvider.createCheckout`); the one live provider implemented so far builds a hosted checkout link, and no card field exists anywhere in this app |
 | Webhook signature and idempotency | proven for the boundary | `tests/unit/billing-paymob.test.ts` asserts the HMAC key order and that a wrong signature does not verify; `tests/e2e/entitlement.spec.ts` proves a replayed event changes nothing. **The provider itself is not chosen**: Paymob is ruled out by his stated position (see `docs/decisions.md`), and PayPal or a Stripe registration abroad are the open options |
 

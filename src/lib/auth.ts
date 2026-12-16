@@ -12,7 +12,7 @@ import { ensureProfile } from '@/modules/users/service';
 import { db } from './db';
 import { env } from './env';
 import { log } from './log';
-import { writeOutbox } from './outbox';
+import { sendMail } from './mail';
 
 export const MAGIC_LINK_SUBJECT = 'Gexo Academy: your sign-in link';
 
@@ -67,7 +67,9 @@ export const auth = betterAuth({
       expiresIn: 60 * 15,
       storeToken: 'hashed',
       sendMagicLink: async ({ email, url }) => {
-        await writeOutbox({ to: email, subject: MAGIC_LINK_SUBJECT, body: url });
+        // One seam, and it throws when mail is not configured rather than writing the link where nobody will read
+        // it: a sign-in that cannot happen has to say so. `src/lib/mail.ts` explains the three modes.
+        await sendMail({ to: email, subject: MAGIC_LINK_SUBJECT, body: url });
       },
     }),
   ],

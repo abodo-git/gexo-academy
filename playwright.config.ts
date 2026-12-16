@@ -61,6 +61,9 @@ export default defineConfig({
       BILLING_TEST_SECRET: process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret',
       // The gate's server trusts the signed test provider, so a webhook it receives is one it verified.
       BILLING_PROVIDER: process.env.BILLING_PROVIDER ?? 'signed-test',
+      // `next start` runs with NODE_ENV=production, and the fake provider is refused there by design. The gate says
+      // so explicitly rather than relying on it being the default.
+      ALLOW_FAKE_BILLING: '1',
     },
   },
 });

@@ -36,7 +36,10 @@ Set these in the host's environment, or in `.env.local` on the box (`scripts/loa
 | `ALERT_WEBHOOK_URL` | no | Where an alert leaves by (`src/lib/log.ts`). Unset means alerts are logged and not sent. The four rules and their thresholds are in `src/modules/observability/alerts.ts`. |
 | `DEV_OUTBOX` | **must be unset** | Set to `1`, it opens the development endpoints: `/api/dev/outbox` (magic-link and sign-in mail), `/api/dev/log-tail` (the last structured lines) `/api/dev/sessions` (writes and reads an expired session row, for the retention test) and `/api/dev/assets/sign` (a signed image link, for the signature test). In production they answer 404 unless this is set, so the deployment requirement is that it is not. |
 | `ALLOW_SEED` | only for a deliberate seed | `npm run db:seed` refuses to run against production without `ALLOW_SEED=1`. Seed once, on purpose, then unset it. |
-| `BILLING_PROVIDER` | **leave unset for now** | Defaults to `fake`, which is a development provider: it records a purchase without money moving. Payments are not connected (see §6). |
+| `MAIL_PROVIDER` | **required for anyone to sign in** | `http` sends the magic link through a provider; anything else, or unset in production, means nobody can sign in and the sign-in answers 500 with a log line saying so. `outbox` is the development and gate mode. |
+| `MAIL_ENDPOINT`, `MAIL_API_KEY`, `MAIL_FROM` | with `MAIL_PROVIDER=http` | The provider's send URL, its key (sent as a bearer token, never in the body) and the from address. The request shape is Resend's; another provider needs a branch in `src/lib/mail.ts`. |
+| `BILLING_PROVIDER` | **leave unset for now** | Defaults to `fake`, which is a development provider: it records a purchase without money moving. In production the fake is **not registered**, so a checkout answers 500 instead of a pending page; payments are not connected (§7). |
+| `ALLOW_FAKE_BILLING` | **must be unset** | The gate sets it for its own run, because `next start` is production and its specs exercise the fake. A deployment that sets it re-opens the hole the row above closes. |
 | `PAYMOB_*` | **leave unset** | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_IDS`, `PAYMOB_HMAC_SECRET`. Paymob is ruled out by the owner's stated position; see `docs/decisions.md`. |
 | `BACKUP_DIR` | no | Where `npm run backup` writes, default `.dev/backups`. Point it outside the app directory. |
 | `PGLITE_DIR` | no | Only used when `DATABASE_URL` is unset. Ignored in a real deployment. |
@@ -110,6 +113,8 @@ The script and the sign-in purge do the same thing; running both is harmless.
 
 ## 7. What is not ready
 
+- **Mail.** No provider is configured, so nobody can sign in on a deployment: the seam exists and fails loudly
+  (`src/lib/mail.ts`), but an account, a domain and a key are the owner's to choose.
 - **Payments.** No provider is connected. `BILLING_PROVIDER` unset means the fake provider: a purchase is recorded and
   no money moves. Paymob is ruled out by the owner's stated position; PayPal or a Stripe registration abroad is his
   open choice. Opening a merchant account is a commitment only he can make.

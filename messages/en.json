@@ -76,7 +76,8 @@
     "locale": "Language",
     "privacy": "Privacy",
     "terms": "Terms",
-    "legalNav": "Legal"
+    "legalNav": "Legal",
+    "version": "Version {version}"
   },
   "a11y": {
     "skipToContent": "Skip to content",

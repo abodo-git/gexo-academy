@@ -76,7 +76,8 @@
     "locale": "اللغة",
     "privacy": "الخصوصية",
     "terms": "الشروط",
-    "legalNav": "صفحات قانونية"
+    "legalNav": "صفحات قانونية",
+    "version": "الإصدار {version}"
   },
   "a11y": {
     "skipToContent": "تجاوز إلى المحتوى",

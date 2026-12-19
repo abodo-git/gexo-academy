@@ -116,8 +116,8 @@ The script and the sign-in purge do the same thing; running both is harmless.
 - **Mail.** No provider is configured, so nobody can sign in on a deployment: the seam exists and fails loudly
   (`src/lib/mail.ts`), but an account, a domain and a key are the owner's to choose.
 - **Payments.** No provider is connected. `BILLING_PROVIDER` unset means the fake provider: a purchase is recorded and
-  no money moves. Paymob is ruled out by the owner's stated position; PayPal or a Stripe registration abroad is his
-  open choice. Opening a merchant account is a commitment only he can make.
+  no money moves. Paymob is ruled out by the product's scope; PayPal or a Stripe registration abroad is the
+  owner's choice. Opening a merchant account is a commitment only he can make.
 - **The backup schedule** and where dumps are stored (§5).
 - **The three legal blanks** in `src/content/legal.ts` - legal entity and registration, privacy contact, governing law
   - then a lawyer's review. The pages are `noindex` drafts until then.

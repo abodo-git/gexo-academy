@@ -24,7 +24,7 @@ needs something this box does not have:
 
 - **His six decisions, in the order they block**: (1) **the mail provider** - an account, a domain and a key, because
   until `MAIL_PROVIDER` is set nobody can sign in at all and the sign-in page says so out loud (`src/lib/mail.ts`);
-  (2) the payment provider (PayPal or a Stripe registration abroad - Paymob is ruled out by his own constraint, see
+  (2) the payment provider (PayPal or a Stripe registration abroad - Paymob is ruled out by the product's scope, see
   `docs/decisions.md`); (3) where backups are stored and how often (the scripts and the CI rehearsal exist, the
   schedule does not); (4) the log sink and the alert destination (`ALERT_WEBHOOK_URL` is the seam); (5) the three legal
   blanks - entity and registration, privacy contact, governing law - then a lawyer's review; (6) whether Amiri stays

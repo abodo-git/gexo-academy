@@ -172,7 +172,9 @@ tests/                     unit, e2e, and the 57-case lesson-linter corpus for p
 
 ## License
 
-GPL-3.0-only. The full text is in [`LICENSE`](LICENSE), and it is the same license the GexoPlayer repository carries.
+**GPL-3.0-or-later.** This project is distributed under the GNU General Public License, version 3 or, at your option,
+any later version; the full text is in [`LICENSE`](LICENSE). That is the same grant the GexoPlayer repository makes in
+its `NOTICE`, so the two projects do not differ by accident.
 
 GPL is a copyleft license: anyone who distributes this code, or a modified version of it, has to pass on the same
 freedoms and publish their source. It is not a license for a closed fork.

@@ -14,6 +14,12 @@ const Env = z.object({
   BETTER_AUTH_URL: z.string().default('http://127.0.0.1:3100'),
   /** The public origin, used where an absolute url is required: the sitemap and the structured data. */
   SITE_URL: z.string().url().optional(),
+  /**
+   * Google sign-in. Both or neither: with neither set the provider is not registered, no Google button appears and
+   * nothing else changes. The client id is public; the secret is a secret and comes in through the vault.
+   */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof Env>;

@@ -53,7 +53,8 @@
     "mailUnavailable": "Sign-in is paused: this deployment cannot send mail right now. Nothing is wrong with your address; please try again a little later.",
     "quotaDay": "The daily email allowance is used up, so the link cannot be sent now. Nothing will reach your inbox if you try again today; try again after midnight UTC. Nothing is wrong with your address.",
     "quotaMonth": "The monthly email allowance is used up, so the link cannot be sent now. It comes back at the start of next month; try again then. Nothing is wrong with your address.",
-    "quotaShort": "The mail service refused the send just now because the allowance is under pressure. Wait a moment and try again. Nothing is wrong with your address."
+    "quotaShort": "The mail service refused the send just now because the allowance is under pressure. Wait a moment and try again. Nothing is wrong with your address.",
+    "googleButton": "Continue with Google"
   },
   "design": {
     "title": "Design system",

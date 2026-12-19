@@ -46,6 +46,22 @@ export async function sendMagicLinkAction(formData: FormData): Promise<void> {
   redirect(`/${locale}/login?${failure ? `error=${failure}` : 'sent=1'}`);
 }
 
+/** Google is the primary door: ask the library for the provider's url and send the browser there. The callback is
+ *  `/api/auth/callback/google`, which the catch-all auth route already serves. */
+export async function signInWithGoogleAction(formData: FormData): Promise<void> {
+  const locale = String(formData.get('locale') ?? 'ar');
+  const started = await auth.api.signInSocial({
+    body: { provider: 'google', callbackURL: `/${locale}` },
+    headers: await headers(),
+  });
+  const url = (started as { url?: string } | null)?.url;
+  if (!url) {
+    log.error({ event: 'auth.google-not-started', route: '/login' });
+    redirect(`/${locale}/login?error=failed`);
+  }
+  redirect(url);
+}
+
 export async function signOutAction(): Promise<void> {
   const locale = await getLocale();
   await auth.api.signOut({ headers: await headers() });

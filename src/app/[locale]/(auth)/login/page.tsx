@@ -1,10 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { sendMagicLinkAction, signOutAction } from '@/app/[locale]/(auth)/actions';
+import { sendMagicLinkAction, signInWithGoogleAction, signOutAction } from '@/app/[locale]/(auth)/actions';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { Field } from '@/components/ui/field';
-import { signInMailReady } from '@/lib/mail';
 import { getActor } from '@/lib/session';
+import { signInMethods } from '@/lib/sign-in';
 import { ensureProfile } from '@/modules/users/service';
 
 export default async function LoginPage({
@@ -19,7 +19,11 @@ export default async function LoginPage({
   const query = await searchParams;
   const t = await getTranslations({ locale, namespace: 'auth' });
   const actor = await getActor();
-  const mailReady = signInMailReady();
+  // One list decides what the page offers, and the auth configuration reads the same function, so a button
+  // cannot exist without the route behind it.
+  const methods = signInMethods();
+  const googleReady = methods.includes('google');
+  const mailReady = methods.includes('magic-link');
 
   if (actor) {
     await ensureProfile(actor.id, null);
@@ -50,6 +54,13 @@ export default async function LoginPage({
       {query.error === 'quota-day' ? <Callout tone="warning">{t('quotaDay')}</Callout> : null}
       {query.error === 'quota-month' ? <Callout tone="warning">{t('quotaMonth')}</Callout> : null}
       {query.error === 'quota-short' ? <Callout tone="warning">{t('quotaShort')}</Callout> : null}
+
+      {googleReady ? (
+        <form action={signInWithGoogleAction}>
+          <input type="hidden" name="locale" value={locale} />
+          <Button type="submit">{t('googleButton')}</Button>
+        </form>
+      ) : null}
 
       {mailReady ? (
         <form action={sendMagicLinkAction} className="flex flex-col gap-4">

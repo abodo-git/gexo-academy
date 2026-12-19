@@ -1,7 +1,15 @@
 /**
- * Authentication: email magic link, no password. The session cookie is the auth
- * library's. In development and test the link goes to the outbox, not an inbox,
- * so the whole flow runs without a mail provider.
+ * Authentication: Google, and a magic link that is only reachable when a mail provider is configured.
+ *
+ * Google is the primary door. The magic link is kept - it needs no Google account and it is the only way in for an
+ * address that is not Google's - but a deployment with no mail provider does not register the plugin, so the route
+ * does not exist and the page does not offer it. In development and test the link goes to the outbox, so the whole
+ * flow runs without a provider.
+ *
+ * Account linking is left at the library's defaults on purpose: a Google sign-in is attached to the existing row when
+ * the local row's email is verified, which every magic-link user's is (the plugin sets it at sign-up), so a person
+ * who signed in by link and later by Google keeps one user id - and progress, entitlements, payments and
+ * certificates all key on that id. Nothing here needs a switch.
  */
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -12,7 +20,8 @@ import { ensureProfile } from '@/modules/users/service';
 import { db } from './db';
 import { env } from './env';
 import { log } from './log';
-import { sendMail } from './mail';
+import { sendMail, signInMailReady } from './mail';
+import { googleSignInReady } from './sign-in';
 
 export const MAGIC_LINK_SUBJECT = 'Gexo Academy: your sign-in link';
 
@@ -62,15 +71,27 @@ export const auth = betterAuth({
       },
     },
   },
+  socialProviders: googleSignInReady()
+    ? {
+        google: {
+          clientId: env.GOOGLE_CLIENT_ID as string,
+          clientSecret: env.GOOGLE_CLIENT_SECRET as string,
+        },
+      }
+    : undefined,
   plugins: [
-    magicLink({
-      expiresIn: 60 * 15,
-      storeToken: 'hashed',
-      sendMagicLink: async ({ email, url }) => {
-        // One seam, and it throws when mail is not configured rather than writing the link where nobody will read
-        // it: a sign-in that cannot happen has to say so. `src/lib/mail.ts` explains the three modes.
-        await sendMail({ to: email, subject: MAGIC_LINK_SUBJECT, body: url });
-      },
-    }),
+    ...(signInMailReady()
+      ? [
+          magicLink({
+            expiresIn: 60 * 15,
+            storeToken: 'hashed',
+            sendMagicLink: async ({ email, url }) => {
+              // One seam, and it throws when mail is not configured rather than writing the link where nobody will
+              // read it: a sign-in that cannot happen has to say so. `src/lib/mail.ts` explains the three modes.
+              await sendMail({ to: email, subject: MAGIC_LINK_SUBJECT, body: url });
+            },
+          }),
+        ]
+      : []),
   ],
 });

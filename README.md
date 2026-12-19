@@ -169,3 +169,10 @@ tests/                     unit, e2e, and the 57-case lesson-linter corpus for p
    browser redirect after payment.
 7. Every screen has four states: loading, empty, error, done.
 8. No third-party tracking. Numbers are computed from our own database.
+
+## License
+
+GPL-3.0-only. The full text is in [`LICENSE`](LICENSE), and it is the same license the GexoPlayer repository carries.
+
+GPL is a copyleft license: anyone who distributes this code, or a modified version of it, has to pass on the same
+freedoms and publish their source. It is not a license for a closed fork.

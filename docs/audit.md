@@ -99,7 +99,7 @@ person but only on their own progress" is not a smaller promise.
 | 4. Playwright for the critical paths | proven | 72 e2e tests in 1.7m on the runner (read 2026-12-16, run `49727227444`): visitor → catalogue → lesson → steps → proof → review → next; paid lesson → subscribe → webhook → access; editor → draft → lint → review → publish → visible |
 | 5. `@axe-core/playwright` on the main pages | proven | Five specs run axe: `site`, `catalog`, `lesson`, `review`, `blocks-a11y` |
 | 6. RTL screenshots at 375 and 1280, light and dark, reviewed by a person | partial | Screenshots are taken with `SHOTS=1` and kept as a CI artifact; the human review of the diffs has not happened |
-| 7. Lighthouse CI within the budget in `04` | proven, and the gate fails on a regression | `npm run lighthouse` in CI after the browser suite, median of three per URL, assertions `error`, every run printing its own numbers. Read on `49727227444`: `/ar` script 145751B, LCP 778ms, TBT 36ms, CLS 0.000, score 100; `/ar/lessons` 145751B; a lesson page 149371B - all inside the 150KB script budget and the `04` timings. INP cannot be measured in the lab and is a gap named above |
+| 7. Lighthouse CI within the budget in `04` | proven, and the gate fails on a regression | `npm run lighthouse` in CI after the browser suite, median of three per URL, assertions `error`, every run printing its own numbers. Read from CI run `49727227444` on 2026-12-16: `/ar` script 145751B, LCP 778ms, TBT 36ms, CLS 0.000, score 100; `/ar/lessons` 145751B; a lesson page 149371B - all inside the 150KB script budget and the `04` timings. INP cannot be measured in the lab and is a gap named above |
 
 ## Monitoring
 

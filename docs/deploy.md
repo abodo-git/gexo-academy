@@ -40,9 +40,17 @@ Set these in the host's environment, or in `.env.local` on the box (`scripts/loa
 | `MAIL_ENDPOINT`, `MAIL_API_KEY`, `MAIL_FROM` | with `MAIL_PROVIDER=http` | The provider's send URL, its key (sent as a bearer token, never in the body) and the from address. The request shape is Resend's; another provider needs a branch in `src/lib/mail.ts`. |
 | `BILLING_PROVIDER` | **leave unset for now** | Defaults to `fake`, which is a development provider: it records a purchase without money moving. In production the fake is **not registered**, so a checkout answers 500 instead of a pending page; payments are not connected (§7). |
 | `ALLOW_FAKE_BILLING` | **must be unset** | The gate sets it for its own run, because `next start` is production and its specs exercise the fake. A deployment that sets it re-opens the hole the row above closes. |
-| `PAYMOB_*` | **leave unset** | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_IDS`, `PAYMOB_HMAC_SECRET`. Paymob is ruled out by the owner's stated position; see `docs/decisions.md`. |
+| `PAYMOB_*` | **leave unset** | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_INTEGRATION_IDS`, `PAYMOB_HMAC_SECRET`. Paymob is ruled out by the product's scope; see `docs/decisions.md`. |
 | `BACKUP_DIR` | no | Where `npm run backup` writes, default `.dev/backups`. Point it outside the app directory. |
 | `PGLITE_DIR` | no | Only used when `DATABASE_URL` is unset. Ignored in a real deployment. |
+
+The mail provider is Resend, and its allowance is the thing that stops a sign-in in practice: 100 emails a day and
+3,000 a month on the free tier, with received mail counted in the same quota. When it is gone, Resend answers `429`
+with `daily_quota_exceeded` or `monthly_quota_exceeded` and neither queues nor retries that message. The app treats
+that as its own outcome rather than a generic failure: the sign-in page says which window is closed and that the
+address is fine, and the log records `auth.mail-quota-exceeded` with the provider's own code and the window. No
+variable configures this; it is in `src/lib/mail.ts`, and a plain rate limit (`rate_limit_exceeded`) is a moment, not
+a day.
 
 ## 3. Order of operations
 

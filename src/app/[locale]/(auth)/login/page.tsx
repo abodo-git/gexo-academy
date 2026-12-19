@@ -47,6 +47,9 @@ export default async function LoginPage({
       {query.error === 'invalid' ? <Callout tone="warning">{t('invalidEmail')}</Callout> : null}
       {query.error === 'failed' ? <Callout tone="warning">{t('failed')}</Callout> : null}
       {query.error === 'mail' ? <Callout tone="warning">{t('mailUnavailable')}</Callout> : null}
+      {query.error === 'quota-day' ? <Callout tone="warning">{t('quotaDay')}</Callout> : null}
+      {query.error === 'quota-month' ? <Callout tone="warning">{t('quotaMonth')}</Callout> : null}
+      {query.error === 'quota-short' ? <Callout tone="warning">{t('quotaShort')}</Callout> : null}
 
       {mailReady ? (
         <form action={sendMagicLinkAction} className="flex flex-col gap-4">

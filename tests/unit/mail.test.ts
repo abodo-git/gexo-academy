@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MailNotConfiguredError, mailMode, mailRequest, sendMail, signInMailReady } from '@/lib/mail';
+import {
+  MailNotConfiguredError,
+  MailQuotaExceededError,
+  mailFailureFrom,
+  mailMode,
+  mailRequest,
+  providerErrorCode,
+  quotaWindowFromCode,
+  sendMail,
+  signInMailReady,
+} from '@/lib/mail';
 
 /** The three modes of the one seam mail leaves by, and the rule that production cannot have the quiet one.
  *
@@ -91,5 +101,70 @@ describe('sending', () => {
     };
     const refusing = (async () => new Response('nope', { status: 401 })) as unknown as typeof fetch;
     await expect(sendMail(message, env, refusing)).rejects.toThrow(/refused the message: 401/);
+  });
+});
+
+/** A refused send is not one failure. Resend answers 429 with `daily_quota_exceeded` or `monthly_quota_exceeded`
+ *  when the plan's allowance is gone, and it neither queues nor retries that message: the mail is simply not sent,
+ *  and asking again today cannot help. So the sign-in page has to say "later", not "try again", and the operator has
+ *  to be able to tell the two windows apart in the log.
+ */
+describe('a send the provider refuses for quota', () => {
+  const env = {
+    MAIL_PROVIDER: 'http',
+    MAIL_ENDPOINT: 'https://mail.test/send',
+    MAIL_API_KEY: 'k',
+    MAIL_FROM: 'no-reply@example.test',
+  };
+  const refusing = (status: number, body: string) =>
+    (async () => new Response(body, { status })) as unknown as typeof fetch;
+
+  it('reads the provider code out of the two body shapes and survives a body that is not JSON', () => {
+    expect(providerErrorCode('{"statusCode":429,"name":"daily_quota_exceeded"}')).toBe(
+      'daily_quota_exceeded',
+    );
+    expect(providerErrorCode('{"code":"monthly_quota_exceeded"}')).toBe('monthly_quota_exceeded');
+    expect(providerErrorCode('<html>too many requests</html>')).toBe('unknown');
+  });
+
+  it('maps the daily and monthly codes to different waits', () => {
+    expect(quotaWindowFromCode('daily_quota_exceeded')).toBe('day');
+    expect(quotaWindowFromCode('monthly_quota_exceeded')).toBe('month');
+    expect(quotaWindowFromCode('rate_limit_exceeded')).toBe('short');
+  });
+
+  it('throws the quota error, carrying the provider code and not the address', async () => {
+    const error = await sendMail(
+      message,
+      env,
+      refusing(429, '{"statusCode":429,"name":"daily_quota_exceeded","message":"quota"}'),
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(MailQuotaExceededError);
+    const quota = error as MailQuotaExceededError;
+    expect(quota.window).toBe('day');
+    expect(quota.providerCode).toBe('daily_quota_exceeded');
+    expect(quota.message).not.toContain('a@sample.invalid');
+  });
+
+  it('turns each refusal into the sentence the page will show', () => {
+    expect(mailFailureFrom(new MailQuotaExceededError('daily_quota_exceeded', 'day'))).toBe('quota-day');
+    expect(mailFailureFrom(new MailQuotaExceededError('monthly_quota_exceeded', 'month'))).toBe(
+      'quota-month',
+    );
+    expect(mailFailureFrom(new MailQuotaExceededError('rate_limit_exceeded', 'short'))).toBe('quota-short');
+    // The name alone is enough, because an error thrown inside the auth library can lose its prototype.
+    const crossed = Object.assign(new Error('quota'), {
+      name: 'MailQuotaExceededError',
+      window: 'month',
+    });
+    expect(mailFailureFrom(crossed)).toBe('quota-month');
+  });
+
+  it('keeps every other refusal a plain failure, so a 500 is not reported as a quota', async () => {
+    const error = await sendMail(message, env, refusing(500, 'boom')).catch((caught: unknown) => caught);
+    expect(error).not.toBeInstanceOf(MailQuotaExceededError);
+    expect(mailFailureFrom(error)).toBe('failed');
+    expect(mailFailureFrom(new MailNotConfiguredError('no mail'))).toBe('mail');
   });
 });

@@ -7,7 +7,7 @@ import { getLocale } from 'next-intl/server';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { log } from '@/lib/log';
-import { MailNotConfiguredError } from '@/lib/mail';
+import { type MailFailure, mailFailureFrom } from '@/lib/mail';
 
 const Email = z.object({ email: z.email() });
 
@@ -19,17 +19,28 @@ export async function sendMagicLinkAction(formData: FormData): Promise<void> {
 
   if (!parsed.success) redirect(`/${locale}/login?error=invalid`);
 
-  // Two failures, two sentences. A person whose deployment cannot send mail needs to hear that, not "try again"; and
-  // neither answer says whether the address has an account, which is not a detail a stranger gets to ask about.
-  let failure: 'mail' | 'failed' | null = null;
+  // Each failure gets the sentence that fits it. A deployment that cannot send mail needs to hear that; a provider
+  // whose allowance is gone needs to hear "later", not "try again", because trying again today cannot work. None of
+  // the answers says whether the address has an account, which is not a detail a stranger gets to ask about.
+  let failure: MailFailure | null = null;
   try {
     await auth.api.signInMagicLink({
       body: { email: parsed.data.email, callbackURL: `/${locale}` },
       headers: await headers(),
     });
   } catch (error) {
-    failure = error instanceof MailNotConfiguredError ? 'mail' : 'failed';
-    if (failure === 'mail') log.error({ event: 'auth.mail-not-configured', route: '/login' });
+    failure = mailFailureFrom(error);
+    if (failure === 'mail') {
+      log.error({ event: 'auth.mail-not-configured', route: '/login' });
+    } else if (failure.startsWith('quota')) {
+      // The provider's own code, so an operator can tell the daily allowance from the monthly one without guessing.
+      log.error({
+        event: 'auth.mail-quota-exceeded',
+        route: '/login',
+        code: (error as { providerCode?: string }).providerCode ?? 'unknown',
+        window: failure.slice('quota-'.length),
+      });
+    }
   }
 
   redirect(`/${locale}/login?${failure ? `error=${failure}` : 'sent=1'}`);

@@ -21,7 +21,8 @@ import { expect, ownedBy, reply, test } from './fixtures';
 const LEARNER = 'learner@sample.invalid';
 const TITLE = 'درس مدفوع للعيّنة';
 const SLUG = 'zz-paid-fixture';
-const SECRET = process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret';
+// Set by playwright.config.ts, one value per run: the server and the spec cannot disagree.
+const SECRET = process.env.BILLING_TEST_SECRET ?? '';
 
 test('a signed webhook opens a paid lesson once, and a replay changes nothing', async ({ browser }) => {
   ownedBy('desktop');

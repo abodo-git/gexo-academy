@@ -57,10 +57,9 @@ pushed commit is green; if it is red, that commit is the work until it is green.
 so fix-forward is acceptable - but only at one commit deep, never three units later, which is how the first
 flake hid.
 
-Check it with the vault token:
+Check it with the token the box already holds at `~/.config/gexo/github-token`:
 
-    TOKEN=$(cat ~/.vault/github-token-abodo-git-cf9c87/password)
-    curl -s -H "Authorization: token $TOKEN" \
+    curl -s -H "Authorization: token $(cat ~/.config/gexo/github-token)" \
       "https://api.github.com/repos/abodo-git/gexo-academy/actions/runs?per_page=3"
 
 The run's own log carries the reading worth citing: `gate latency:` and `gate box:` lines at the end of the
@@ -82,8 +81,8 @@ End-to-end step.
 - **Do not chain a commit with the gate in one command.** A shell call here has a two-minute limit and
   `npm run gate` can exceed it, which leaves the commit unlanded and the tree dirty with no error to read.
   Commit in its own call.
-- **The GitHub token** is a symlink at `~/.config/gexo/github-token` to
-  `~/.vault/github-token-abodo-git-cf9c87/password`. A sandbox restart can drop `~/.config`; recreate the
-  symlink rather than copying the secret.
+- **The GitHub token** lives in the vault and reaches a command through
+  `~/.config/gexo/github-token`; materialise it with `tools vault write-file` and point the symlink at what it
+  returns. Never copy the secret into a file of your own.
 - **A long gate or suite** cannot run inside one shell call. Launch it with
   `setsid nohup npm run push > /tmp/pushX.log 2>&1 &` and poll the log.

@@ -13,7 +13,8 @@ import { expect, ownedBy, reply, test } from './fixtures';
 
 const LEARNER = 'account-learner@sample.invalid';
 const OTHER = 'account-other@sample.invalid';
-const SECRET = process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret';
+// Set by playwright.config.ts, one value per run: the server and the spec cannot disagree.
+const SECRET = process.env.BILLING_TEST_SECRET ?? '';
 
 async function deliver(page: import('@playwright/test').Page, payload: Record<string, unknown>) {
   const body = JSON.stringify(payload);

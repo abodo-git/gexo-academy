@@ -78,7 +78,8 @@ test('a paid lesson is noindex for the person entitled to read it, and a free le
 
   const EMAIL = 'seo-paid@sample.invalid';
   const SLUG = 'zz-paid-fixture';
-  const SECRET = process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret';
+  // Set by playwright.config.ts, one value per run: the server and the spec cannot disagree.
+  const SECRET = process.env.BILLING_TEST_SECRET ?? '';
 
   // 1. Without an entitlement there is no page to read a meta tag off: the same URL answers 404. This is the half
   //    that makes the assertion below mean something - the two runs differ only by the entitlement.

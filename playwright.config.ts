@@ -1,4 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
+
+/** The gate's webhook secret, one per run.
+ *
+ *  It used to be a literal, in this file and in three specs: a value beside the word "secret" in a public
+ *  repository, for a gate that only needs both sides to agree. Generated here it agrees by construction, and
+ *  `process.env` is set before any worker forks, so the specs inherit exactly the value the server was given.
+ *  The gate still posts a really signed webhook and still proves the replay rule; what it no longer does is
+ *  publish a constant that reads like a credential.
+ */
+process.env.BILLING_TEST_SECRET ??= randomUUID();
 
 const PORT = 3100;
 const baseURL = `http://127.0.0.1:${PORT}`;
@@ -58,7 +69,7 @@ export default defineConfig({
       SLOW_PAGE_MS: process.env.SLOW_PAGE_MS ?? '2000',
       // The gate posts a really signed webhook to prove the replay rule, so the signed test provider is
       // registered in the server the gate starts. The spec signs with the same value.
-      BILLING_TEST_SECRET: process.env.BILLING_TEST_SECRET ?? 'gate-webhook-secret',
+      BILLING_TEST_SECRET: process.env.BILLING_TEST_SECRET,
       // The gate's server trusts the signed test provider, so a webhook it receives is one it verified.
       BILLING_PROVIDER: process.env.BILLING_PROVIDER ?? 'signed-test',
       // `next start` runs with NODE_ENV=production, and the fake provider is refused there by design. The gate says
